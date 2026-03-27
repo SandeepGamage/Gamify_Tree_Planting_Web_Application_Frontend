@@ -9,19 +9,14 @@ const TreeAnalytics = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [reportType, setReportType] = useState('Weekly');
 
-  const stats = [
-    { label: 'Total Planted', value: '42', icon: <Leaf className="w-6 h-6" />, color: 'bg-emerald-500' },
-    { label: 'Growth Points', value: '1,250', icon: <Award className="w-6 h-6" />, color: 'bg-amber-500' },
-    { label: 'CO2 Offset', value: '840kg', icon: <TrendingUp className="w-6 h-6" />, color: 'bg-blue-500' },
-    { label: 'Survival Rate', value: '98%', icon: <PieChart className="w-6 h-6" />, color: 'bg-purple-500' },
-  ];
+  const [stats, setStats] = useState([
+    { label: 'Total Planted', value: '0', icon: <Leaf className="w-6 h-6" />, color: 'bg-emerald-500' },
+    { label: 'Growth Points', value: '0', icon: <Award className="w-6 h-6" />, color: 'bg-amber-500' },
+    { label: 'CO2 Offset', value: '0kg', icon: <TrendingUp className="w-6 h-6" />, color: 'bg-blue-500' },
+    { label: 'Survival Rate', value: '0%', icon: <PieChart className="w-6 h-6" />, color: 'bg-purple-500' },
+  ]);
 
-  const speciesData = [
-    { name: 'Oak', count: 18, percentage: 70 },
-    { name: 'Pine', count: 12, percentage: 45 },
-    { name: 'Maple', count: 8, percentage: 30 },
-    { name: 'Birch', count: 4, percentage: 15 },
-  ];
+  const [speciesData, setSpeciesData] = useState([]);
 
   const generatePDF = (type) => {
     setIsGenerating(true);

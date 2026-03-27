@@ -9,42 +9,12 @@ const TreeCollection = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  // Mock data based on the Backend model
-  const mockTrees = [
-    {
-      _id: '1',
-      treeName: 'Ancient Oak',
-      species: 'Quercus robur',
-      status: 'Approved',
-      plantingDate: '2023-10-15',
-      location: { lat: 34.0522, lng: -118.2437 },
-      imageUrl: 'https://images.unsplash.com/photo-1544130335-1df4deadffbf?auto=format&fit=crop&q=80&w=1000',
-    },
-    {
-      _id: '2',
-      treeName: 'Young Pine',
-      species: 'Pinus sylvestris',
-      status: 'Pending',
-      plantingDate: '2024-01-20',
-      location: { lat: 40.7128, lng: -74.0060 },
-    },
-    {
-        _id: '3',
-        treeName: 'Maple Dream',
-        species: 'Acer saccharum',
-        status: 'Alive',
-        plantingDate: '2023-05-12',
-        location: { lat: 45.4215, lng: -75.6972 },
-        imageUrl: 'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&q=80&w=1000',
-      },
-  ];
-
   useEffect(() => {
-    // Fetch from backend later
-    setTimeout(() => {
-      setTrees(mockTrees);
-      setLoading(false);
-    }, 1000);
+    // Fetch from backend here
+    setLoading(true);
+    // const fetchTrees = async () => { ... }
+    setTrees([]);
+    setLoading(false);
   }, []);
 
   const filteredTrees = trees.filter(tree => 
