@@ -1,35 +1,45 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Navbar from './components/layout/Navbar';
+import PlantTree from './pages/tree-management/PlantTree';
+import TreeCollection from './pages/tree-management/TreeCollection';
+import TreeAnalytics from './pages/tree-management/TreeAnalytics';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <Router>
+      <div className="min-h-screen bg-gray-50 flex flex-col">
+        <Navbar />
+        <main className="flex-1">
+          <Routes>
+            {/* Redirect root to analytics for now */}
+            <Route path="/" element={<Navigate to="/tree-management/analytics" replace />} />
+            
+            <Route path="/tree-management">
+              <Route path="plant" element={<PlantTree />} />
+              <Route path="collection" element={<TreeCollection />} />
+              <Route path="analytics" element={<TreeAnalytics />} />
+            </Route>
+
+            {/* Fallback */}
+            <Route path="*" element={
+              <div className="flex flex-col items-center justify-center h-full py-20">
+                <h1 className="text-4xl font-bold text-gray-900 leading-tight">404</h1>
+                <p className="text-gray-500 mt-2">Page not found</p>
+              </div>
+            } />
+          </Routes>
+        </main>
+        
+        <footer className="bg-white border-t border-gray-100 py-8 mt-auto">
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <p className="text-sm text-gray-400">© 2026 EcoPlant. All rights reserved.</p>
+          </div>
+        </footer>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </Router>
+  );
 }
 
-export default App
+export default App;
