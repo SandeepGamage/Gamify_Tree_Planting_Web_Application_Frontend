@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Trees, Briefcase, FileClock, ShieldCheck, Star, Search, Bell, MessageCircle, Lock, LayoutDashboard, AlignLeft, BarChart2, RefreshCcw, MoreHorizontal, LogOut } from 'lucide-react';
+import { Users, Trees, Briefcase, FileClock, ShieldCheck, Star, Search, Bell, MessageCircle, Lock, LayoutDashboard, AlignLeft, BarChart2, RefreshCcw, MoreHorizontal, LogOut, Settings, Cloud } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const AdminDashboard = () => {
@@ -266,39 +266,38 @@ const AdminDashboard = () => {
              {/* MIDDLE ROW */}
              <div className="grid grid-cols-12 gap-6 mb-6">
                 
-                {/* Wallet Balance / System Health */}
+                {/* CO2 Offset / System Health */}
                 <div className="col-span-12 xl:col-span-7 bg-gradient-to-br from-[#064e3b] via-[#059669] to-[#10b981] rounded-[32px] p-10 text-white relative flex justify-between shadow-xl shadow-emerald-500/20 overflow-hidden">
                    {/* Decorative background circle */}
                    <div className="absolute top-0 right-0 w-96 h-96 bg-white opacity-[0.03] rounded-full translate-x-1/3 -translate-y-1/3" />
                    <div className="absolute top-10 left-10 flex gap-2">
-                      <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur border border-white/20" />
-                      <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur border border-white/20 -ml-5" />
+                      <Cloud className="w-12 h-12 text-white/50" />
                    </div>
                    
                    <div className="mt-20 relative z-10">
-                      <h2 className="text-6xl font-extrabold tracking-tight drop-shadow-md">$824,571.93</h2>
-                      <p className="text-emerald-100 font-bold mt-3 text-xl tracking-wide">Wallet Balance</p>
+                      <h2 className="text-6xl font-extrabold tracking-tight drop-shadow-md">8,245 kg</h2>
+                      <p className="text-emerald-100 font-bold mt-3 text-xl tracking-wide">Total CO2 Offset</p>
                       <p className="text-emerald-200 mt-2 text-sm font-medium">+6.8% than last week</p>
                    </div>
 
-                   <div className="bg-white text-gray-800 rounded-3xl w-20 flex flex-col items-center justify-between py-8 shadow-2xl relative z-10">
-                      <RefreshCcw className="w-6 h-6 text-gray-400" />
-                      <span className="font-extrabold rotate-90 tracking-widest text-[#059669] uppercase text-sm">Change</span>
-                      <div className="w-1.5 h-1.5 bg-gray-300 rounded-full" />
-                   </div>
+                   <button className="bg-white hover:bg-gray-50 text-gray-800 rounded-3xl w-20 flex flex-col items-center justify-between py-8 shadow-2xl relative z-10 transition-colors cursor-pointer border-none">
+                      <RefreshCcw className="w-6 h-6 text-[#059669]" />
+                      <span className="font-extrabold rotate-90 tracking-widest text-[#059669] uppercase text-sm">Sync</span>
+                      <div className="w-1.5 h-1.5 bg-[#10b981] rounded-full shadow-sm shadow-emerald-500/50 block" />
+                   </button>
                 </div>
 
-                {/* Card's Overview / Pie Chart */}
+                {/* Platform Overview / Pie Chart */}
                 <div className="col-span-12 xl:col-span-5 bg-white rounded-[32px] p-10 shadow-sm relative">
-                   <h3 className="text-xl font-extrabold text-gray-900 mb-2">Card's Overview</h3>
-                   <p className="text-sm text-gray-400 mb-8 w-4/5 leading-relaxed font-medium">Lorem ipsum dolor sit amet, consectetuer adipiscing elit.</p>
+                   <h3 className="text-xl font-extrabold text-gray-900 mb-2">Platform Overview</h3>
+                   <p className="text-sm text-gray-400 mb-8 w-4/5 leading-relaxed font-medium">Real-time breakdown of ecosystem activity and user engagement metrics.</p>
                    
                    <div className="flex items-center justify-between">
                       <ul className="space-y-5 text-sm font-bold text-gray-500 w-full max-w-[140px]">
-                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-blue-500 shadow-sm" /> Account</span> <span className="text-gray-400">20%</span></li>
-                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-[#10b981] shadow-sm" /> Services</span> <span className="text-gray-400">40%</span></li>
-                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-orange-400 shadow-sm" /> Restaurant</span> <span className="text-gray-400">25%</span></li>
-                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-gray-300 shadow-sm" /> Others</span> <span className="text-gray-400">15%</span></li>
+                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-blue-500 shadow-sm" /> Trees</span> <span className="text-gray-400">20%</span></li>
+                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-[#10b981] shadow-sm" /> Projects</span> <span className="text-gray-400">40%</span></li>
+                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-orange-400 shadow-sm" /> Users</span> <span className="text-gray-400">25%</span></li>
+                         <li className="flex justify-between items-center"><span className="flex items-center gap-3"><div className="w-3.5 h-3.5 rounded-full bg-gray-300 shadow-sm" /> Pending</span> <span className="text-gray-400">15%</span></li>
                       </ul>
                       <div className="w-48 h-48 relative">
                          <svg viewBox="0 0 100 100" className="w-full h-full transform -rotate-90">
@@ -324,8 +323,8 @@ const AdminDashboard = () => {
                    <div className="flex justify-between items-center mb-8 px-2">
                       <h3 className="font-extrabold text-gray-900 text-xl tracking-tight">Activity</h3>
                       <div className="flex gap-5 text-sm font-bold text-gray-500">
-                         <span className="flex items-center gap-2"><div className="w-3.5 h-3.5 bg-[#10b981] rounded-full shadow-sm" /> Income</span>
-                         <span className="flex items-center gap-2"><div className="w-3.5 h-3.5 bg-[#059669] rounded-full shadow-sm" /> Outcome</span>
+                         <span className="flex items-center gap-2"><div className="w-3.5 h-3.5 bg-[#10b981] rounded-full shadow-sm" /> Approved</span>
+                         <span className="flex items-center gap-2"><div className="w-3.5 h-3.5 bg-[#059669] rounded-full shadow-sm" /> Pending</span>
                       </div>
                    </div>
                    
@@ -358,13 +357,13 @@ const AdminDashboard = () => {
                    </div>
                 </div>
 
-                {/* Quick Transfer */}
+                {/* Leaderboard Rank */}
                 <div className="col-span-12 xl:col-span-5 bg-white rounded-[32px] p-8 shadow-sm flex flex-col">
                    <div className="flex justify-between items-center mb-4">
-                      <h3 className="font-extrabold text-gray-900 text-xl tracking-tight">Quick Transfer</h3>
+                      <h3 className="font-extrabold text-gray-900 text-xl tracking-tight">Global Leaderboard</h3>
                       <MoreHorizontal className="w-6 h-6 text-gray-400 cursor-pointer hover:text-gray-800 transition-colors" />
                    </div>
-                   <p className="text-gray-400 text-sm mb-8 w-4/5 font-medium leading-relaxed">Lorem ipsum dolor sit amet, consectetuer adipiscing elit.</p>
+                   <p className="text-gray-400 text-sm mb-8 w-4/5 font-medium leading-relaxed">Top performing users actively engaging in planting activities globally.</p>
                    
                    <div className="flex justify-between mt-auto mb-6">
                       {leaderboard.length > 0 ? leaderboard.map((user, idx) => (
