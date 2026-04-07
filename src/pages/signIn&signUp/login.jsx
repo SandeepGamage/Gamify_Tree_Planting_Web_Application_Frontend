@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { Leaf, Mail, Lock, Eye, EyeOff, LogIn, Shield, TreeDeciduous, Sparkles } from 'lucide-react';
-import loginPageImage from '../../assets/loginImage.png';
+import { Mail, Lock, Eye, EyeOff, TreeDeciduous, ArrowRight, ShieldCheck, Sparkles, LogIn, Shield } from 'lucide-react';
+import loginPageImage from '../../assets/signinImage.png';
+import LogoImage from '../../assets/logo.png';
 
 
 const LoginPage = () => {
@@ -46,8 +47,8 @@ const LoginPage = () => {
         localStorage.setItem("user", JSON.stringify(response.data.user));
 
         // Dispatch custom event to notify other components
-        window.dispatchEvent(new CustomEvent('authChange', { 
-          detail: { isLoggedIn: true } 
+        window.dispatchEvent(new CustomEvent('authChange', {
+          detail: { isLoggedIn: true }
         }));
 
         const user = response.data.user;
@@ -81,33 +82,17 @@ const LoginPage = () => {
         <div className="flex flex-col lg:flex-row">
           {/* Left Side - Form Section */}
           <div className="flex-1 p-8 lg:p-12">
-            {/* Logo and Brand */}
-            <div className="mb-8 flex items-center gap-3">
-              <div className="relative">
-                <div className="absolute inset-0 bg-emerald-400 rounded-full blur-md opacity-60"></div>
-                <Leaf className="relative w-10 h-10 text-emerald-600" strokeWidth={1.5} />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-emerald-700 to-green-600 bg-clip-text text-transparent">
-                  EverGreen
-                </h1>
-                <p className="text-xs text-emerald-600">Gamify Tree Planting</p>
-              </div>
-            </div>
-
             {/* Welcome Message */}
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-5 h-5 text-emerald-500" />
-                <h2 className="text-3xl font-bold text-gray-800">
-                  Don't just imagine paradise,
-                </h2>
+            <div className="mb-8 text-center flex flex-col items-center">
+              <div className="flex justify-center items-center mb-2">
+                <img src={LogoImage} alt="EverGreen Logo" className="h-20 w-40 object-contain drop-shadow-[0_2px_10px_rgba(34,197,94,0.3)]" />
               </div>
-              <p className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
-                Experience it!
-              </p>
+              
+              <h2 className="text-3xl font-bold text-gray-800 mt-2">
+                Welcome Back, <span className="bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">Eco-Warrior!</span>
+              </h2>
               <p className="text-gray-600 mt-3 text-lg">
-                We'll help you plan your dream escape.
+                Login to track your green impact and earn rewards.
               </p>
             </div>
 
@@ -137,7 +122,7 @@ const LoginPage = () => {
                   />
                   {errors.email && (
                     <p className="text-red-500 text-xs mt-1">{errors.email}</p>
-                  )}  
+                  )}
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 </div>
               </div>
@@ -168,7 +153,7 @@ const LoginPage = () => {
                   </button>
                   {errors.password && (
                     <p className="text-red-500 text-xs mt-1">{errors.password}</p>
-                  )}    
+                  )}
                 </div>
               </div>
 
@@ -247,19 +232,19 @@ const LoginPage = () => {
           </div>
 
           {/* Right Side - Full Image Section */}
-            <div className="relative lg:w-1/2 overflow-hidden">
-                <img
-                    src={loginPageImage}
-                    alt="Green paradise"
-                    className="absolute inset-0 w-full h-full object-cover"
-                    onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&h=1000&fit=crop';
-                    }}
-                />
-                {/* Optional overlay for text readability if needed */}
-                <div className="absolute inset-0 bg-black/20"></div>
-            </div>
+          <div className="relative lg:w-1/2 overflow-hidden">
+            <img
+              src={loginPageImage}
+              alt="Green paradise"
+              className="absolute inset-0 w-full h-full object-cover"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&h=1000&fit=crop';
+              }}
+            />
+            {/* Optional overlay for text readability if needed */}
+            <div className="absolute inset-0 bg-black/20"></div>
+          </div>
         </div>
       </div>
     </div>

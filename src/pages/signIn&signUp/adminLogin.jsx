@@ -3,6 +3,7 @@ import { Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowRight, TreePine, LockKeyhole
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import LogoImage from '../../assets/logo.png';
 
 export default function AdminLogin() {
     const navigate = useNavigate();
@@ -21,7 +22,7 @@ export default function AdminLogin() {
                 if (user.role === 'admin') {
                     navigate('/admin');
                 }
-            } catch(e) {}
+            } catch (e) { }
         }
     }, [navigate]);
 
@@ -48,7 +49,7 @@ export default function AdminLogin() {
 
             if (response.data.message === "Login Successfull!") {
                 const user = response.data.user;
-                
+
                 // Enforce Admin Role
                 if (user.role !== "admin") {
                     setLoginError("Access Denied: You do not have administrator privileges.");
@@ -62,8 +63,8 @@ export default function AdminLogin() {
                 localStorage.setItem("user", JSON.stringify(user));
 
                 // Dispatch global auth event (like your regular login)
-                window.dispatchEvent(new CustomEvent('authChange', { 
-                    detail: { isLoggedIn: true } 
+                window.dispatchEvent(new CustomEvent('authChange', {
+                    detail: { isLoggedIn: true }
                 }));
 
                 navigate("/admin");
@@ -83,23 +84,23 @@ export default function AdminLogin() {
 
     return (
         <div className="min-h-screen bg-[#F4F7F4] flex items-center justify-center p-4 sm:p-8 font-sans relative overflow-hidden">
-            
+
             {/* Background Decorators */}
             <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-green-500/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-pulse transition-all duration-1000"></div>
             <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
 
             {/* Main Login Card */}
             <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden relative z-10 animate-fade-in-up">
-                
+
                 {/* LEFT SIDE: Image & Branding panel */}
                 <div className="md:w-5/12 bg-[#1C361D] relative hidden md:block overflow-hidden group">
-                    <img 
-                        src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80" 
-                        alt="Forest Background" 
+                    <img
+                        src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80"
+                        alt="Forest Background"
                         className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-110 transition-transform duration-1000 ease-in-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0A1A0C] via-[#1C361D]/80 to-transparent"></div>
-                    
+
                     <div className="absolute inset-0 p-12 flex flex-col justify-end">
                         <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center mb-6 shadow-xl border border-white/20">
                             <ShieldCheck size={32} className="text-green-400" />
@@ -111,29 +112,26 @@ export default function AdminLogin() {
                             Authorized personnel only. Access strictly monitored and secured for the protection of EverGreen systems and user data.
                         </p>
                         <div className="flex items-center gap-3 bg-black/30 backdrop-blur-sm p-4 rounded-xl border border-white/10 w-fit">
-                           <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></div>
-                           <span className="text-xs font-bold tracking-widest text-white uppercase opacity-90">Systems Online</span>
+                            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></div>
+                            <span className="text-xs font-bold tracking-widest text-white uppercase opacity-90">Systems Online</span>
                         </div>
                     </div>
                 </div>
 
                 {/* RIGHT SIDE: Interactive Login Form */}
                 <div className="w-full md:w-7/12 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-white">
-                    
+
                     {/* Mobile Logo Header */}
-                    <div className="flex md:hidden items-center gap-2 mb-10">
-                        <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center text-white shadow-lg">
-                            <TreePine size={20} />
-                        </div>
+                    <div className="flex md:hidden items-center gap-3 mb-10">
+                        <img src={LogoImage} alt="EverGreen Admin" className="h-10 w-auto object-contain drop-shadow-md" />
                         <div>
-                            <span className="font-extrabold text-xl block leading-tight text-gray-800">EverGreen</span>
-                            <span className="text-xs font-bold tracking-wider uppercase text-green-600">Admin Portal</span>
+                            <span className="text-[10px] font-black tracking-widest uppercase text-[#C56B2E]">Admin Portal</span>
                         </div>
                     </div>
 
                     <div className="mb-2 hidden md:block">
                         <div className="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center mb-4">
-                             <LockKeyhole size={24} />
+                            <LockKeyhole size={24} />
                         </div>
                     </div>
 
@@ -148,7 +146,7 @@ export default function AdminLogin() {
                     )}
 
                     <form className="space-y-6" onSubmit={handleSubmit}>
-                        
+
                         {/* Email / Admin ID Input */}
                         <div className="group">
                             <label className="block text-xs font-extrabold text-gray-700 uppercase tracking-widest mb-2">Admin Email / ID</label>
@@ -156,7 +154,7 @@ export default function AdminLogin() {
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-green-600 transition-colors">
                                     <Mail size={20} />
                                 </div>
-                                <input 
+                                <input
                                     type="text"
                                     name="email"
                                     value={form.email}
@@ -177,15 +175,15 @@ export default function AdminLogin() {
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-green-600 transition-colors">
                                     <Lock size={20} />
                                 </div>
-                                <input 
-                                    type={showPassword ? "text" : "password"} 
+                                <input
+                                    type={showPassword ? "text" : "password"}
                                     name="password"
                                     value={form.password}
                                     onChange={onChange}
                                     placeholder="••••••••••••••••"
                                     className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium text-gray-800 focus:bg-white focus:border-green-500 focus:ring-4 focus:ring-green-500/10 outline-none transition-all duration-300 tracking-wider"
                                 />
-                                <button 
+                                <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
@@ -213,7 +211,7 @@ export default function AdminLogin() {
 
                         {/* Login Button */}
                         <div className="pt-4">
-                            <button 
+                            <button
                                 type="submit"
                                 disabled={isLoading}
                                 className="w-full flex items-center justify-center gap-3 bg-gray-900 text-white py-4 rounded-2xl font-bold text-[15px] hover:bg-black hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group disabled:opacity-75 disabled:cursor-wait"

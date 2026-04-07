@@ -5,6 +5,8 @@ import {
     CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon
 } from 'lucide-react';
 import Notifications from './notifications/showNotifi';
+import ConfirmationDialog from '../../components/confirmationDialog';
+import LogoImage from '../../assets/logo.png';
 /* 
   =========================================
   ADMIN DASHBOARD
@@ -15,6 +17,7 @@ const AdminDashboard = () => {
     const [activeTab, setActiveTab] = useState('overview');
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isDarkMode, setIsDarkMode] = useState(false);
+    const [logoutConfirm, setLogoutConfirm] = useState(false);
 
     const menuItems = [
         { id: 'overview', label: 'Dashboard Overview', icon: Activity },
@@ -57,11 +60,7 @@ const AdminDashboard = () => {
                     </div>
                 );
             case 'notifications':
-                return (
-                    <div className={cardClass}>
-                        <div className={pClass}><Notifications /></div>
-                    </div>
-                );
+                return <Notifications isDarkMode={isDarkMode} />;
             default:
                 return <DashboardOverview isDarkMode={isDarkMode} />;
         }
@@ -87,12 +86,9 @@ const AdminDashboard = () => {
       `}>
                 <div className="p-8 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold shadow-sm ${isDarkMode ? 'bg-green-900/50 text-green-400 border border-green-700/50' : 'bg-gradient-to-br from-green-500 to-green-600 text-white box-shadow-green'}`}>
-                            <TreePine size={24} />
-                        </div>
+                        <img src={LogoImage} alt="EverGreen Logo" className="h-12 w-auto object-contain drop-shadow-md" />
                         <div>
-                            <span className={`font-extrabold text-xl block leading-tight tracking-wide ${isDarkMode ? 'text-white' : 'text-green-900'}`}>EverGreen</span>
-                            <span className={`text-xs font-bold tracking-wider uppercase ${isDarkMode ? 'text-green-500' : 'text-[#C56B2E]'}`}>Admin Portal</span>
+                            <span className={`text-[10px] font-black tracking-widest uppercase ${isDarkMode ? 'text-green-500' : 'text-[#C56B2E]'}`}>Admin Portal</span>
                         </div>
                     </div>
                     <button onClick={() => setIsMobileMenuOpen(false)} className={`lg:hidden ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -135,7 +131,10 @@ const AdminDashboard = () => {
                         <Settings size={20} />
                         System Settings
                     </button>
-                    <button className={`w-full flex items-center gap-4 px-4 py-3.5 mt-1 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-900/30' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}>
+                    <button
+                        onClick={() => setLogoutConfirm(true)}
+                        className={`w-full flex items-center gap-4 px-4 py-3.5 mt-1 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-900/30' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
+                    >
                         <LogOut size={20} />
                         Sign Out
                     </button>
@@ -202,6 +201,22 @@ const AdminDashboard = () => {
 
             </main>
 
+            <ConfirmationDialog
+                isOpen={logoutConfirm}
+                onClose={() => setLogoutConfirm(false)}
+                onConfirm={() => {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
+                    window.location.href = '/admin-login';
+                }}
+                title="Sign Out of Portal"
+                message="Are you sure you want to end your administrative session?"
+                confirmText="Yes, End Session"
+                cancelText="Return"
+                type="warning"
+                isDarkMode={isDarkMode}
+            />
         </div>
     );
 };

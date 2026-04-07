@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { toast } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import { Leaf, Mail, Lock, Eye, EyeOff, UserPlus, Shield, TreeDeciduous, Sparkles, User, MapPin, Phone } from 'lucide-react';
 import signupPageImage from '../../assets/signupImage.png';
+import LogoImage from '../../assets/logo.png';
 
 const SignUpPage = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setLoading] = useState(false);
-  
+
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -18,7 +20,7 @@ const SignUpPage = () => {
     address: "",
     password: ""
   });
-  
+
   const [errors, setErrors] = useState({});
   const [signupError, setSignupError] = useState("");
 
@@ -66,16 +68,16 @@ const SignUpPage = () => {
 
       if (response.status === 201) {
         toast.success(response.data.message || "Registered successfully. OTP sent to email.");
-        navigate("/verify-email", { state: { email: form.Email } }); 
+        navigate("/verify-email", { state: { email: form.Email } });
       }
     } catch (err) {
       console.error("Signup error", err);
       const errorMessage = err.response?.data?.message || err.response?.data?.error || "Registration failed. Please try again later.";
-      
+
       if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
-         setSignupError(err.response.data.errors.join(", "));
+        setSignupError(err.response.data.errors.join(", "));
       } else {
-         setSignupError(errorMessage);
+        setSignupError(errorMessage);
       }
       toast.error(errorMessage);
     } finally {
@@ -85,6 +87,7 @@ const SignUpPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 flex items-center justify-center p-4">
+      <ToastContainer />
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-80 h-80 bg-emerald-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
         <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-green-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
@@ -95,30 +98,17 @@ const SignUpPage = () => {
         <div className="flex flex-col lg:flex-row-reverse">
           {/* Form Section */}
           <div className="flex-1 p-8 lg:p-12 overflow-y-auto max-h-[90vh] custom-scrollbar">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="relative">
-                <div className="absolute inset-0 bg-emerald-400 rounded-full blur-md opacity-60"></div>
-                <Leaf className="relative w-10 h-10 text-emerald-600" strokeWidth={1.5} />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-emerald-700 to-green-600 bg-clip-text text-transparent">
-                  EverGreen
-                </h1>
-                <p className="text-xs text-emerald-600">Join the green revolution</p>
-              </div>
-            </div>
 
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-5 h-5 text-emerald-500" />
-                <h2 className="text-3xl font-bold text-gray-800">
-                  Ready to make a
-                </h2>
+            <div className="mb-8 text-center flex flex-col items-center">
+              <div className="flex justify-center items-center mb-2">
+                <img src={LogoImage} alt="EverGreen Logo" className="h-30 w-60 object-contain drop-shadow-[0_2px_10px_rgba(34,197,94,0.3)]" />
               </div>
-              <p className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
-                Difference?
-              </p>
-              <p className="text-gray-600 mt-3 text-lg">
+              
+              <h2 className="text-3xl font-bold text-gray-800 mt-2">
+                Ready to make a <span className="bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">Difference?</span>
+              </h2>
+              
+              <p className="text-gray-600 text-lg mt-3">
                 Create an account and start your journey.
               </p>
             </div>
@@ -128,7 +118,7 @@ const SignUpPage = () => {
                 {signupError}
               </div>
             )}
-            
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="space-y-2 flex-1">
