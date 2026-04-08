@@ -9,7 +9,7 @@
   --color-foreground: #111827;
   --color-muted: #6b7280;
   --color-border: #e5e7eb;
-  
+
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -18,7 +18,12 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-bold tracking-tight;
   }
 }
@@ -27,7 +32,7 @@
   .glass-card {
     @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl rounded-2xl p-6;
   }
-  
+
   .btn-primary {
     @apply px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-md;
   }
