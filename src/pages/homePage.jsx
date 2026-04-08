@@ -4,6 +4,7 @@ import { Trophy, ArrowRight, Star, MapPin, TreePine, Users } from 'lucide-react'
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import largePottedPlant from '../assets/pottedPlant.png';
+import sustainabilityPlant from '../assets/sustainabilityPlant.png';
 
 const API_BASE_URL = 'http://localhost:5000/api';
 
@@ -165,7 +166,7 @@ const App = () => {
         <div className="w-full md:w-1/2">
           {/* Arch Image Frame */}
           <div className="bg-[#EEDBBA] rounded-t-full pt-16 px-6 sm:px-10 relative overflow-hidden h-[350px] sm:h-[450px] lg:h-[600px] flex items-end justify-center">
-            <img src="https://images.unsplash.com/photo-1598983062491-581c3795f504?auto=format&fit=crop&w=600&q=80" alt="Sustainability plant" className="w-full object-contain h-full object-bottom" />
+            <img src={sustainabilityPlant} alt="Sustainability plant" className="w-full object-contain h-full object-bottom" />
           </div>
         </div>
         <div className="w-full md:w-1/2 text-center md:text-left">

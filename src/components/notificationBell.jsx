@@ -48,15 +48,15 @@ const NotificationBell = () => {
                 axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/notification/usernotifications`, { headers: { Authorization: `Bearer ${token}` } }),
                 axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/notification/getcount`, { headers: { Authorization: `Bearer ${token}` } })
             ]);
-            
+
             setNotifications(notifRes.data.notification || []);
             setUnreadCount(countRes.data.unreadCount || 0);
         } catch (error) {
             // Only report non-404 errors loosely, 404 means no notifications
             if (error.response?.status !== 404) {
-               console.error("Error fetching notifications:", error);
+                console.error("Error fetching notifications:", error);
             } else {
-               setNotifications([]);
+                setNotifications([]);
             }
         } finally {
             setIsLoading(false);
@@ -81,7 +81,7 @@ const NotificationBell = () => {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setUnreadCount(0);
-            setNotifications(notifications.map(n => ({...n, isRead: true})));
+            setNotifications(notifications.map(n => ({ ...n, isRead: true })));
             toast.success("All notifications marked as read");
         } catch (error) {
             console.error("Error marking as read:", error);
@@ -92,7 +92,7 @@ const NotificationBell = () => {
     if (!isLoggedIn) return null;
 
     const getTypeClasses = (type) => {
-        switch(type?.toLowerCase()) {
+        switch (type?.toLowerCase()) {
             case 'success': return { icon: Check, color: "text-green-500", bg: "bg-green-100" };
             case 'warning': return { icon: AlertCircle, color: "text-orange-500", bg: "bg-orange-100" };
             case 'alert': return { icon: AlertCircle, color: "text-red-500", bg: "bg-red-100" };
@@ -104,20 +104,20 @@ const NotificationBell = () => {
     const toggleDropdown = () => {
         const nextState = !isOpen;
         setIsOpen(nextState);
-        if(nextState) {
+        if (nextState) {
             fetchNotifications();
         }
     };
 
     return (
         <div className="relative" ref={dropdownRef}>
-            <div 
+            <div
                 onClick={toggleDropdown}
                 className={`w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer shadow-md transition-all duration-300 relative group border ${isOpen ? 'bg-green-700 border-green-800 scale-105' : 'bg-[#7B9E63] border-transparent hover:bg-green-600'}`}
             >
                 <Bell size={20} className={unreadCount > 0 ? 'animate-[wiggle_2s_ease-in-out_infinite]' : ''} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-yellow-500 border-2 border-white text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black shadow-sm">
+                    <span className="absolute -top-1.5 -right-1.5 bg-yellow-500 border-2 border-white text-black text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black shadow-sm">
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                 )}
@@ -131,8 +131,8 @@ const NotificationBell = () => {
                         Notifications
                         {unreadCount > 0 && <span className="bg-green-100 text-green-700 text-[10px] uppercase font-black tracking-widest px-2 py-0.5 rounded-md">{unreadCount} new</span>}
                     </h3>
-                    <button 
-                        onClick={markAllAsRead} 
+                    <button
+                        onClick={markAllAsRead}
                         disabled={unreadCount === 0}
                         className={`text-xs font-bold transition-colors uppercase tracking-wider ${unreadCount > 0 ? 'text-green-600 hover:text-green-800 cursor-pointer' : 'text-gray-300 cursor-not-allowed'}`}
                     >
@@ -161,8 +161,8 @@ const NotificationBell = () => {
                                 const TypeInfo = getTypeClasses(notif.type);
                                 const Icon = TypeInfo.icon;
                                 return (
-                                    <div 
-                                        key={notif.NID || index} 
+                                    <div
+                                        key={notif.NID || index}
                                         className={`px-5 py-4 hover:bg-gray-50 transition-colors border-l-4 cursor-pointer relative group ${notif.isRead ? 'border-transparent opacity-75' : 'border-green-500 bg-green-50/40'}`}
                                     >
                                         {!notif.isRead && <div className="absolute right-4 top-4 w-2 h-2 bg-green-500 rounded-full"></div>}
@@ -175,7 +175,7 @@ const NotificationBell = () => {
                                                 <p className="text-[12px] text-gray-500 leading-relaxed font-medium">{notif.body}</p>
                                                 <div className="flex items-center gap-1.5 mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                                                     <Clock size={10} />
-                                                    {new Date(notif.sentDate).toLocaleDateString()} at {new Date(notif.sentDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                                    {new Date(notif.sentDate).toLocaleDateString()} at {new Date(notif.sentDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                 </div>
                                             </div>
                                         </div>
@@ -185,7 +185,7 @@ const NotificationBell = () => {
                         </div>
                     )}
                 </div>
-                
+
                 {/* Footer */}
                 {notifications.length > 0 && (
                     <div className="p-3 border-t border-gray-100 text-center bg-white rounded-b-2xl">
