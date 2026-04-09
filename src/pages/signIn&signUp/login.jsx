@@ -52,8 +52,13 @@ const LoginPage = () => {
         }));
 
         const user = response.data.user;
-        if (user.role === "admin") navigate("/admin");
-        else navigate("/");
+        if (user.role === "admin") {
+          navigate("/admin");
+        } else if (user.role === "user") {
+          navigate("/dashboard/user");
+        } else {
+          navigate("/");
+        }
       } else {
         setLoginError(response.data.message || "Login Failed");
         toast.error(response.data.message || "Login Failed");

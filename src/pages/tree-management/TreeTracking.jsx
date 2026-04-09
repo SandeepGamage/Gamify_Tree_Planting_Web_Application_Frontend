@@ -6,6 +6,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import EditTreeModal from './EditTreeModal';
+import ConfirmationDialog from '../../components/confirmationDialog';
 
 const TreeTracking = () => {
   const navigate = useNavigate();
@@ -13,10 +15,14 @@ const TreeTracking = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentTree, setCurrentTree] = useState(null);
   const [showEditForm, setShowEditForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [exportType, setExportType] = useState('all');
-
   const [loading, setLoading] = useState(false);
+
+  // Get current user ID from localStorage to filter only own trees
+  const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+  const currentUserId = currentUser?._id || currentUser?.id || null;
 
   useEffect(() => {
     fetchMyTrees();
@@ -25,33 +31,60 @@ const TreeTracking = () => {
   const fetchMyTrees = async () => {
     try {
       setLoading(true);
-      const res = await axios.get('http://localhost:5000/api/tree/user/me');
-      if (res.data.success) {
-        setTrees(res.data.data);
+      console.log("Fetching trees for user:", currentUserId);
+      
+      // We perform two separate fetches: 
+      // 1. Regular ('Approved' by default)
+      // 2. Explicitly 'Pending'
+      // This is because the backend root GET route is hardcoded to only return approved trees.
+      const [approvedRes, pendingRes] = await Promise.all([
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?userId=${currentUserId}`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending&userId=${currentUserId}`)
+      ]);
+      
+      let allFoundTrees = [];
+
+      if (approvedRes.data.success) {
+        allFoundTrees = [...allFoundTrees, ...approvedRes.data.data];
       }
+      if (pendingRes.data.success) {
+        // Filter out any duplicates if the backend logic overlaps
+        const pendingTrees = pendingRes.data.data.filter(
+          pTree => !allFoundTrees.some(aTree => (aTree._id || aTree.TID) === (pTree._id || pTree.TID))
+        );
+        allFoundTrees = [...allFoundTrees, ...pendingTrees];
+      }
+
+      console.log(`Total trees received from server: ${allFoundTrees.length}`);
+
+      // Final client-side filter as an extra security layer 
+      const myTrees = currentUserId
+        ? allFoundTrees.filter(tree => {
+            const ownerId = tree.userId?._id || tree.userId;
+            return String(ownerId) === String(currentUserId);
+          })
+        : allFoundTrees;
+      
+      console.log(`Trees matching your ID (${currentUserId}): ${myTrees.length}`);
+      setTrees(myTrees);
     } catch (error) {
       toast.error('Failed to load trees');
+      console.error("Fetch error:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleUpdateTree = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const treeName = formData.get('treeName');
-    const species = formData.get('species');
-    const lat = parseFloat(formData.get('lat'));
-    const lng = parseFloat(formData.get('lng'));
-    
-    // Construct location object to match backend expectation
-    const location = { ...currentTree.location, lat, lng };
-
+  const handleUpdateTree = async (updatedTree) => {
     try {
-      const res = await axios.put(`http://localhost:5000/api/tree/${currentTree._id || currentTree.TID}`, {
-        treeName,
-        species,
-        location
+      const treeId = updatedTree._id || updatedTree.TID;
+      console.log('[Update] Sending PUT for tree ID:', treeId);
+      console.log('[Update] Payload:', { treeName: updatedTree.treeName, species: updatedTree.species, location: updatedTree.location });
+
+      const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${treeId}`, {
+        treeName: updatedTree.treeName,
+        species: updatedTree.species,
+        location: updatedTree.location
       });
       if (res.data.success) {
         toast.success('Tree updated successfully');
@@ -60,21 +93,41 @@ const TreeTracking = () => {
         fetchMyTrees();
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to update tree');
+      console.error('[Update] Full error:', error);
+      console.error('[Update] Status:', error.response?.status);
+      console.error('[Update] Data:', error.response?.data);
+
+      const status = error.response?.status;
+      const msg = error.response?.data?.message;
+
+      if (!error.response) {
+        toast.error('Cannot reach the server. Is the backend running?');
+      } else if (status === 403) {
+        toast.error(msg || 'Not authorized to edit this tree.');
+      } else if (status === 401) {
+        toast.error('Session expired. Please log in again.');
+      } else if (status === 400) {
+        toast.error(msg || 'Invalid update data.');
+      } else if (status === 500) {
+        toast.error('Server error: ' + (msg || 'Unknown backend error'));
+      } else {
+        toast.error(msg || 'Failed to update tree');
+      }
     }
   };
 
-  const handleDeleteTree = async (id) => {
-    if (window.confirm('Delete this tree record forever?')) {
-      try {
-        const res = await axios.delete(`http://localhost:5000/api/tree/${id}`);
-        if (res.data.success) {
-          toast.success('Tree deleted');
-          fetchMyTrees();
-        }
-      } catch (error) {
-        toast.error('Failed to delete tree');
+
+  const handleDeleteTree = async () => {
+    if (!currentTree) return;
+    try {
+      const id = currentTree._id || currentTree.TID;
+      const res = await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`);
+      if (res.data.success) {
+        toast.success('Tree deleted');
+        fetchMyTrees();
       }
+    } catch (error) {
+      toast.error('Failed to delete tree');
     }
   };
 
@@ -84,19 +137,17 @@ const TreeTracking = () => {
   );
 
   const handleExportCSV = () => {
-    // Filter data based on export period
     const today = new Date();
     const treesToExport = filteredTrees.filter(tree => {
       if (!tree.plantingDate) return false;
       const plantDate = new Date(tree.plantingDate);
-      
       if (exportType === 'daily') {
         return plantDate.toDateString() === today.toDateString();
       }
       if (exportType === 'monthly') {
         return plantDate.getMonth() === today.getMonth() && plantDate.getFullYear() === today.getFullYear();
       }
-      return true; // "all"
+      return true;
     });
 
     if (treesToExport.length === 0) {
@@ -104,10 +155,7 @@ const TreeTracking = () => {
       return;
     }
 
-    // Generate headers
     const headers = ['Tree ID', 'Tree Name', 'Species', 'Status', 'Planting Date', 'Latitude', 'Longitude', 'City', 'Country'];
-    
-    // Map data to CSV rows
     const csvRows = treesToExport.map(tree => [
       tree.TID || tree._id || 'N/A',
       `"${(tree.treeName || '').replace(/"/g, '""')}"`,
@@ -119,11 +167,7 @@ const TreeTracking = () => {
       `"${(tree.location?.city || '').replace(/"/g, '""')}"`,
       `"${(tree.location?.country || '').replace(/"/g, '""')}"`
     ]);
-    
-    // Combine headers and rows
     const csvContent = [headers.join(','), ...csvRows.map(e => e.join(','))].join('\n');
-    
-    // Create Blob and download
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -144,7 +188,7 @@ const TreeTracking = () => {
             <button onClick={() => navigate('/')} className="p-2 hover:bg-emerald-50 rounded-full transition-colors">
               <ArrowLeft className="w-6 h-6 text-emerald-700" />
             </button>
-            <h1 className="text-xl font-bold text-[#064e3b]">Tree Tracking & Management</h1>
+            <h1 className="text-xl font-bold text-[#064e3b]">My Trees &amp; Tracking</h1>
           </div>
           <button 
             onClick={() => navigate('/tree-management/action')}
@@ -249,7 +293,7 @@ const TreeTracking = () => {
                           <Edit2 className="w-5 h-5" />
                         </button>
                         <button 
-                          onClick={() => handleDeleteTree(tree._id || tree.TID)}
+                          onClick={() => { setCurrentTree(tree); setShowDeleteConfirm(true); }}
                           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         >
                           <Trash2 className="w-5 h-5" />
@@ -265,7 +309,7 @@ const TreeTracking = () => {
                     <td colSpan="5" className="px-8 py-20 text-center">
                       <div className="flex flex-col items-center gap-4 text-gray-400">
                          <BarChart3 className="w-12 h-12 opacity-20" />
-                         <p className="italic">No trees found matching your search.</p>
+                         <p className="italic">No trees planted yet. Plant your first tree!</p>
                       </div>
                     </td>
                   </tr>
@@ -286,45 +330,23 @@ const TreeTracking = () => {
         </div>
       </main>
 
-      {/* EDIT MODAL */}
-      {showEditForm && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-           <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-             <div className="bg-emerald-600 px-8 py-6 flex justify-between items-center text-white">
-               <h2 className="text-xl font-bold flex items-center gap-2">
-                 <Edit2 className="w-5 h-5" /> Edit Record
-               </h2>
-               <button onClick={() => setShowEditForm(false)} className="hover:bg-white/20 p-1 rounded-full"><X className="w-6 h-6" /></button>
-             </div>
-             <form onSubmit={handleUpdateTree} className="p-8 space-y-5">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-400 uppercase ml-1">Name</label>
-                  <input name="treeName" defaultValue={currentTree?.treeName} required className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20" />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-400 uppercase ml-1">Species</label>
-                  <input name="species" defaultValue={currentTree?.species} required className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                   <div className="space-y-1">
-                      <label className="text-xs font-bold text-gray-400 uppercase ml-1">Lat</label>
-                      <input name="lat" type="number" step="any" defaultValue={currentTree?.location?.lat || currentTree?.lat} required className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20" />
-                   </div>
-                   <div className="space-y-1">
-                      <label className="text-xs font-bold text-gray-400 uppercase ml-1">Lng</label>
-                      <input name="lng" type="number" step="any" defaultValue={currentTree?.location?.lng || currentTree?.lng} required className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20" />
-                   </div>
-                </div>
-                <div className="pt-6 flex gap-4">
-                  <button type="button" onClick={() => setShowEditForm(false)} className="flex-1 py-4 font-bold text-gray-400 hover:text-gray-600 transition-colors">Cancel</button>
-                  <button type="submit" className="flex-[2] bg-[#059669] text-white py-4 rounded-2xl font-bold hover:bg-[#064e3b] shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
-                    <Save className="w-5 h-5" /> Save Changes
-                  </button>
-                </div>
-             </form>
-           </div>
-        </div>
-      )}
+      {/* MODALS */}
+      <EditTreeModal 
+        isOpen={showEditForm}
+        onClose={() => setShowEditForm(false)}
+        tree={currentTree}
+        onUpdate={handleUpdateTree}
+      />
+
+      <ConfirmationDialog 
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDeleteTree}
+        title="Delete Tree Record?"
+        message={`Are you sure you want to remove "${currentTree?.treeName}"? This action cannot be undone.`}
+        confirmText="Delete Forever"
+        type="danger"
+      />
     </div>
   );
 };
