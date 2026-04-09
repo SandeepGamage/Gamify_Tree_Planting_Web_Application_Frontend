@@ -29,8 +29,32 @@ const TreeAction = () => {
       return;
     }
 
-    setLoading(true);
     const formData = new FormData(e.target);
+    const treeName = formData.get('treeName');
+    const description = formData.get('description');
+    const plantingDate = formData.get('plantingDate');
+
+    if (treeName.trim().length < 3) {
+      toast.error("Tree name must be at least 3 characters long");
+      return;
+    }
+
+    if (description && description.trim().length > 500) {
+      toast.error("Description cannot exceed 500 characters");
+      return;
+    }
+
+    const dateObj = new Date(plantingDate);
+    if (isNaN(dateObj.getTime())) {
+      toast.error("Invalid planting date format");
+      return;
+    }
+    if (dateObj > new Date()) {
+      toast.error("Planting date cannot be in the future");
+      return;
+    }
+
+    setLoading(true);
     
     // Create a new FormData object for the API request
     const apiData = new FormData();
@@ -43,7 +67,7 @@ const TreeAction = () => {
     apiData.append('image', selectedFile);
 
     try {
-      const response = await axios.post('http://localhost:5000/api/tree', apiData, {
+      const response = await axios.post('import.meta.env.VITE_BACKEND_URL', apiData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -90,6 +114,7 @@ const TreeAction = () => {
                   <input 
                     name="treeName" 
                     required 
+                    minLength={3}
                     className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all" 
                     placeholder="e.g. My Oak Tree" 
                   />
@@ -117,6 +142,7 @@ const TreeAction = () => {
                       type="date"
                       required 
                       defaultValue={new Date().toISOString().split('T')[0]}
+                      max={new Date().toISOString().split('T')[0]}
                       className="w-full bg-gray-50 border border-emerald-100 rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all" 
                     />
                   </div>
@@ -190,6 +216,7 @@ const TreeAction = () => {
               <textarea 
                 name="description" 
                 rows="3"
+                maxLength={500}
                 className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all resize-none" 
                 placeholder="Share a story about your tree..." 
               />

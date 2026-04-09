@@ -25,7 +25,7 @@ const TreeTracking = () => {
   const fetchMyTrees = async () => {
     try {
       setLoading(true);
-      const res = await axios.get('http://localhost:5000/api/tree/user/me');
+      const res = await axios.get('import.meta.env.VITE_BACKEND_URL');
       if (res.data.success) {
         setTrees(res.data.data);
       }
@@ -43,6 +43,11 @@ const TreeTracking = () => {
     const species = formData.get('species');
     const lat = parseFloat(formData.get('lat'));
     const lng = parseFloat(formData.get('lng'));
+
+    if (treeName && treeName.trim().length < 3) {
+      toast.error("Tree name must be at least 3 characters long");
+      return;
+    }
     
     // Construct location object to match backend expectation
     const location = { ...currentTree.location, lat, lng };
@@ -299,7 +304,7 @@ const TreeTracking = () => {
              <form onSubmit={handleUpdateTree} className="p-8 space-y-5">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-gray-400 uppercase ml-1">Name</label>
-                  <input name="treeName" defaultValue={currentTree?.treeName} required className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20" />
+                  <input name="treeName" defaultValue={currentTree?.treeName} required minLength={3} className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-gray-400 uppercase ml-1">Species</label>
