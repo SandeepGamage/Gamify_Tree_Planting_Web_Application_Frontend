@@ -12,6 +12,7 @@ import AdminLogin from './pages/signIn&signUp/adminLogin'
 import AdminProtectedRoute from './components/AdminProtectedRoute'
 import TreeAction from './pages/tree-management/TreeAction'
 import TreeTracking from './pages/tree-management/TreeTracking'
+import PublicTrees from './pages/tree-management/PublicTrees'
 import UserDashboard from './pages/dashboard/UserDashboard'
 
 // Global Axios Interceptor Component to handle token expiration
@@ -109,6 +110,9 @@ function App() {
               <Route path="action" element={<TreeAction />} />
               <Route path="tracking" element={<TreeTracking />} />
             </Route>
+
+            {/* Public Gallery */}
+            <Route path="/public-trees" element={<PublicTrees />} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
