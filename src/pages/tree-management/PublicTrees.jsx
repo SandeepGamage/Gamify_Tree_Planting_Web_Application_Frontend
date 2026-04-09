@@ -17,7 +17,7 @@ const PublicTrees = () => {
   const fetchPublicTrees = async () => {
     try {
       // The backend route "/" automatically fetches ONLY "Approved" trees!
-      const res = await axios.get('http://localhost:5000/api/tree');
+      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`);
       if (res.data.success) {
         setTrees(res.data.data);
       }
@@ -30,9 +30,11 @@ const PublicTrees = () => {
   };
 
   const filteredTrees = trees.filter(tree => 
-    tree.treeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tree.species?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tree.location?.city?.toLowerCase().includes(searchTerm.toLowerCase())
+    tree.status === 'Approved' && (
+      tree.treeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tree.species?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tree.location?.city?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
   );
 
   return (
