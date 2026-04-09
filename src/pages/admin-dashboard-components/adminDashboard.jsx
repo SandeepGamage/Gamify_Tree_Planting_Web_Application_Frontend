@@ -11,12 +11,6 @@ import ShowAchivements from './achivements/showAchivements';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
 import ProjectManagement from '../admin/projects/ProjectManagement';
-import Navbar from '../../components/Navbar';
-/* 
-  =========================================
-  ADMIN DASHBOARD
-  =========================================
-*/
 
 const AdminDashboard = () => {
     const [activeTab, setActiveTab] = useState('overview');
@@ -63,10 +57,10 @@ const AdminDashboard = () => {
 
     return (
         <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
-            <Navbar />
+            {/* <Navbar /> */}
             
             {/* Spacer for fixed Navbar */}
-            <div className="h-20 lg:h-24 shrink-0" />
+            {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 
             <div className="flex flex-1 overflow-hidden">
                 {/* Mobile Overlay */}

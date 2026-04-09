@@ -2,13 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Menu, Bell, MoreHorizontal, Home, User, Settings, Cloud, Search, Leaf,
   LogOut, CloudRain, Sun, Droplets, Thermometer, Wind, Eye, BarChart3,
-  Sprout, Plus, MapPin, Award
-import { 
-  Menu, Bell, Home, User, Settings, Search, Leaf, 
-  LogOut, CloudRain, Sun, Moon, Thermometer, Wind, Eye, BarChart3, 
-  Sprout, Plus, MapPin, Award, Trash2, Edit2, Activity, TreePine, Map,
-  Clock, CheckCircle, TrendingUp, AlertCircle, ShieldCheck, X, ChevronDown,
-  Cloud
+  Sprout, Plus, MapPin, Award, Moon, Trash2, Edit2, Activity, TreePine, Map,
+  Clock, CheckCircle, TrendingUp, AlertCircle, ShieldCheck, X, ChevronDown
 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
@@ -17,16 +12,18 @@ import EditTreeModal from '../tree-management/EditTreeModal';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import Navbar from '../../components/Navbar';
 import LogoImage from '../../assets/logo.png';
+import UserSettings from './user-settings/user-settings';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState({ treesPlanted: 0, points: 0, level: 'Seedling', offset: '0kg' });
   const [loading, setLoading] = useState(true);
   const [trees, setTrees] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
-  
+
   // Modal states
   const [selectedTree, setSelectedTree] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -34,7 +31,7 @@ const UserDashboard = () => {
 
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
   const userName = currentUser?.name || (currentUser?.firstName ? `${currentUser.firstName} ${currentUser.lastName || ''}`.trim() : 'User');
-  const userInitials = userName !== 'User' 
+  const userInitials = userName !== 'User'
     ? userName.split(' ').map(n => n[0]).join('').toUpperCase()
     : (currentUser?.Email ? currentUser.Email[0].toUpperCase() : 'U');
 
@@ -68,9 +65,9 @@ const UserDashboard = () => {
 
       const myTrees = currentUserId
         ? allFoundTrees.filter(tree => {
-            const ownerId = tree.userId?._id || tree.userId;
-            return String(ownerId) === String(currentUserId);
-          })
+          const ownerId = tree.userId?._id || tree.userId;
+          return String(ownerId) === String(currentUserId);
+        })
         : allFoundTrees;
 
       setTrees(myTrees);
@@ -145,10 +142,10 @@ const UserDashboard = () => {
 
   return (
     <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-[#EBF2EB]'}`}>
-      <Navbar />
-      
+      {/* <Navbar /> */}
+
       {/* Spacer for fixed Navbar */}
-      <div className="h-20 lg:h-24 shrink-0" />
+      {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 
       <div className="flex flex-1 overflow-hidden">
         {/* Mobile Overlay */}
@@ -171,29 +168,14 @@ const UserDashboard = () => {
               <img src={LogoImage} alt="EverGreen Logo" className="h-10 w-auto object-contain" />
               <span className={`text-xs font-black uppercase ${isDarkMode ? 'text-green-500' : 'text-emerald-600'}`}>User</span>
             </div>
-          </Link>
-          <div className="space-y-6 flex flex-col items-center flex-1">
-            <Link to="/tree-management/tracking" title="Tracking">
-              <BarChart3 className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
-            </Link>
-            <Link to="/tree-management/action" title="Plant Tree">
-              <Plus className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
-            </Link>
-            <Link to="/dashboard/user-settings" title="Profile">
-              <User className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
-            </Link>
-            <Link to="/dashboard/user-settings" title="Settings">
-              <Settings className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
-            </Link>
-            <button onClick={() => setIsMobileMenuOpen(false)} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'}>
-              <X size={24} />
-            </button>
           </div>
 
           <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
             {menuItems.map((item) => {
               const Icon = item.icon;
-              const isActive = window.location.pathname === item.path;
+              // 'overview' tab is internal; others navigate to external routes
+              const isInternal = item.id === 'overview';
+              const isActive = isInternal ? activeTab === 'overview' : window.location.pathname === item.path;
 
               let btnClass = isDarkMode
                 ? (isActive ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'text-gray-400 hover:text-white hover:bg-gray-700/50')
@@ -202,6 +184,19 @@ const UserDashboard = () => {
               let iconClass = isDarkMode
                 ? (isActive ? 'text-green-400' : 'text-gray-500 group-hover:text-gray-300')
                 : (isActive ? 'text-green-700' : 'text-gray-400 group-hover:text-green-600');
+
+              if (isInternal) {
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActiveTab('overview'); setIsMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-200 font-bold group ${btnClass}`}
+                  >
+                    <Icon size={20} className={iconClass} />
+                    {item.label}
+                  </button>
+                );
+              }
 
               return (
                 <Link
@@ -218,7 +213,14 @@ const UserDashboard = () => {
           </nav>
 
           <div className={`p-4 border-t ${isDarkMode ? 'border-gray-700' : 'border-green-100'}`}>
-            <button className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50'}`}>
+            <button
+              onClick={() => { setActiveTab('settings'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${
+                activeTab === 'settings'
+                  ? (isDarkMode ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'bg-green-100 text-green-800 shadow-sm border border-green-200')
+                  : (isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50')
+              }`}
+            >
               <Settings size={20} />
               Settings
             </button>
@@ -234,9 +236,9 @@ const UserDashboard = () => {
 
         {/* ================= MAIN CONTENT ================= */}
         <main className="flex-1 flex flex-col h-full overflow-hidden">
-          
+
           {/* Dashboard Header */}
-          <header className={`px-8 py-5 flex items-center justify-between border-b shadow-sm z-10 transition-colors duration-300 ${isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-100 text-gray-800'}`}>
+          <header className={`px-8 py-5 flex items-center justify-between border-b shadow-sm z-50 transition-colors duration-300 ${isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-100 text-gray-800'}`}>
             <div className="flex items-center gap-4">
               <button
                 className={`lg:hidden p-2 rounded-xl transition-colors ${isDarkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600'}`}
@@ -244,33 +246,40 @@ const UserDashboard = () => {
               >
                 <Menu size={24} />
               </button>
-              <h1 className="text-2xl font-extrabold tracking-tight">Dashboard Overview</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">User Dashboard</h1>
             </div>
 
-            <div className="flex items-center gap-6">
-              <div className={`hidden md:flex items-center px-4 py-2.5 rounded-full border focus-within:border-green-500 transition-colors w-64 ${isDarkMode ? 'bg-gray-900 border-gray-600' : 'bg-[#F4F7F4] border-gray-200'}`}>
-                <Search size={18} className={isDarkMode ? 'text-gray-500' : 'text-gray-400'} />
-                <input
-                  type="text"
-                  placeholder="Search your forest..."
-                  className={`bg-transparent border-none outline-none ml-3 w-full text-sm font-medium ${isDarkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-gray-400'}`}
-                />
+            <div className="flex items-center gap-4 sm:gap-6">
+              {/* Mini Navigation Links */}
+              <div className="hidden lg:flex items-center gap-6 font-bold text-sm">
+                <Link to="/" className="flex items-center gap-2 hover:text-green-600 transition-colors">
+                  <Home size={18} /> <span>Home</span>
+                </Link>
+                <Link to="/missions" className="flex items-center gap-2 hover:text-green-600 transition-colors">
+                  <MapPin size={18} /> <span>Missions</span>
+                </Link>
+                <Link to="/leaderboard" className="flex items-center gap-2 hover:text-green-600 transition-colors">
+                  <Award size={18} /> <span>Leaderboard</span>
+                </Link>
               </div>
 
+              {/* Theme Toggle */}
               <button
                 onClick={() => setIsDarkMode(!isDarkMode)}
                 className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-gray-700 text-yellow-400 hover:bg-gray-600' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
+                title={isDarkMode ? "Toggle Light Mode" : "Toggle Dark Mode"}
               >
                 {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
               </button>
 
+              {/* User Profile Info */}
               <div className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}>
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-extrabold leading-none">{userName}</p>
                   <p className={`text-[10px] font-bold mt-1 ${isDarkMode ? 'text-green-400 opacity-80' : 'text-emerald-600'}`}>{currentUser?.Email || currentUser?.email || 'user@example.com'}</p>
                 </div>
-                <div className="w-10 h-10 rounded-full border-2 border-green-500 bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold">
-                   {userInitials}
+                <div className="w-10 h-10 rounded-full border-2 border-green-500 bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shadow-sm">
+                  {userInitials}
                 </div>
               </div>
             </div>
@@ -278,7 +287,12 @@ const UserDashboard = () => {
 
           {/* Scrollable Content Area */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-8">
-            <div className="max-w-7xl mx-auto space-y-8 animate-fade-in">
+            <div className="max-w-7xl mx-auto animate-fade-in">
+
+              {activeTab === 'settings' ? (
+                <UserSettings isDarkMode={isDarkMode} />
+              ) : (
+              <div className="space-y-8">
 
               {/* Weather & Quick Action Row */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -415,23 +429,22 @@ const UserDashboard = () => {
                     Advanced Analytics <BarChart3 className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </div>
-                
+
                 <div className="p-8">
                   {loading ? (
-                     <div className="flex flex-col items-center py-20 gap-4">
-                       <div className="w-16 h-16 border-4 border-green-100 border-t-green-600 rounded-full animate-spin"></div>
-                       <p className={`${subText} font-bold italic`}>Loading your ecosystem...</p>
-                     </div>
+                    <div className="flex flex-col items-center py-20 gap-4">
+                      <div className="w-16 h-16 border-4 border-green-100 border-t-green-600 rounded-full animate-spin"></div>
+                      <p className={`${subText} font-bold italic`}>Loading your ecosystem...</p>
+                    </div>
                   ) : trees.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                       {trees.slice().reverse().map(tree => (
                         <div key={tree._id || tree.TID} className={`group relative rounded-[2rem] p-6 border transition-all duration-300 overflow-hidden ${isDarkMode ? 'bg-gray-900/50 border-gray-700 hover:border-green-500/50 hover:bg-gray-800' : 'bg-[#f8fafc] border-green-100 hover:border-green-300 hover:bg-white hover:shadow-2xl hover:shadow-green-900/10'}`}>
                           {/* Status Badge */}
-                          <div className={`absolute top-4 right-4 text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm ${
-                            tree.status === 'Approved' ? 'bg-green-100 text-green-700' : 
-                            tree.status === 'Rejected' ? 'bg-red-100 text-red-700' : 
-                            'bg-amber-100 text-amber-700'
-                          }`}>
+                          <div className={`absolute top-4 right-4 text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm ${tree.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                            tree.status === 'Rejected' ? 'bg-red-100 text-red-700' :
+                              'bg-amber-100 text-amber-700'
+                            }`}>
                             {tree.status || 'Pending'}
                           </div>
 
@@ -449,39 +462,39 @@ const UserDashboard = () => {
 
                           <div className="space-y-3 mb-8">
                             <div className={`flex items-center gap-2 text-xs font-bold ${subText}`}>
-                               <MapPin className="w-4 h-4 text-green-500" />
-                               <span>{tree.location?.city || 'Unknown'}, {tree.location?.country || 'Earth'}</span>
+                              <MapPin className="w-4 h-4 text-green-500" />
+                              <span>{tree.location?.city || 'Unknown'}, {tree.location?.country || 'Earth'}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                               <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lat {tree.location?.lat?.toFixed(2) || '0.00'}</div>
-                               <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lng {tree.location?.lng?.toFixed(2) || '0.00'}</div>
+                              <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lat {tree.location?.lat?.toFixed(2) || '0.00'}</div>
+                              <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lng {tree.location?.lng?.toFixed(2) || '0.00'}</div>
                             </div>
                           </div>
 
                           {/* Actions Overlay / Footer */}
                           <div className={`pt-5 border-t flex items-center justify-between ${isDarkMode ? 'border-gray-700' : 'border-green-50'}`}>
-                             <div className="flex items-center gap-1.5 opacity-60">
-                               <Clock size={12} className="text-green-500" />
-                               <span className={`text-[10px] font-black uppercase tracking-widest ${subText}`}>
-                                 {new Date(tree.plantingDate).toLocaleDateString()}
-                               </span>
-                             </div>
-                             <div className="flex gap-2">
-                               <button 
-                                 onClick={() => { setSelectedTree(tree); setIsEditModalOpen(true); }}
-                                 className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-blue-900/40 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white'}`}
-                                 title="Edit Detail"
-                               >
-                                 <Edit2 className="w-4 h-4" />
-                               </button>
-                               <button 
-                                 onClick={() => { setSelectedTree(tree); setIsDeleteModalOpen(true); }}
-                                 className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-red-900/40 text-red-400 hover:bg-red-600 hover:text-white' : 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'}`}
-                                 title="Remove Tree"
-                               >
-                                 <Trash2 className="w-4 h-4" />
-                               </button>
-                             </div>
+                            <div className="flex items-center gap-1.5 opacity-60">
+                              <Clock size={12} className="text-green-500" />
+                              <span className={`text-[10px] font-black uppercase tracking-widest ${subText}`}>
+                                {new Date(tree.plantingDate).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => { setSelectedTree(tree); setIsEditModalOpen(true); }}
+                                className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-blue-900/40 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white'}`}
+                                title="Edit Detail"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => { setSelectedTree(tree); setIsDeleteModalOpen(true); }}
+                                className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-red-900/40 text-red-400 hover:bg-red-600 hover:text-white' : 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'}`}
+                                title="Remove Tree"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -495,13 +508,15 @@ const UserDashboard = () => {
                       <p className={`${subText} max-w-xs mx-auto text-sm font-medium mb-8`}>Every tree counts. Start your contribution to a greener planet today.</p>
                       <Link to="/tree-management/action">
                         <button className="bg-[#059669] text-white px-8 py-4 rounded-2xl font-black hover:bg-[#064e3b] transition-all shadow-xl shadow-green-900/20 active:scale-95">
-                           Plant Your First Tree
+                          Plant Your First Tree
                         </button>
                       </Link>
                     </div>
                   )}
                 </div>
               </div>
+              </div>
+              )}
 
             </div>
           </div>
@@ -509,14 +524,14 @@ const UserDashboard = () => {
       </div>
 
       {/* MODALS */}
-      <EditTreeModal 
+      <EditTreeModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         tree={selectedTree}
         onUpdate={handleUpdateTree}
       />
 
-      <ConfirmationDialog 
+      <ConfirmationDialog
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleDeleteTree}

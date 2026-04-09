@@ -10,10 +10,12 @@ import axios from 'axios';
 import ConfirmationDialog from '../../../components/confirmationDialog';
 import proPic from "../../../assets/defaultProPic.png";
 
-const UserSettings = () => {
+const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
     const navigate = useNavigate();
     const [activeSection, setActiveSection] = useState('profile');
-    const [isDarkMode, setIsDarkMode] = useState(false);
+    const [isDarkModeInternal, setIsDarkModeInternal] = useState(false);
+    const isDarkMode = propDarkMode !== undefined ? propDarkMode : isDarkModeInternal;
+    const setIsDarkMode = setIsDarkModeInternal;
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
