@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import './App.css'
 import { Routes, Route, BrowserRouter as Router, useNavigate, Navigate } from 'react-router-dom'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import Navbar from './components/layout/Navbar'
+import Navbar from './components/Navbar'
 import LoginPage from './pages/signIn&signUp/login'
 import Homepage from './pages/homePage'
 import SignUpPage from './pages/signIn&signUp/signUp'
@@ -11,18 +10,29 @@ import VerifyEmailPage from './pages/signIn&signUp/verifyEmail'
 import AdminDashboard from './pages/admin-dashboard-components/adminDashboard'
 import AdminLogin from './pages/signIn&signUp/adminLogin'
 import AdminProtectedRoute from './components/AdminProtectedRoute'
-import PlantTree from './pages/tree-management/PlantTree'
-import TreeCollection from './pages/tree-management/TreeCollection'
-import TreeAnalytics from './pages/tree-management/TreeAnalytics'
+import TreeAction from './pages/tree-management/TreeAction'
+import TreeTracking from './pages/tree-management/TreeTracking'
+import PublicTrees from './pages/tree-management/PublicTrees'
 import UserDashboard from './pages/dashboard/UserDashboard'
-import ProjectsPage from './pages/projects/ProjectsPage'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-      const interceptor = axios.interceptors.response.use(
+      // Add request interceptor
+      const requestInterceptor = axios.interceptors.request.use(
+          (config) => {
+              const token = localStorage.getItem('token');
+              if (token) {
+                  config.headers.Authorization = `Bearer ${token}`;
+              }
+              return config;
+          },
+          (error) => Promise.reject(error)
+      );
+
+      const responseInterceptor = axios.interceptors.response.use(
           (response) => response,
           (error) => {
               if (error.response && (error.response.status === 401 || error.response.status === 403)) {
@@ -58,7 +68,8 @@ const AxiosInterceptor = () => {
       );
 
       return () => {
-          axios.interceptors.response.eject(interceptor);
+          axios.interceptors.request.eject(requestInterceptor);
+          axios.interceptors.response.eject(responseInterceptor);
       };
   }, [navigate]);
 
@@ -70,7 +81,6 @@ function App() {
     <Router>
       <AxiosInterceptor />
       <div className="min-h-screen bg-gray-50 flex flex-col">
-        <Navbar />
         <main className="flex-1">
           <Routes>
             {/* Auth Routes */}
@@ -97,28 +107,17 @@ function App() {
 
             {/* Tree Management Routes */}
             <Route path="/tree-management">
-              <Route path="plant" element={<PlantTree />} />
-              <Route path="collection" element={<TreeCollection />} />
-              <Route path="analytics" element={<TreeAnalytics />} />
+              <Route path="action" element={<TreeAction />} />
+              <Route path="tracking" element={<TreeTracking />} />
             </Route>
 
-            <Route path="/projects" element={<ProjectsPage />} />
+            {/* Public Gallery */}
+            <Route path="/public-trees" element={<PublicTrees />} />
 
             {/* Fallback */}
-            <Route path="*" element={
-              <div className="flex flex-col items-center justify-center h-full py-20">
-                <h1 className="text-4xl font-bold text-gray-900 leading-tight">404</h1>
-                <p className="text-gray-500 mt-2">Page not found</p>
-              </div>
-            } />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        
-        <footer className="bg-white border-t border-gray-100 py-8 mt-auto">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <p className="text-sm text-gray-400">© 2026 EcoPlant. All rights reserved.</p>
-          </div>
-        </footer>
       </div>
     </Router>
   );

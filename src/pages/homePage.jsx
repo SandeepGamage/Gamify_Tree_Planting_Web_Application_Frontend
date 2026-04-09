@@ -6,7 +6,7 @@ import Footer from '../components/Footer';
 import largePottedPlant from '../assets/pottedPlant.png';
 import sustainabilityPlant from '../assets/sustainabilityPlant.png';
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const App = () => {
   const [stats, setStats] = useState({
@@ -72,13 +72,16 @@ const App = () => {
           <p className="text-gray-600 mb-8 max-w-md mx-auto lg:mx-0 leading-relaxed text-base sm:text-lg">
             Join the global movement to protect ecosystems. Complete planting missions real and virtual, earn XP points, climb the leaderboard, and support UN SDG 15: Life on Land.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-            <button className="w-full sm:w-auto bg-green-800 text-white px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
-              Start Planting <ArrowRight size={20} />
-            </button>
-            <button className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-8 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors font-medium">
-              Leaderboard <span className="w-4 h-[1px] bg-green-800 inline-block"></span>
-            </button>
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+            <a href="/login" className="w-full sm:w-auto bg-green-800 text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
+              Plant a Tree <ArrowRight size={18} />
+            </a>
+            <a href="/public-trees" className="w-full sm:w-auto bg-[#C56B2E] text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-[#a65725] transition-colors shadow-lg">
+              Global Gallery <TreePine size={18} />
+            </a>
+            <a href="/leaderboard" className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-6 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors font-medium">
+              Leaderboard
+            </a>
           </div>
         </div>
 
