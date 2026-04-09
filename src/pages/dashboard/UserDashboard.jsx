@@ -1,4 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import {
+  Menu, Bell, MoreHorizontal, Home, User, Settings, Cloud, Search, Leaf,
+  LogOut, CloudRain, Sun, Droplets, Thermometer, Wind, Eye, BarChart3,
+  Sprout, Plus, MapPin, Award
 import { 
   Menu, Bell, Home, User, Settings, Search, Leaf, 
   LogOut, CloudRain, Sun, Moon, Thermometer, Wind, Eye, BarChart3, 
@@ -167,6 +171,20 @@ const UserDashboard = () => {
               <img src={LogoImage} alt="EverGreen Logo" className="h-10 w-auto object-contain" />
               <span className={`text-xs font-black uppercase ${isDarkMode ? 'text-green-500' : 'text-emerald-600'}`}>User</span>
             </div>
+          </Link>
+          <div className="space-y-6 flex flex-col items-center flex-1">
+            <Link to="/tree-management/tracking" title="Tracking">
+              <BarChart3 className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
+            </Link>
+            <Link to="/tree-management/action" title="Plant Tree">
+              <Plus className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
+            </Link>
+            <Link to="/dashboard/user-settings" title="Profile">
+              <User className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
+            </Link>
+            <Link to="/dashboard/user-settings" title="Settings">
+              <Settings className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
+            </Link>
             <button onClick={() => setIsMobileMenuOpen(false)} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'}>
               <X size={24} />
             </button>

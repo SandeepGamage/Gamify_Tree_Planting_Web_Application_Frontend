@@ -103,11 +103,11 @@ const SignUpPage = () => {
               <div className="flex justify-center items-center mb-2">
                 <img src={LogoImage} alt="EverGreen Logo" className="h-30 w-60 object-contain drop-shadow-[0_2px_10px_rgba(34,197,94,0.3)]" />
               </div>
-              
+
               <h2 className="text-3xl font-bold text-gray-800 mt-2">
                 Ready to make a <span className="bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">Difference?</span>
               </h2>
-              
+
               <p className="text-gray-600 text-lg mt-3">
                 Create an account and start your journey.
               </p>
