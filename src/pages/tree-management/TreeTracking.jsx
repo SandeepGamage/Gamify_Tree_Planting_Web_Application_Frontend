@@ -18,8 +18,11 @@ const TreeTracking = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [exportType, setExportType] = useState('all');
-
   const [loading, setLoading] = useState(false);
+
+  // Get current user ID from localStorage to filter only own trees
+  const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+  const currentUserId = currentUser?._id || currentUser?.id || null;
 
   useEffect(() => {
     fetchMyTrees();
@@ -28,12 +31,38 @@ const TreeTracking = () => {
   const fetchMyTrees = async () => {
     try {
       setLoading(true);
+      console.log("Fetching trees for user:", currentUserId);
+      
+      // Attempt to fetch trees. 
+      // Note: Backend might only return 'Approved' trees by default on this route.
       const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`);
+      
       if (res.data.success) {
-        setTrees(res.data.data);
+        let allTrees = res.data.data;
+        console.log(`Total trees received from server: ${allTrees.length}`);
+
+        // Filter to only show the current user's own trees
+        const myTrees = currentUserId
+          ? allTrees.filter(tree => {
+              const ownerId = tree.userId?._id || tree.userId;
+              const matches = String(ownerId) === String(currentUserId);
+              if (!matches) {
+                // Log mismatch for debugging if needed
+                // console.log(`Tree ${tree.treeName} owner ${ownerId} does not match current ${currentUserId}`);
+              }
+              return matches;
+            })
+          : allTrees;
+        
+        console.log(`Trees matching your ID (${currentUserId}): ${myTrees.length}`);
+        
+        // If the user just added a tree and it's not here, it might be in 'Pending' status
+        // and filtered out by the backend. 
+        setTrees(myTrees);
       }
     } catch (error) {
       toast.error('Failed to load trees');
+      console.error("Fetch error:", error);
     } finally {
       setLoading(false);
     }
@@ -41,7 +70,11 @@ const TreeTracking = () => {
 
   const handleUpdateTree = async (updatedTree) => {
     try {
-      const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${updatedTree._id || updatedTree.TID}`, {
+      const treeId = updatedTree._id || updatedTree.TID;
+      console.log('[Update] Sending PUT for tree ID:', treeId);
+      console.log('[Update] Payload:', { treeName: updatedTree.treeName, species: updatedTree.species, location: updatedTree.location });
+
+      const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${treeId}`, {
         treeName: updatedTree.treeName,
         species: updatedTree.species,
         location: updatedTree.location
@@ -53,9 +86,29 @@ const TreeTracking = () => {
         fetchMyTrees();
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to update tree');
+      console.error('[Update] Full error:', error);
+      console.error('[Update] Status:', error.response?.status);
+      console.error('[Update] Data:', error.response?.data);
+
+      const status = error.response?.status;
+      const msg = error.response?.data?.message;
+
+      if (!error.response) {
+        toast.error('Cannot reach the server. Is the backend running?');
+      } else if (status === 403) {
+        toast.error(msg || 'Not authorized to edit this tree.');
+      } else if (status === 401) {
+        toast.error('Session expired. Please log in again.');
+      } else if (status === 400) {
+        toast.error(msg || 'Invalid update data.');
+      } else if (status === 500) {
+        toast.error('Server error: ' + (msg || 'Unknown backend error'));
+      } else {
+        toast.error(msg || 'Failed to update tree');
+      }
     }
   };
+
 
   const handleDeleteTree = async () => {
     if (!currentTree) return;
@@ -77,19 +130,17 @@ const TreeTracking = () => {
   );
 
   const handleExportCSV = () => {
-    // Filter data based on export period
     const today = new Date();
     const treesToExport = filteredTrees.filter(tree => {
       if (!tree.plantingDate) return false;
       const plantDate = new Date(tree.plantingDate);
-      
       if (exportType === 'daily') {
         return plantDate.toDateString() === today.toDateString();
       }
       if (exportType === 'monthly') {
         return plantDate.getMonth() === today.getMonth() && plantDate.getFullYear() === today.getFullYear();
       }
-      return true; // "all"
+      return true;
     });
 
     if (treesToExport.length === 0) {
@@ -97,10 +148,7 @@ const TreeTracking = () => {
       return;
     }
 
-    // Generate headers
     const headers = ['Tree ID', 'Tree Name', 'Species', 'Status', 'Planting Date', 'Latitude', 'Longitude', 'City', 'Country'];
-    
-    // Map data to CSV rows
     const csvRows = treesToExport.map(tree => [
       tree.TID || tree._id || 'N/A',
       `"${(tree.treeName || '').replace(/"/g, '""')}"`,
@@ -112,11 +160,7 @@ const TreeTracking = () => {
       `"${(tree.location?.city || '').replace(/"/g, '""')}"`,
       `"${(tree.location?.country || '').replace(/"/g, '""')}"`
     ]);
-    
-    // Combine headers and rows
     const csvContent = [headers.join(','), ...csvRows.map(e => e.join(','))].join('\n');
-    
-    // Create Blob and download
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -137,7 +181,7 @@ const TreeTracking = () => {
             <button onClick={() => navigate('/')} className="p-2 hover:bg-emerald-50 rounded-full transition-colors">
               <ArrowLeft className="w-6 h-6 text-emerald-700" />
             </button>
-            <h1 className="text-xl font-bold text-[#064e3b]">Tree Tracking & Management</h1>
+            <h1 className="text-xl font-bold text-[#064e3b]">My Trees &amp; Tracking</h1>
           </div>
           <button 
             onClick={() => navigate('/tree-management/action')}
@@ -258,7 +302,7 @@ const TreeTracking = () => {
                     <td colSpan="5" className="px-8 py-20 text-center">
                       <div className="flex flex-col items-center gap-4 text-gray-400">
                          <BarChart3 className="w-12 h-12 opacity-20" />
-                         <p className="italic">No trees found matching your search.</p>
+                         <p className="italic">No trees planted yet. Plant your first tree!</p>
                       </div>
                     </td>
                   </tr>

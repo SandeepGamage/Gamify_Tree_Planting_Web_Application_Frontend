@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, BrowserRouter as Router, useNavigate, Navigate } from 'react-router-dom'
 import axios from 'axios'
-import { toast } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import Navbar from './components/Navbar'
 import LoginPage from './pages/signIn&signUp/login'
 import Homepage from './pages/homePage'
@@ -82,6 +83,7 @@ function App() {
     <Router>
       <AxiosInterceptor />
       <div className="min-h-screen bg-gray-50 flex flex-col">
+        <ToastContainer position="top-right" autoClose={3000} />
         <main className="flex-1">
           <Routes>
             {/* Auth Routes */}

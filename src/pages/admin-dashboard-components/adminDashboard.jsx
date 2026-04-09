@@ -4,9 +4,11 @@ import {
     Settings, LogOut, ChevronDown, Menu, X,
     CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon
 } from 'lucide-react';
+import TreeVerification from './TreeVerification';
 import Notifications from './notifications/showNotifi';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
+import Navbar from '../../components/Navbar';
 /* 
   =========================================
   ADMIN DASHBOARD
@@ -39,26 +41,18 @@ const AdminDashboard = () => {
                 return (
                     <div className={cardClass}>
                         <Users size={64} className="opacity-20 mb-4" />
-                        <h2 className="text-2xl font-bold">User Management Module</h2>
-                        <p className={pClass}>Replace this placeholder with `<UserManagement />`</p>
+                        <p className={pClass}>Replace this placeholder with &lt;UserManagement /&gt;</p>
                     </div>
                 );
             case 'missions':
                 return (
                     <div className={cardClass}>
                         <Map size={64} className="opacity-20 mb-4" />
-                        <h2 className="text-2xl font-bold">Planting Missions Module</h2>
-                        <p className={pClass}>Replace this placeholder with `<MissionControl />`</p>
+                        <p className={pClass}>Replace this placeholder with &lt;MissionControl /&gt;</p>
                     </div>
                 );
             case 'verifications':
-                return (
-                    <div className={cardClass}>
-                        <ShieldCheck size={64} className="opacity-20 mb-4" />
-                        <h2 className="text-2xl font-bold">Tree Verifications Module</h2>
-                        <p className={pClass}>Replace this placeholder with `<VerificationPanel />`</p>
-                    </div>
-                );
+                return <TreeVerification isDarkMode={isDarkMode} />;
             case 'notifications':
                 return <Notifications isDarkMode={isDarkMode} />;
             default:
@@ -67,130 +61,132 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className={`min-h-screen font-sans flex transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
+        <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
+            <Navbar />
+            
+            {/* Spacer for fixed Navbar */}
+            <div className="h-20 lg:h-24 shrink-0" />
 
-            {/* Mobile Overlay */}
-            {isMobileMenuOpen && (
-                <div
-                    className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                />
-            )}
+            <div className="flex flex-1 overflow-hidden">
+                {/* Mobile Overlay */}
+                {isMobileMenuOpen && (
+                    <div
+                        className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                    />
+                )}
 
-            {/* ================= SIDEBAR ================= */}
-            <aside className={`
-        fixed lg:static inset-y-0 left-0 z-50 w-72 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r
-        ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#FAFCFA] border-green-100'}
-        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        flex flex-col
-      `}>
-                <div className="p-8 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <img src={LogoImage} alt="EverGreen Logo" className="h-12 w-auto object-contain drop-shadow-md" />
-                        <div>
-                            <span className={`text-[10px] font-black tracking-widest uppercase ${isDarkMode ? 'text-green-500' : 'text-[#C56B2E]'}`}>Admin Portal</span>
+                {/* ================= SIDEBAR ================= */}
+                <aside className={`
+            fixed lg:static inset-y-0 left-0 z-40 w-72 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r
+            ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#FAFCFA] border-green-100'}
+            ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+            flex flex-col
+          `}>
+                    <div className="p-8 flex items-center justify-between lg:hidden">
+                        <div className="flex items-center gap-3">
+                            <img src={LogoImage} alt="EverGreen Logo" className="h-10 w-auto object-contain" />
+                            <span className={`text-xs font-black uppercase ${isDarkMode ? 'text-green-500' : 'text-[#C56B2E]'}`}>Admin</span>
                         </div>
+                        <button onClick={() => setIsMobileMenuOpen(false)} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'}>
+                            <X size={24} />
+                        </button>
                     </div>
-                    <button onClick={() => setIsMobileMenuOpen(false)} className={`lg:hidden ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                        <X size={24} />
-                    </button>
-                </div>
 
-                <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-                    {menuItems.map((item) => {
-                        const Icon = item.icon;
-                        const isActive = activeTab === item.id;
+                    <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                        {menuItems.map((item) => {
+                            const Icon = item.icon;
+                            const isActive = activeTab === item.id;
 
-                        // Dynamic classes for sidebar buttons based on theme & active state
-                        let btnClass = isDarkMode
-                            ? (isActive ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'text-gray-400 hover:text-white hover:bg-gray-700/50')
-                            : (isActive ? 'bg-green-100 text-green-800 shadow-sm border border-green-200' : 'text-gray-600 hover:text-green-800 hover:bg-green-50');
+                            let btnClass = isDarkMode
+                                ? (isActive ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'text-gray-400 hover:text-white hover:bg-gray-700/50')
+                                : (isActive ? 'bg-green-100 text-green-800 shadow-sm border border-green-200' : 'text-gray-600 hover:text-green-800 hover:bg-green-50');
 
-                        let iconClass = isDarkMode
-                            ? (isActive ? 'text-green-400' : 'text-gray-500 group-hover:text-gray-300')
-                            : (isActive ? 'text-green-700' : 'text-gray-400 group-hover:text-green-600');
+                            let iconClass = isDarkMode
+                                ? (isActive ? 'text-green-400' : 'text-gray-500 group-hover:text-gray-300')
+                                : (isActive ? 'text-green-700' : 'text-gray-400 group-hover:text-green-600');
 
-                        return (
+                            return (
+                                <button
+                                    key={item.id}
+                                    onClick={() => {
+                                        setActiveTab(item.id);
+                                        setIsMobileMenuOpen(false);
+                                    }}
+                                    className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-200 font-bold group ${btnClass}`}
+                                >
+                                    <Icon size={20} className={iconClass} />
+                                    {item.label}
+                                </button>
+                            );
+                        })}
+                    </nav>
+
+                    <div className={`p-4 border-t ${isDarkMode ? 'border-gray-700' : 'border-green-100'}`}>
+                        <button className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50'}`}>
+                            <Settings size={20} />
+                            Settings
+                        </button>
+                        <button
+                            onClick={() => setLogoutConfirm(true)}
+                            className={`w-full flex items-center gap-4 px-4 py-3.5 mt-1 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-900/30' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
+                        >
+                            <LogOut size={20} />
+                            Sign Out
+                        </button>
+                    </div>
+                </aside>
+
+                {/* ================= MAIN CONTENT ================= */}
+                <main className="flex-1 flex flex-col h-full overflow-hidden">
+
+                    {/* Content Header (Revised) */}
+                    <header className={`px-8 py-5 flex items-center justify-between border-b shadow-sm z-10 transition-colors duration-300 ${isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-100 text-gray-800'}`}>
+                        <div className="flex items-center gap-4">
                             <button
-                                key={item.id}
-                                onClick={() => {
-                                    setActiveTab(item.id);
-                                    setIsMobileMenuOpen(false);
-                                }}
-                                className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-200 font-bold group ${btnClass}`}
+                                className={`lg:hidden p-2 rounded-xl transition-colors ${isDarkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600'}`}
+                                onClick={() => setIsMobileMenuOpen(true)}
                             >
-                                <Icon size={20} className={iconClass} />
-                                {item.label}
+                                <Menu size={24} />
                             </button>
-                        );
-                    })}
-                </nav>
-
-                <div className={`p-4 border-t ${isDarkMode ? 'border-gray-700' : 'border-green-100'}`}>
-                    <button className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50'}`}>
-                        <Settings size={20} />
-                        System Settings
-                    </button>
-                    <button
-                        onClick={() => setLogoutConfirm(true)}
-                        className={`w-full flex items-center gap-4 px-4 py-3.5 mt-1 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-900/30' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
-                    >
-                        <LogOut size={20} />
-                        Sign Out
-                    </button>
-                </div>
-            </aside>
-
-            {/* ================= MAIN CONTENT ================= */}
-            <main className="flex-1 flex flex-col h-screen overflow-hidden">
-
-                {/* Top Navbar */}
-                <header className={`px-8 py-5 flex items-center justify-between border-b shadow-sm z-10 transition-colors duration-300 ${isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-100 text-gray-800'}`}>
-                    <div className="flex items-center gap-4">
-                        <button
-                            className={`lg:hidden p-2 rounded-xl transition-colors ${isDarkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600'}`}
-                            onClick={() => setIsMobileMenuOpen(true)}
-                        >
-                            <Menu size={24} />
-                        </button>
-                        <h1 className="text-2xl font-extrabold hidden sm:block tracking-tight">
-                            {menuItems.find(i => i.id === activeTab)?.label}
-                        </h1>
-                    </div>
-
-                    <div className="flex items-center gap-6">
-                        {/* Search Bar */}
-                        <div className={`hidden md:flex items-center px-4 py-2.5 rounded-full border focus-within:border-green-500 transition-colors w-64 lg:w-80 ${isDarkMode ? 'bg-gray-900 border-gray-600' : 'bg-[#F4F7F4] border-gray-200'}`}>
-                            <Search size={18} className={isDarkMode ? 'text-gray-500' : 'text-gray-400'} />
-                            <input
-                                type="text"
-                                placeholder="Search users, missions..."
-                                className={`bg-transparent border-none outline-none ml-3 w-full text-sm font-medium ${isDarkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-gray-400'}`}
-                            />
+                            <h1 className="text-2xl font-extrabold tracking-tight">
+                                {menuItems.find(i => i.id === activeTab)?.label}
+                            </h1>
                         </div>
 
-                        {/* Dark Mode Toggle */}
-                        <button
-                            onClick={() => setIsDarkMode(!isDarkMode)}
-                            className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-gray-700 text-yellow-400 hover:bg-gray-600' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
-                        >
-                            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-                        </button>
-
-                        {/* Admin Profile Details */}
-                        <div className={`flex items-center gap-3 pl-4 border-l cursor-pointer group ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}>
-                            <div className="text-right hidden sm:block">
-                                <p className="text-sm font-extrabold group-hover:text-green-500 transition-colors">Admin User</p>
-                                <p className={`text-xs font-bold tracking-wide ${isDarkMode ? 'text-gray-400' : 'text-[#C56B2E]'}`}>Superadmin</p>
+                        <div className="flex items-center gap-6">
+                            {/* Admin specific Search Bar */}
+                            <div className={`hidden md:flex items-center px-4 py-2.5 rounded-full border focus-within:border-green-500 transition-colors w-64 ${isDarkMode ? 'bg-gray-900 border-gray-600' : 'bg-[#F4F7F4] border-gray-200'}`}>
+                                <Search size={18} className={isDarkMode ? 'text-gray-500' : 'text-gray-400'} />
+                                <input
+                                    type="text"
+                                    placeholder="Search..."
+                                    className={`bg-transparent border-none outline-none ml-3 w-full text-sm font-medium ${isDarkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-gray-400'}`}
+                                />
                             </div>
-                            <img
-                                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80"
-                                alt="Profile"
-                                className="w-10 h-10 rounded-full border-2 border-green-500 object-cover shadow-md group-hover:ring-2 group-hover:ring-green-300 transition-all"
-                            />
+
+                            {/* Theme Toggle remains here as localized to dashboard */}
+                            <button
+                                onClick={() => setIsDarkMode(!isDarkMode)}
+                                className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-gray-700 text-yellow-400 hover:bg-gray-600' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
+                            >
+                                {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+                            </button>
+
+                            {/* Admin Profile */}
+                            <div className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}>
+                                <div className="text-right hidden sm:block">
+                                    <p className="text-sm font-extrabold leading-none">Admin</p>
+                                    <p className={`text-[10px] font-bold uppercase mt-1 ${isDarkMode ? 'text-green-500' : 'text-emerald-600'}`}>Superadmin</p>
+                                </div>
+                                <img
+                                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80"
+                                    alt="Profile"
+                                    className="w-10 h-10 rounded-full border-2 border-green-500 object-cover"
+                                />
+                            </div>
                         </div>
-                    </div>
-                </header>
+                    </header>
 
                 {/* Scrollable Content Area */}
                 <div className="flex-1 overflow-y-auto p-4 sm:p-8">
@@ -198,10 +194,11 @@ const AdminDashboard = () => {
                         {renderContent()}
                     </div>
                 </div>
-
             </main>
 
-            <ConfirmationDialog
+        </div>
+
+        <ConfirmationDialog
                 isOpen={logoutConfirm}
                 onClose={() => setLogoutConfirm(false)}
                 onConfirm={() => {

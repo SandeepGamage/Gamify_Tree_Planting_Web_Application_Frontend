@@ -78,6 +78,14 @@ const TreeAction = () => {
     apiData.append('country', country);
     apiData.append('image', selectedFile);
 
+    // Explicitly add userId if available in localStorage
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const userId = user._id || user.id;
+    if (userId) {
+      apiData.append('userId', userId);
+      console.log("Appending userId to tree creation:", userId);
+    }
+
     try {
       const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`, apiData, {
         headers: {
@@ -91,7 +99,22 @@ const TreeAction = () => {
       }
     } catch (error) {
       console.error("Error planting tree:", error);
-      toast.error(error.response?.data?.message || "Failed to plant tree. Please try again.");
+      const status = error.response?.status;
+      const serverMessage = error.response?.data?.message;
+
+      if (status === 401 || status === 403) {
+        toast.error("Session expired. Please log in again.");
+      } else if (status === 400) {
+        toast.error(serverMessage || "Invalid data. Please check your inputs.");
+      } else if (status === 500) {
+        // Backend failed (e.g. Supabase image upload or external API issue)
+        toast.error("Server error while planting your tree. Please try again in a moment.");
+        console.error("Backend 500 detail:", serverMessage);
+      } else if (!error.response) {
+        toast.error("Cannot reach the server. Please check your connection.");
+      } else {
+        toast.error(serverMessage || "Failed to plant tree. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

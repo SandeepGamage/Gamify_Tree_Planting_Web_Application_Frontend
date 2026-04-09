@@ -30,9 +30,11 @@ const PublicTrees = () => {
   };
 
   const filteredTrees = trees.filter(tree => 
-    tree.treeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tree.species?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tree.location?.city?.toLowerCase().includes(searchTerm.toLowerCase())
+    tree.status === 'Approved' && (
+      tree.treeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tree.species?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tree.location?.city?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
   );
 
   return (
