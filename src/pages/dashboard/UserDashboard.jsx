@@ -143,7 +143,7 @@ const UserDashboard = () => {
   return (
     <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-[#EBF2EB]'}`}>
       {/* <Navbar /> */}
-
+      
       {/* Spacer for fixed Navbar */}
       {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 

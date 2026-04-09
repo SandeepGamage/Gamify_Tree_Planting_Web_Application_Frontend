@@ -10,7 +10,13 @@ import ShowUsers from './users/showUsers';
 import ShowAchivements from './achivements/showAchivements';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
-import ProjectManagement from '../admin/projects/ProjectManagement';
+import ProjectManagement from './projects/ProjectManagement';
+import Navbar from '../../components/Navbar';
+/* 
+  =========================================
+  ADMIN DASHBOARD
+  =========================================
+*/
 
 const AdminDashboard = () => {
     const [activeTab, setActiveTab] = useState('overview');
@@ -38,12 +44,7 @@ const AdminDashboard = () => {
             case 'users':
                 return <ShowUsers isDarkMode={isDarkMode} />;
             case 'missions':
-                return (
-                    <div className={cardClass}>
-                        <Map size={64} className="opacity-20 mb-4" />
-                        <p className={pClass}>Replace this placeholder with &lt;MissionControl /&gt;</p>
-                    </div>
-                );
+                return <ProjectManagement isDarkMode={isDarkMode} />;
             case 'achivements':
                 return <ShowAchivements isDarkMode={isDarkMode} />;
             case 'verifications':
