@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import './App.css'
-import { Routes, Route, BrowserRouter, useNavigate } from 'react-router-dom'
+import { Routes, Route, BrowserRouter as Router, useNavigate, Navigate } from 'react-router-dom'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import Navbar from './components/Navbar'
 import LoginPage from './pages/signIn&signUp/login'
 import Homepage from './pages/homePage'
 import SignUpPage from './pages/signIn&signUp/signUp'
@@ -10,13 +10,29 @@ import VerifyEmailPage from './pages/signIn&signUp/verifyEmail'
 import AdminDashboard from './pages/admin-dashboard-components/adminDashboard'
 import AdminLogin from './pages/signIn&signUp/adminLogin'
 import AdminProtectedRoute from './components/AdminProtectedRoute'
+import TreeAction from './pages/tree-management/TreeAction'
+import TreeTracking from './pages/tree-management/TreeTracking'
+import PublicTrees from './pages/tree-management/PublicTrees'
+import UserDashboard from './pages/dashboard/UserDashboard'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-      const interceptor = axios.interceptors.response.use(
+      // Add request interceptor
+      const requestInterceptor = axios.interceptors.request.use(
+          (config) => {
+              const token = localStorage.getItem('token');
+              if (token) {
+                  config.headers.Authorization = `Bearer ${token}`;
+              }
+              return config;
+          },
+          (error) => Promise.reject(error)
+      );
+
+      const responseInterceptor = axios.interceptors.response.use(
           (response) => response,
           (error) => {
               if (error.response && (error.response.status === 401 || error.response.status === 403)) {
@@ -52,7 +68,8 @@ const AxiosInterceptor = () => {
       );
 
       return () => {
-          axios.interceptors.response.eject(interceptor);
+          axios.interceptors.request.eject(requestInterceptor);
+          axios.interceptors.response.eject(responseInterceptor);
       };
   }, [navigate]);
 
@@ -61,28 +78,49 @@ const AxiosInterceptor = () => {
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <AxiosInterceptor />
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignUpPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          
-          {/* Protected Admin Routes */}
-          <Route path="/admin-login" element={<AdminLogin />} />
-          <Route path="/admin" element={
-            <AdminProtectedRoute>
-              <AdminDashboard />
-            </AdminProtectedRoute>
-          } />
+    <Router>
+      <AxiosInterceptor />
+      <div className="min-h-screen bg-gray-50 flex flex-col">
+        <main className="flex-1">
+          <Routes>
+            {/* Auth Routes */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/admin-login" element={<AdminLogin />} />
 
-          <Route path="/*" element={<Homepage />} />
-          {/* <Route path="*" element={<NotFound />} />  */}
-        </Routes>
-      </BrowserRouter>
-    </>
-  )
+            {/* Dashboard Routes */}
+            <Route path="/" element={<Homepage />} />
+            <Route path="/dashboard/user" element={<UserDashboard />} />
+            
+            {/* Protected Admin Routes */}
+            <Route path="/admin" element={
+              <AdminProtectedRoute>
+                <AdminDashboard />
+              </AdminProtectedRoute>
+            } />
+            <Route path="/dashboard/admin" element={
+              <AdminProtectedRoute>
+                <AdminDashboard />
+              </AdminProtectedRoute>
+            } />
+
+            {/* Tree Management Routes */}
+            <Route path="/tree-management">
+              <Route path="action" element={<TreeAction />} />
+              <Route path="tracking" element={<TreeTracking />} />
+            </Route>
+
+            {/* Public Gallery */}
+            <Route path="/public-trees" element={<PublicTrees />} />
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
+  );
 }
 
-export default App
+export default App;
