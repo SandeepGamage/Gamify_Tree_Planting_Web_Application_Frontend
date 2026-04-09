@@ -22,6 +22,11 @@ export default function CreateProjectModal({
   onSubmit,
 }) {
   const [formData, setFormData] = useState(initialForm);
+  const [errors, setErrors] = useState({
+    projectName: "",
+    location: "",
+    endDate: "",
+  });
 
   if (!isOpen) return null;
 
@@ -41,12 +46,47 @@ export default function CreateProjectModal({
 
   const muted = isDarkMode ? "text-gray-400" : "text-gray-500";
 
+  const errorTextClass = `mt-1 text-xs font-semibold ${
+    isDarkMode ? "text-red-400" : "text-red-600"
+  }`;
+
+  const validateForm = () => {
+    const nextErrors = {
+      projectName: "",
+      location: "",
+      endDate: "",
+    };
+
+    if (!formData.projectName.trim()) {
+      nextErrors.projectName = "Project name cannot be empty.";
+    }
+
+    if (!formData.location.trim()) {
+      nextErrors.location = "Location cannot be empty.";
+    }
+
+    if (
+      formData.startDate &&
+      formData.endDate &&
+      new Date(formData.endDate) < new Date(formData.startDate)
+    ) {
+      nextErrors.endDate = "End date cannot be before the start date.";
+    }
+
+    setErrors(nextErrors);
+    return !nextErrors.projectName && !nextErrors.location && !nextErrors.endDate;
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
 
+    if (!validateForm()) {
+      return;
+    }
+
     if (
-      !formData.projectName ||
-      !formData.location ||
+      !formData.projectName.trim() ||
+      !formData.location.trim() ||
       !formData.type ||
       !formData.goalTrees ||
       !formData.fundingGoal
@@ -98,11 +138,16 @@ export default function CreateProjectModal({
               <input
                 className={inputClasses}
                 value={formData.projectName}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, projectName: e.target.value }))
-                }
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData((prev) => ({ ...prev, projectName: value }));
+                  if (errors.projectName && value.trim()) {
+                    setErrors((prev) => ({ ...prev, projectName: "" }));
+                  }
+                }}
                 placeholder="Enter project name"
               />
+              {errors.projectName && <p className={errorTextClass}>{errors.projectName}</p>}
             </div>
 
             <div>
@@ -110,11 +155,16 @@ export default function CreateProjectModal({
               <input
                 className={inputClasses}
                 value={formData.location}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, location: e.target.value }))
-                }
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData((prev) => ({ ...prev, location: value }));
+                  if (errors.location && value.trim()) {
+                    setErrors((prev) => ({ ...prev, location: "" }));
+                  }
+                }}
                 placeholder="Enter location"
               />
+              {errors.location && <p className={errorTextClass}>{errors.location}</p>}
             </div>
 
             <div>
@@ -178,8 +228,27 @@ export default function CreateProjectModal({
                 type="date"
                 className={inputClasses}
                 value={formData.endDate}
-                onChange={(e) => setFormData((prev) => ({ ...prev, endDate: e.target.value }))}
+                min={formData.startDate || undefined}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData((prev) => ({ ...prev, endDate: value }));
+                  if (
+                    value &&
+                    formData.startDate &&
+                    new Date(value) < new Date(formData.startDate)
+                  ) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      endDate: "End date cannot be before the start date.",
+                    }));
+                    return;
+                  }
+                  if (errors.endDate) {
+                    setErrors((prev) => ({ ...prev, endDate: "" }));
+                  }
+                }}
               />
+              {errors.endDate && <p className={errorTextClass}>{errors.endDate}</p>}
             </div>
 
             <div className="md:col-span-2">
