@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import {
     TreePine, Users, Map, Activity, Bell, Search,
     Settings, LogOut, ChevronDown, Menu, X,
-    CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon
+    CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon, Trophy
 } from 'lucide-react';
 import TreeVerification from './TreeVerification';
 import Notifications from './notifications/showNotifi';
+import ShowAchivements from './achivements/showAchivements';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
 import ProjectManagement from '../admin/projects/ProjectManagement';
@@ -26,6 +27,7 @@ const AdminDashboard = () => {
         { id: 'overview', label: 'Dashboard Overview', icon: Activity },
         { id: 'users', label: 'User Management', icon: Users },
         { id: 'missions', label: 'Planting Missions', icon: Map },
+        { id: 'achivements', label: 'Achivements', icon: Trophy },
         { id: 'verifications', label: 'Verifications', icon: ShieldCheck },
         { id: 'notifications', label: 'Notifications', icon: Bell },
     ];
@@ -52,6 +54,8 @@ const AdminDashboard = () => {
                         <p className={pClass}>Replace this placeholder with &lt;MissionControl /&gt;</p>
                     </div>
                 );
+            case 'achivements':
+                return <ShowAchivements isDarkMode={isDarkMode} />;
             case 'verifications':
                 return <TreeVerification isDarkMode={isDarkMode} />;
             case 'notifications':
