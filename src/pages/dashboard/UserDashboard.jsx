@@ -41,21 +41,36 @@ const UserDashboard = () => {
   const fetchTrees = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`);
-      if (res.data.success) {
-        const allTrees = res.data.data;
-        const currentUserId = currentUser?._id || currentUser?.id || null;
+      const currentUserId = currentUser?._id || currentUser?.id || null;
 
-        const myTrees = currentUserId
-          ? allTrees.filter(tree => {
-              const ownerId = tree.userId?._id || tree.userId;
-              return String(ownerId) === String(currentUserId);
-            })
-          : allTrees;
+      // Fetch both Approved and Pending trees for the dashboard stats
+      const [approvedRes, pendingRes] = await Promise.all([
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?userId=${currentUserId}`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending&userId=${currentUserId}`)
+      ]);
 
-        setTrees(myTrees);
-        updateStats(myTrees);
+      let allFoundTrees = [];
+
+      if (approvedRes.data.success) {
+        allFoundTrees = [...allFoundTrees, ...approvedRes.data.data];
       }
+      if (pendingRes.data.success) {
+        // Merge without duplicates
+        const pendingTrees = pendingRes.data.data.filter(
+          pTree => !allFoundTrees.some(aTree => (aTree._id || aTree.TID) === (pTree._id || pTree.TID))
+        );
+        allFoundTrees = [...allFoundTrees, ...pendingTrees];
+      }
+
+      const myTrees = currentUserId
+        ? allFoundTrees.filter(tree => {
+            const ownerId = tree.userId?._id || tree.userId;
+            return String(ownerId) === String(currentUserId);
+          })
+        : allFoundTrees;
+
+      setTrees(myTrees);
+      updateStats(myTrees);
     } catch (error) {
       console.error("Fetch error:", error);
       toast.error("Failed to sync your forest data");

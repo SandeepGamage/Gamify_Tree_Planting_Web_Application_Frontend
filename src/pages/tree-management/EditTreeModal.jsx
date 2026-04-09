@@ -86,14 +86,13 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Species</label>
+            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Species (Optional)</label>
             <div className="relative">
               <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
               <input 
                 name="species" 
                 value={formData.species} 
                 onChange={handleChange} 
-                required 
                 className="w-full bg-gray-50 border border-emerald-100 rounded-2xl pl-12 pr-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 text-gray-800"
                 placeholder="e.g. Quercus Robur"
               />

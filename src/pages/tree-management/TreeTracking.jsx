@@ -33,33 +33,40 @@ const TreeTracking = () => {
       setLoading(true);
       console.log("Fetching trees for user:", currentUserId);
       
-      // Attempt to fetch trees. 
-      // Note: Backend might only return 'Approved' trees by default on this route.
-      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`);
+      // We perform two separate fetches: 
+      // 1. Regular ('Approved' by default)
+      // 2. Explicitly 'Pending'
+      // This is because the backend root GET route is hardcoded to only return approved trees.
+      const [approvedRes, pendingRes] = await Promise.all([
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?userId=${currentUserId}`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending&userId=${currentUserId}`)
+      ]);
       
-      if (res.data.success) {
-        let allTrees = res.data.data;
-        console.log(`Total trees received from server: ${allTrees.length}`);
+      let allFoundTrees = [];
 
-        // Filter to only show the current user's own trees
-        const myTrees = currentUserId
-          ? allTrees.filter(tree => {
-              const ownerId = tree.userId?._id || tree.userId;
-              const matches = String(ownerId) === String(currentUserId);
-              if (!matches) {
-                // Log mismatch for debugging if needed
-                // console.log(`Tree ${tree.treeName} owner ${ownerId} does not match current ${currentUserId}`);
-              }
-              return matches;
-            })
-          : allTrees;
-        
-        console.log(`Trees matching your ID (${currentUserId}): ${myTrees.length}`);
-        
-        // If the user just added a tree and it's not here, it might be in 'Pending' status
-        // and filtered out by the backend. 
-        setTrees(myTrees);
+      if (approvedRes.data.success) {
+        allFoundTrees = [...allFoundTrees, ...approvedRes.data.data];
       }
+      if (pendingRes.data.success) {
+        // Filter out any duplicates if the backend logic overlaps
+        const pendingTrees = pendingRes.data.data.filter(
+          pTree => !allFoundTrees.some(aTree => (aTree._id || aTree.TID) === (pTree._id || pTree.TID))
+        );
+        allFoundTrees = [...allFoundTrees, ...pendingTrees];
+      }
+
+      console.log(`Total trees received from server: ${allFoundTrees.length}`);
+
+      // Final client-side filter as an extra security layer 
+      const myTrees = currentUserId
+        ? allFoundTrees.filter(tree => {
+            const ownerId = tree.userId?._id || tree.userId;
+            return String(ownerId) === String(currentUserId);
+          })
+        : allFoundTrees;
+      
+      console.log(`Trees matching your ID (${currentUserId}): ${myTrees.length}`);
+      setTrees(myTrees);
     } catch (error) {
       toast.error('Failed to load trees');
       console.error("Fetch error:", error);
