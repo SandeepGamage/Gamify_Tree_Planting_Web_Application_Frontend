@@ -21,7 +21,7 @@ import { toast } from "react-toastify";
 import { projectService } from "../../../services/projectService";
 import CreateProjectModal from "./CreateProjectModal";
 import UpdateProjectModal from "./UpdateProjectModal";
-import ConfirmationDialog from "../../confirmationDialog";
+import ConfirmationDialog from "../../../components/confirmationDialog";
 
 const PROJECT_TYPES = [
   "Reforestation",
@@ -191,8 +191,10 @@ export default function ProjectManagement({ isDarkMode }) {
       }
 
       await handleSearch();
+      return true;
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to archive project");
+      return false;
     }
   };
 
@@ -227,10 +229,20 @@ export default function ProjectManagement({ isDarkMode }) {
 
     if (actionPopup.type === "archive") {
       await handleArchive(actionPopup.projectId);
+      setActionPopup({
+        isOpen: false,
+        type: null,
+        projectId: null,
+      });
       return;
     }
 
     await handleComplete(actionPopup.projectId);
+    setActionPopup({
+      isOpen: false,
+      type: null,
+      projectId: null,
+    });
   };
 
   const handleViewProject = async (projectId) => {

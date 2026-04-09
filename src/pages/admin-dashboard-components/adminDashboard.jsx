@@ -7,7 +7,7 @@ import {
 import Notifications from './notifications/showNotifi';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
-import ProjectManagement from '../../components/admin/projects/ProjectManagement';
+import ProjectManagement from '../admin/projects/ProjectManagement';
 /* 
   =========================================
   ADMIN DASHBOARD
