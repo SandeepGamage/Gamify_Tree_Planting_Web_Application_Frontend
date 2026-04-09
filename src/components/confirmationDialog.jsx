@@ -48,8 +48,8 @@ const ConfirmationDialog = ({
                         {cancelText}
                     </button>
                     <button 
-                        onClick={() => {
-                            onConfirm();
+                        onClick={async () => {
+                            await onConfirm();
                             onClose();
                         }}
                         className={`flex-1 py-3.5 text-white rounded-xl font-bold border-none transition-all shadow-lg active:scale-95 ${styles.bg}`}
