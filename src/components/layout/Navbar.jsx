@@ -1,38 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sprout, LayoutDashboard, History, BarChart3, Leaf } from 'lucide-react';
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Sprout, BarChart3, Leaf } from 'lucide-react';
 
 const Navbar = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const [role, setRole] = useState(localStorage.getItem('userRole') || 'user');
 
-  useEffect(() => {
-    localStorage.setItem('userRole', role);
-  }, [role]);
-
-  // Role toggle for testing purposes
-  const handleRoleToggle = () => {
-    const newRole = role === 'admin' ? 'user' : 'admin';
-    setRole(newRole);
-    if (location.pathname.includes('/dashboard')) {
-      navigate(newRole === 'admin' ? '/dashboard/admin' : '/dashboard/user');
-    }
-  };
-
-  const adminNavItems = [
-    { name: 'Admin Dashboard', path: '/dashboard/admin', icon: <LayoutDashboard className="w-5 h-5" /> },
+  const navItems = [
     { name: 'Analytics', path: '/tree-management/analytics', icon: <BarChart3 className="w-5 h-5" /> },
-  ];
-
-  const userNavItems = [
-    { name: 'Dashboard', path: '/dashboard/user', icon: <LayoutDashboard className="w-5 h-5" /> },
-    { name: 'Analytics', path: '/tree-management/analytics', icon: <BarChart3 className="w-5 h-5" /> },
-    { name: 'My Trees', path: '/tree-management/collection', icon: <History className="w-5 h-5" /> },
     { name: 'Plant Tree', path: '/tree-management/plant', icon: <Sprout className="w-5 h-5" /> },
   ];
-
-  const navItems = role === 'admin' ? adminNavItems : userNavItems;
 
   return (
     <nav className="bg-white border-b border-gray-100 sticky top-0 z-50">
@@ -65,16 +41,6 @@ const Navbar = () => {
                 );
               })}
             </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={handleRoleToggle}
-              title="Click to toggle Admin/User role"
-              className="w-auto px-3 h-9 rounded-full bg-emerald-100 border-2 border-white shadow-sm flex items-center justify-center text-emerald-700 font-bold text-sm hover:bg-emerald-200 transition-colors"
-            >
-              JD ({role === 'admin' ? 'Admin' : 'User'})
-            </button>
           </div>
         </div>
       </div>

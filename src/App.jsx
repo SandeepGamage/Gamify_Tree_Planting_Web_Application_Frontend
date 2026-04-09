@@ -2,11 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import PlantTree from './pages/tree-management/PlantTree';
-import TreeCollection from './pages/tree-management/TreeCollection';
 import TreeAnalytics from './pages/tree-management/TreeAnalytics';
-import UserDashboard from './pages/dashboard/UserDashboard';
-import AdminDashboard from './pages/dashboard/AdminDashboard';
-import ProjectsPage from './pages/projects/ProjectsPage';
 import './App.css';
 
 function App() {
@@ -16,21 +12,13 @@ function App() {
         <Navbar />
         <main className="flex-1">
           <Routes>
-            {/* Redirect root to user dashboard for now */}
-            <Route path="/" element={<Navigate to="/dashboard/user" replace />} />
+            {/* Redirect root to analytics (tracking) */}
+            <Route path="/" element={<Navigate to="/tree-management/analytics" replace />} />
             
-            <Route path="/dashboard">
-              <Route path="user" element={<UserDashboard />} />
-              <Route path="admin" element={<AdminDashboard />} />
-            </Route>
-
             <Route path="/tree-management">
               <Route path="plant" element={<PlantTree />} />
-              <Route path="collection" element={<TreeCollection />} />
               <Route path="analytics" element={<TreeAnalytics />} />
             </Route>
-
-            <Route path="/projects" element={<ProjectsPage />} />
 
             {/* Fallback */}
             <Route path="*" element={
