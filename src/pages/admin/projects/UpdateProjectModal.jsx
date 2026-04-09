@@ -25,6 +25,9 @@ export default function UpdateProjectModal({
   onSubmit,
 }) {
   const [formData, setFormData] = useState(initialForm);
+  const [errors, setErrors] = useState({
+    endDate: "",
+  });
 
   useEffect(() => {
     if (!project) return;
@@ -61,8 +64,33 @@ export default function UpdateProjectModal({
 
   const muted = isDarkMode ? "text-gray-400" : "text-gray-500";
 
+  const errorTextClass = `mt-1 text-xs font-semibold ${
+    isDarkMode ? "text-red-400" : "text-red-600"
+  }`;
+
+  const validateForm = () => {
+    const nextErrors = {
+      endDate: "",
+    };
+
+    if (
+      formData.startDate &&
+      formData.endDate &&
+      new Date(formData.endDate) < new Date(formData.startDate)
+    ) {
+      nextErrors.endDate = "End date cannot be before the start date.";
+    }
+
+    setErrors(nextErrors);
+    return !nextErrors.endDate;
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
 
     if (
       !formData.projectName ||
@@ -215,9 +243,26 @@ export default function UpdateProjectModal({
                 type="date"
                 className={inputClasses}
                 value={formData.startDate}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, startDate: e.target.value }))
-                }
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData((prev) => ({ ...prev, startDate: value }));
+
+                  if (
+                    formData.endDate &&
+                    value &&
+                    new Date(formData.endDate) < new Date(value)
+                  ) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      endDate: "End date cannot be before the start date.",
+                    }));
+                    return;
+                  }
+
+                  if (errors.endDate) {
+                    setErrors((prev) => ({ ...prev, endDate: "" }));
+                  }
+                }}
               />
             </div>
 
@@ -227,8 +272,27 @@ export default function UpdateProjectModal({
                 type="date"
                 className={inputClasses}
                 value={formData.endDate}
-                onChange={(e) => setFormData((prev) => ({ ...prev, endDate: e.target.value }))}
+                min={formData.startDate || undefined}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData((prev) => ({ ...prev, endDate: value }));
+                  if (
+                    value &&
+                    formData.startDate &&
+                    new Date(value) < new Date(formData.startDate)
+                  ) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      endDate: "End date cannot be before the start date.",
+                    }));
+                    return;
+                  }
+                  if (errors.endDate) {
+                    setErrors((prev) => ({ ...prev, endDate: "" }));
+                  }
+                }}
               />
+              {errors.endDate && <p className={errorTextClass}>{errors.endDate}</p>}
             </div>
 
             <div className="md:col-span-2">
