@@ -7,6 +7,7 @@ import {
 import Notifications from './notifications/showNotifi';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
+import ProjectManagement from '../../components/admin/projects/ProjectManagement';
 /* 
   =========================================
   ADMIN DASHBOARD
@@ -44,13 +45,7 @@ const AdminDashboard = () => {
                     </div>
                 );
             case 'missions':
-                return (
-                    <div className={cardClass}>
-                        <Map size={64} className="opacity-20 mb-4" />
-                        <h2 className="text-2xl font-bold">Planting Missions Module</h2>
-                        <p className={pClass}>Replace this placeholder with `<MissionControl />`</p>
-                    </div>
-                );
+                return <ProjectManagement isDarkMode={isDarkMode} />;
             case 'verifications':
                 return (
                     <div className={cardClass}>
