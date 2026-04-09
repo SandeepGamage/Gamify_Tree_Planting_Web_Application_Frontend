@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, BrowserRouter as Router, useNavigate, Navigate } from 'react-router-dom'
 import axios from 'axios'
-import { toast } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import Navbar from './components/Navbar'
 import LoginPage from './pages/signIn&signUp/login'
 import Homepage from './pages/homePage'
@@ -15,6 +16,8 @@ import TreeTracking from './pages/tree-management/TreeTracking'
 import PublicTrees from './pages/tree-management/PublicTrees'
 import UserDashboard from './pages/dashboard/UserDashboard'
 import UserSettings from './pages/dashboard/user-settings/user-settings'
+import LeaderboardPage from './pages/leaderboard'
+import UserProtectedRoute from './components/UserProtectedRoute'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
@@ -82,6 +85,7 @@ function App() {
     <Router>
       <AxiosInterceptor />
       <div className="min-h-screen bg-gray-50 flex flex-col">
+        <ToastContainer position="top-right" autoClose={3000} />
         <main className="flex-1">
           <Routes>
             {/* Auth Routes */}
@@ -92,8 +96,12 @@ function App() {
 
             {/* Dashboard Routes */}
             <Route path="/" element={<Homepage />} />
-            <Route path="/dashboard/user" element={<UserDashboard />} />
-            <Route path="/dashboard/user-settings" element={<UserSettings />} />
+            <Route path="/dashboard/user" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             
             {/* Protected Admin Routes */}
             <Route path="/admin" element={
@@ -107,8 +115,8 @@ function App() {
               </AdminProtectedRoute>
             } />
 
-            {/* Tree Management Routes */}
-            <Route path="/tree-management">
+            {/* Tree Management Routes - Protected */}
+            <Route path="/tree-management" element={<UserProtectedRoute />}>
               <Route path="action" element={<TreeAction />} />
               <Route path="tracking" element={<TreeTracking />} />
             </Route>
