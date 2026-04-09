@@ -14,6 +14,7 @@ import TreeAction from './pages/tree-management/TreeAction'
 import TreeTracking from './pages/tree-management/TreeTracking'
 import PublicTrees from './pages/tree-management/PublicTrees'
 import UserDashboard from './pages/dashboard/UserDashboard'
+import LeaderboardPage from './pages/leaderboard'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
@@ -92,6 +93,7 @@ function App() {
             {/* Dashboard Routes */}
             <Route path="/" element={<Homepage />} />
             <Route path="/dashboard/user" element={<UserDashboard />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             
             {/* Protected Admin Routes */}
             <Route path="/admin" element={
