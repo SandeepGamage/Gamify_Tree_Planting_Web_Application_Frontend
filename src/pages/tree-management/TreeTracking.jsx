@@ -14,6 +14,7 @@ const TreeTracking = () => {
   const [currentTree, setCurrentTree] = useState(null);
   const [showEditForm, setShowEditForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [exportType, setExportType] = useState('all');
 
   const [loading, setLoading] = useState(false);
 
@@ -82,6 +83,58 @@ const TreeTracking = () => {
     t.species.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleExportCSV = () => {
+    // Filter data based on export period
+    const today = new Date();
+    const treesToExport = filteredTrees.filter(tree => {
+      if (!tree.plantingDate) return false;
+      const plantDate = new Date(tree.plantingDate);
+      
+      if (exportType === 'daily') {
+        return plantDate.toDateString() === today.toDateString();
+      }
+      if (exportType === 'monthly') {
+        return plantDate.getMonth() === today.getMonth() && plantDate.getFullYear() === today.getFullYear();
+      }
+      return true; // "all"
+    });
+
+    if (treesToExport.length === 0) {
+      toast.info(`No trees found for the selected export period (${exportType}).`);
+      return;
+    }
+
+    // Generate headers
+    const headers = ['Tree ID', 'Tree Name', 'Species', 'Status', 'Planting Date', 'Latitude', 'Longitude', 'City', 'Country'];
+    
+    // Map data to CSV rows
+    const csvRows = treesToExport.map(tree => [
+      tree.TID || tree._id || 'N/A',
+      `"${(tree.treeName || '').replace(/"/g, '""')}"`,
+      `"${(tree.species || '').replace(/"/g, '""')}"`,
+      tree.status || 'Pending',
+      new Date(tree.plantingDate).toLocaleDateString(),
+      tree.location?.lat || tree.lat || 'N/A',
+      tree.location?.lng || tree.lng || 'N/A',
+      `"${(tree.location?.city || '').replace(/"/g, '""')}"`,
+      `"${(tree.location?.country || '').replace(/"/g, '""')}"`
+    ]);
+    
+    // Combine headers and rows
+    const csvContent = [headers.join(','), ...csvRows.map(e => e.join(','))].join('\n');
+    
+    // Create Blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Tree_Planting_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success('Report downloaded successfully!');
+  };
+
   return (
     <div className="min-h-screen bg-[#f0fdf4] flex flex-col font-sans">
       {/* HEADER */}
@@ -140,7 +193,16 @@ const TreeTracking = () => {
              <button className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
                <Filter className="w-4 h-4" /> Filter
              </button>
-             <button className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
+             <select 
+                value={exportType}
+                onChange={(e) => setExportType(e.target.value)}
+                className="bg-[#f8fafc] border border-emerald-100 font-bold text-emerald-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+             >
+                <option value="all">All Time</option>
+                <option value="daily">Daily (Today)</option>
+                <option value="monthly">Monthly (This Month)</option>
+             </select>
+             <button onClick={handleExportCSV} className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
                <Download className="w-4 h-4" /> Export
              </button>
           </div>
