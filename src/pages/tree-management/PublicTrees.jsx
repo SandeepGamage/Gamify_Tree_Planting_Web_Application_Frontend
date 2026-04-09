@@ -17,7 +17,7 @@ const PublicTrees = () => {
   const fetchPublicTrees = async () => {
     try {
       // The backend route "/" automatically fetches ONLY "Approved" trees!
-      const res = await axios.get('import.meta.env.VITE_BACKEND_URL');
+      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`);
       if (res.data.success) {
         setTrees(res.data.data);
       }

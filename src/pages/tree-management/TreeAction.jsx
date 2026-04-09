@@ -30,12 +30,24 @@ const TreeAction = () => {
     }
 
     const formData = new FormData(e.target);
-    const treeName = formData.get('treeName');
-    const description = formData.get('description');
+    const treeName = formData.get('treeName')?.trim();
+    const city = formData.get('city')?.trim();
+    const country = formData.get('country')?.trim();
+    const description = formData.get('description')?.trim();
     const plantingDate = formData.get('plantingDate');
 
-    if (treeName.trim().length < 3) {
+    if (!treeName || treeName.length < 3) {
       toast.error("Tree name must be at least 3 characters long");
+      return;
+    }
+
+    if (!city) {
+      toast.error("City is required");
+      return;
+    }
+
+    if (!country) {
+      toast.error("Country is required");
       return;
     }
 
@@ -58,16 +70,16 @@ const TreeAction = () => {
     
     // Create a new FormData object for the API request
     const apiData = new FormData();
-    apiData.append('treeName', formData.get('treeName'));
-    apiData.append('species', formData.get('species') || 'Unknown');
-    apiData.append('description', formData.get('description'));
-    apiData.append('plantingDate', formData.get('plantingDate'));
-    apiData.append('city', formData.get('city'));
-    apiData.append('country', formData.get('country'));
+    apiData.append('treeName', treeName);
+    apiData.append('species', formData.get('species')?.trim() || 'Unknown');
+    apiData.append('description', description || '');
+    apiData.append('plantingDate', plantingDate);
+    apiData.append('city', city);
+    apiData.append('country', country);
     apiData.append('image', selectedFile);
 
     try {
-      const response = await axios.post('import.meta.env.VITE_BACKEND_URL', apiData, {
+      const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`, apiData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }

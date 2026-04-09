@@ -2,28 +2,86 @@ import React, { useState, useEffect } from 'react';
 import { 
   Menu, Bell, MoreHorizontal, Home, User, Settings, Cloud, Search, Leaf, 
   LogOut, CloudRain, Sun, Droplets, Thermometer, Wind, Eye, BarChart3, 
-  Sprout, Plus, MapPin, Award 
+  Sprout, Plus, MapPin, Award, Trash2, Edit2 
 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+import { toast } from 'react-toastify';
+import EditTreeModal from '../tree-management/EditTreeModal';
+import ConfirmationDialog from '../../components/confirmationDialog';
+import Navbar from '../../components/Navbar';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState({ treesPlanted: 0, points: 0, level: 'Seedling', offset: '0kg' });
   const [loading, setLoading] = useState(true);
   const [trees, setTrees] = useState([]);
+  
+  // Modal states
+  const [selectedTree, setSelectedTree] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   useEffect(() => {
-    const savedTrees = JSON.parse(localStorage.getItem('myTrees') || '[]');
-    setTrees(savedTrees);
-    
-    setStats({
-      treesPlanted: savedTrees.length,
-      points: savedTrees.length * 50,
-      level: savedTrees.length > 5 ? 'Gardener' : 'Seedling',
-      offset: `${savedTrees.length * 10}kg`
-    });
-    setLoading(false);
+    fetchTrees();
   }, []);
+
+  const fetchTrees = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`);
+      if (res.data.success) {
+        const fetchedTrees = res.data.data;
+        setTrees(fetchedTrees);
+        updateStats(fetchedTrees);
+      }
+    } catch (error) {
+      console.error("Fetch error:", error);
+      toast.error("Failed to sync your forest data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateStats = (treeList) => {
+    setStats({
+      treesPlanted: treeList.length,
+      points: treeList.length * 50,
+      level: treeList.length > 5 ? 'Gardener' : 'Seedling',
+      offset: `${treeList.length * 10}kg`
+    });
+  };
+
+  const handleUpdateTree = async (updatedTree) => {
+    try {
+      const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${updatedTree._id || updatedTree.TID}`, {
+        treeName: updatedTree.treeName,
+        species: updatedTree.species,
+        location: updatedTree.location
+      });
+      if (res.data.success) {
+        toast.success('Tree record updated');
+        setIsEditModalOpen(false);
+        fetchTrees();
+      }
+    } catch (error) {
+      toast.error('Failed to update tree');
+    }
+  };
+
+  const handleDeleteTree = async () => {
+    if (!selectedTree) return;
+    try {
+      const id = selectedTree._id || selectedTree.TID;
+      const res = await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`);
+      if (res.data.success) {
+        toast.success('Tree removed from your forest');
+        fetchTrees();
+      }
+    } catch (error) {
+      toast.error('Failed to delete tree');
+    }
+  };
 
   const handleSignOut = () => {
     localStorage.removeItem('token');
@@ -33,40 +91,15 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#f0fdf4] flex flex-col font-sans overflow-hidden">
-      {/* TOP HEADER */}
-      <header className="h-[60px] bg-[#059669] flex items-center justify-between shrink-0 shadow-md">
-        <div className="flex items-center h-full">
-          <div className="w-[80px] h-full bg-[#064e3b] flex items-center justify-center text-white border-b border-[#065f46]">
-            <Menu className="w-6 h-6" />
-          </div>
-          <div className="flex items-center gap-2 pl-4 text-white">
-            <div className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center relative bg-transparent">
-              <div className="w-[40%] h-[40%] bg-[#059669] absolute -right-1" />
-            </div>
-            <span className="font-bold text-lg tracking-wider">EverGreen</span>
-          </div>
-        </div>
-
-        <div className="flex-1 flex justify-center max-w-xl px-12">
-          <div className="w-full h-8 bg-white rounded-full flex items-center px-4 relative">
-            <Search className="w-4 h-4 text-gray-400 absolute right-4" />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-6 pr-6 text-white h-full">
-          <div className="relative">
-            <Bell className="w-5 h-5" />
-            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-white text-[#059669] text-[9px] font-bold flex items-center justify-center rounded-full border border-[#059669]">
-              {trees.length}
-            </div>
-          </div>
-          <MoreHorizontal className="w-6 h-6" />
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#f0fdf4] flex flex-col font-sans relative">
+      <Navbar />
+      
+      {/* Spacer for fixed Navbar */}
+      <div className="h-20 lg:h-24 shrink-0" />
+      {/* Removed old dashboard header as Navbar is now integrated */}
 
       {/* MAIN LAYOUT */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden min-h-[calc(100vh-80px)] md:min-h-[calc(100vh-96px)]">
         {/* SIDEBAR */}
         <aside className="w-[80px] bg-[#064e3b] h-full flex flex-col items-center py-4 shrink-0 overflow-y-auto">
           <Link to="/">
@@ -151,28 +184,119 @@ const UserDashboard = () => {
               </div>
             </div>
 
-            {/* RECENT TREES PREVIEW */}
-            <div className="bg-white rounded-2xl shadow-sm border border-emerald-50 overflow-hidden">
-              <div className="px-6 py-4 border-b border-emerald-50 flex justify-between items-center">
-                <h3 className="font-bold text-gray-800">Recently Planted</h3>
-                <Link to="/tree-management/tracking" className="text-emerald-600 text-sm font-bold hover:underline">Manage All</Link>
+            {/* PROFESSIONAL TREE MANAGEMENT AREA */}
+            <div className="bg-white rounded-2xl shadow-xl shadow-emerald-900/5 border border-emerald-50 overflow-hidden">
+              <div className="px-8 py-6 border-b border-emerald-50 flex justify-between items-center bg-[#f8fafc]">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-800">My Forest Management</h3>
+                  <p className="text-xs text-gray-500 font-medium">View and manage your environmental contributions</p>
+                </div>
+                <Link to="/tree-management/tracking" className="text-emerald-600 text-sm font-bold hover:text-emerald-800 transition-colors flex items-center gap-1 group">
+                  Advanced View <BarChart3 className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <div className="p-6">
-                {trees.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {trees.slice(-3).reverse().map(tree => (
-                      <div key={tree.id} className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
-                        <p className="font-bold text-[#064e3b]">{tree.treeName}</p>
-                        <p className="text-xs text-emerald-600 mt-1">{tree.species}</p>
-                        <p className="text-[10px] text-gray-400 mt-2">{tree.date}</p>
+              
+              <div className="p-8">
+                {loading ? (
+                   <div className="flex flex-col items-center py-12 gap-4">
+                     <div className="w-12 h-12 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin"></div>
+                     <p className="text-gray-400 font-medium italic">Loading your ecosystem...</p>
+                   </div>
+                ) : trees.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {trees.slice().reverse().map(tree => (
+                      <div key={tree._id || tree.TID} className="group relative bg-[#f8fafc] rounded-3xl p-6 border border-emerald-100 hover:border-emerald-300 hover:bg-white hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-300 overflow-hidden">
+                        {/* Status Badge */}
+                        <div className={`absolute top-4 right-4 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-tighter shadow-sm ${
+                          tree.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 
+                          tree.status === 'Rejected' ? 'bg-red-100 text-red-700' : 
+                          'bg-amber-100 text-amber-700'
+                        }`}>
+                          {tree.status || 'Pending'}
+                        </div>
+
+                        <div className="flex items-start gap-4 mb-6">
+                          <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 font-bold text-xl overflow-hidden shadow-inner">
+                            {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
+                          </div>
+                          <div className="flex-1 min-w-0 pr-10">
+                            <h4 className="font-bold text-[#064e3b] text-lg truncate mb-1">{tree.treeName}</h4>
+                            <p className="text-xs text-emerald-600 font-bold truncate flex items-center gap-1">
+                              <Sprout className="w-3 h-3" /> {tree.species}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3 mb-6">
+                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                             <MapPin className="w-4 h-4 text-emerald-400" />
+                             <span>{tree.location?.city || 'Unknown'}, {tree.location?.country || 'Earth'}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-gray-400 font-mono">
+                             <div className="bg-white px-2 py-1 rounded border border-emerald-50">Lat: {tree.location?.lat?.toFixed(2) || '0.00'}</div>
+                             <div className="bg-white px-2 py-1 rounded border border-emerald-50">Lng: {tree.location?.lng?.toFixed(2) || '0.00'}</div>
+                          </div>
+                        </div>
+
+                        {/* Actions Overlay / Footer */}
+                        <div className="pt-4 border-t border-emerald-50 flex items-center justify-between">
+                           <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+                             {new Date(tree.plantingDate).toLocaleDateString()}
+                           </span>
+                           <div className="flex gap-2">
+                             <button 
+                               onClick={() => { setSelectedTree(tree); setIsEditModalOpen(true); }}
+                               className="p-2.5 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm"
+                               title="Edit Detail"
+                             >
+                               <Edit2 className="w-4 h-4" />
+                             </button>
+                             <button 
+                               onClick={() => { setSelectedTree(tree); setIsDeleteModalOpen(true); }}
+                               className="p-2.5 bg-red-50 text-red-600 rounded-xl hover:bg-red-600 hover:text-white transition-all shadow-sm"
+                               title="Remove Tree"
+                             >
+                               <Trash2 className="w-4 h-4" />
+                             </button>
+                           </div>
+                        </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-10 text-gray-400 italic">No trees planted yet.</div>
+                  <div className="text-center py-20 bg-[#f8fafc] rounded-3xl border-2 border-dashed border-emerald-100">
+                    <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm text-emerald-200">
+                      <Sprout className="w-10 h-10" />
+                    </div>
+                    <h3 className="text-xl font-bold text-emerald-900 mb-2">No trees planted yet</h3>
+                    <p className="text-gray-500 max-w-xs mx-auto text-sm mb-6">Start your climate contribution by planting your first tree today!</p>
+                    <Link to="/tree-management/action">
+                      <button className="bg-[#059669] text-white px-6 py-3 rounded-2xl font-bold hover:bg-[#064e3b] transition-all shadow-lg active:scale-95">
+                         Plant Your First Tree
+                      </button>
+                    </Link>
+                  </div>
                 )}
               </div>
             </div>
+
+            {/* MODALS */}
+            <EditTreeModal 
+              isOpen={isEditModalOpen}
+              onClose={() => setIsEditModalOpen(false)}
+              tree={selectedTree}
+              onUpdate={handleUpdateTree}
+            />
+
+            <ConfirmationDialog 
+              isOpen={isDeleteModalOpen}
+              onClose={() => setIsDeleteModalOpen(false)}
+              onConfirm={handleDeleteTree}
+              title="Delete Tree Record?"
+              message={`Are you sure you want to remove "${selectedTree?.treeName}"? This action cannot be undone.`}
+              confirmText="Delete Forever"
+              type="danger"
+            />
 
           </div>
         </main>

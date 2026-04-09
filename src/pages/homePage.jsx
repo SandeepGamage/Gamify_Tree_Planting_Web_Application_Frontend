@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import { Trophy, ArrowRight, Star, MapPin, TreePine, Users } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -9,6 +10,7 @@ import sustainabilityPlant from '../assets/sustainabilityPlant.png';
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const App = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     totalTrees: 12450,
     totalUsers: 840,
@@ -20,6 +22,14 @@ const App = () => {
     { _id: 2, title: 'Urban Greening', location: 'New York', points: 300, trees: 5000, img: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=300&q=80", color: "#CBE1CA" },
     { _id: 3, title: 'Coastal Mangroves', location: 'Indonesia', points: 800, trees: 20000, img: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" }
   ]);
+
+  useEffect(() => {
+    // Redirect if already logged in
+    const token = localStorage.getItem('token');
+    if (token) {
+      navigate('/dashboard/user');
+    }
+  }, [navigate]);
 
   useEffect(() => {
     const fetchData = async () => {
