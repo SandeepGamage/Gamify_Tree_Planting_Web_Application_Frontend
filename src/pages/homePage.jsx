@@ -1,0 +1,282 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Trophy, ArrowRight, Star, MapPin, TreePine, Users } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import largePottedPlant from '../assets/pottedPlant.png';
+import sustainabilityPlant from '../assets/sustainabilityPlant.png';
+
+const API_BASE_URL = 'http://localhost:5000/api';
+
+const App = () => {
+  const [stats, setStats] = useState({
+    totalTrees: 12450,
+    totalUsers: 840,
+    totalPoints: 124000
+  });
+
+  const [featuredProjects, setFeaturedProjects] = useState([
+    { _id: 1, title: 'Amazon Revival', location: 'Brazil', points: 500, trees: 10000, img: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" },
+    { _id: 2, title: 'Urban Greening', location: 'New York', points: 300, trees: 5000, img: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=300&q=80", color: "#CBE1CA" },
+    { _id: 3, title: 'Coastal Mangroves', location: 'Indonesia', points: 800, trees: 20000, img: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" }
+  ]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const projectsRes = await axios.get(`${API_BASE_URL}/projects`);
+        let projects = [];
+        if (projectsRes.data) {
+          if (Array.isArray(projectsRes.data)) projects = projectsRes.data;
+          else if (projectsRes.data.projects) projects = projectsRes.data.projects;
+        }
+
+        if (projects.length > 0) {
+          const mappedProjects = projects.slice(0, 3).map((p, i) => ({
+            ...p,
+            img: featuredProjects[i]?.img || featuredProjects[0].img,
+            color: featuredProjects[i]?.color || '#CBE1CA'
+          }));
+          setFeaturedProjects(mappedProjects);
+
+          setStats({
+            totalTrees: projects.reduce((sum, p) => sum + (p.treesPlanted || p.trees || 0), 0) + 5000,
+            totalUsers: 1542, // Default mock user count
+            totalPoints: projects.reduce((sum, p) => sum + (p.points || 0), 0) * 10
+          });
+        }
+      } catch (err) {
+        console.log("Could not fetch actual data from backend, using mocks for display.");
+      }
+    };
+    fetchData();
+  }, [featuredProjects]);
+
+  return (
+    <div className="min-h-screen bg-[#FBFDFB] font-sans text-gray-800 overflow-x-hidden">
+
+      {/* 1. NAVIGATION */}
+      <Navbar />
+
+      {/* 2. HERO SECTION */}
+      <section className="relative pt-24 lg:pt-28 pb-16 md:pb-20 px-4 sm:px-8 lg:px-16 flex flex-col lg:flex-row items-center">
+        {/* Background decorative leaf */}
+        <div className="absolute top-0 right-0 w-full sm:w-1/2 h-full bg-[#E8F0E5] rounded-bl-[100px] sm:rounded-bl-[200px] -z-10"></div>
+
+        <div className="lg:w-1/2 pr-0 lg:pr-10 z-10 w-full mt-4 lg:mt-0 text-center lg:text-left">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.2] lg:leading-[1.1] mb-6">
+            Make Your Impact <br />
+            <span className="text-green-700">Greener</span> <span className="inline-block w-6 h-6 lg:w-8 lg:h-8 bg-green-900 rounded-full align-middle"></span><br />
+            With <span className="text-[#C56B2E]">EverGreen</span>
+          </h1>
+          <p className="text-gray-600 mb-8 max-w-md mx-auto lg:mx-0 leading-relaxed text-base sm:text-lg">
+            Join the global movement to protect ecosystems. Complete planting missions real and virtual, earn XP points, climb the leaderboard, and support UN SDG 15: Life on Land.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <button className="w-full sm:w-auto bg-green-800 text-white px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
+              Start Planting <ArrowRight size={20} />
+            </button>
+            <button className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-8 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors font-medium">
+              Leaderboard <span className="w-4 h-[1px] bg-green-800 inline-block"></span>
+            </button>
+          </div>
+        </div>
+
+        {/* Hero Image & Floating Cards */}
+        <div className="lg:w-1/2 relative mt-8 lg:mt-0 w-full flex flex-col items-center justify-center h-auto lg:h-[600px] z-10">
+          {/* Main Plant Background (Replicating Mockup) */}
+          <img
+            src={largePottedPlant}
+            alt="Large potted plant"
+            className="w-full max-w-[300px] sm:max-w-[400px] lg:max-w-none lg:absolute lg:top-[-3%] lg:-right-[10%] lg:w-[120%] lg:h-[110%] object-contain lg:object-cover mix-blend-multiply opacity-90 z-0 pointer-events-none"
+          />
+
+          <div className="w-full max-w-sm mt-8 flex flex-col gap-4 lg:absolute lg:inset-0 lg:pointer-events-none lg:mt-0">
+            {/* Floating Card 1 */}
+            <div className="lg:pointer-events-auto lg:absolute lg:top-10 lg:-left-4 bg-[#F4F6F4]/90 backdrop-blur-sm p-4 rounded-2xl flex items-center gap-4 shadow-sm w-full lg:w-72 z-20">
+              <div className="flex-1 text-left lg:text-left">
+                <h4 className="font-bold text-sm text-green-800">Trees Planted</h4>
+                <p className="font-bold text-xl text-gray-800">{stats.totalTrees.toLocaleString()}+</p>
+              </div>
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 shrink-0">
+                <TreePine size={24} />
+              </div>
+            </div>
+
+            {/* Floating Card 2 */}
+            <div className="lg:pointer-events-auto lg:absolute lg:bottom-32 lg:-left-10 bg-[#F4F6F4]/90 backdrop-blur-sm p-4 rounded-2xl flex items-center gap-4 shadow-sm w-full lg:w-64 z-20">
+              <div className="flex-1 text-left lg:text-left">
+                <h4 className="font-bold text-sm text-blue-800">Eco Warriors</h4>
+                <p className="font-bold text-xl text-gray-800">{stats.totalUsers.toLocaleString()}+</p>
+              </div>
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 shrink-0">
+                <Users size={24} />
+              </div>
+            </div>
+
+            {/* Floating Card 3 */}
+            <div className="lg:pointer-events-auto lg:absolute lg:bottom-10 lg:right-10 bg-[#F4F6F4]/90 backdrop-blur-sm p-4 rounded-2xl flex items-center gap-4 shadow-sm w-full lg:w-64 z-20">
+              <div className="flex-1 text-left lg:text-left">
+                <h4 className="font-bold text-sm text-amber-800">Total XP Earned</h4>
+                <p className="font-bold text-xl text-gray-800">{stats.totalPoints.toLocaleString()}</p>
+              </div>
+              <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shrink-0">
+                <Star size={24} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. BEST SELLING SECTION -> ACTIVE MISSIONS */}
+      <section className="bg-[#426B3E] text-white py-16 md:py-24 px-6 sm:px-8 lg:px-16 rounded-tr-[80px] md:rounded-tr-[150px] mt-10 relative">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 flex flex-col sm:flex-row items-center justify-center gap-2">
+            FEATURED <span className="hidden sm:inline"><br /></span> Planting Missions <span className="inline-block w-8 h-8 rounded-full bg-white/20 mt-2 sm:mt-0"></span>
+          </h2>
+          <p className="text-green-100 max-w-lg mx-auto text-sm sm:text-base">
+            Join global initiatives to restore ecosystems. Plant trees, earn badges, and make a real difference for SDG 15! Let's grow it together.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {featuredProjects.map((project, idx) => (
+            <div key={idx} className={`bg-white text-center rounded-t-full rounded-b-3xl overflow-hidden relative group ${idx === 1 ? 'lg:translate-y-8' : ''}`}>
+              <div className={`bg-[${project.color}] h-64 flex items-end justify-center pb-6`} style={{ backgroundColor: project.color }}>
+                <img src={project.img} alt={project.title} className="w-48 h-48 rounded-full border-4 border-white object-cover drop-shadow-xl transition-transform group-hover:scale-105" />
+              </div>
+              <div className="p-8 pb-10 bg-gradient-to-b from-gray-50 to-white">
+                <div className="flex items-center justify-center gap-1 text-sm text-green-600 font-bold mb-2">
+                  <MapPin size={14} /> {project.location || "Global"}
+                </div>
+                <h3 className="text-black font-bold text-xl mb-2">{project.title}</h3>
+                <p className="text-gray-500 text-sm mb-4">Goal: {project.trees || project.treesPlanted || 5000} Trees</p>
+                <p className="text-[#C56B2E] font-bold text-2xl mb-6 flex items-center justify-center gap-2">
+                  <Star size={20} fill="currentColor" /> +{project.points || 500} XP
+                </p>
+                <button className="bg-green-800 text-white w-full py-3 rounded-full hover:bg-green-900 font-medium transition-colors">Join Mission</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. WHAT'S BEST SECTION -> IMPACT MODEL */}
+      <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-16 flex flex-col md:flex-row items-center gap-10 md:gap-16 max-w-7xl mx-auto">
+        <div className="w-full md:w-1/2">
+          {/* Arch Image Frame */}
+          <div className="bg-[#EEDBBA] rounded-t-full pt-16 px-6 sm:px-10 relative overflow-hidden h-[350px] sm:h-[450px] lg:h-[600px] flex items-end justify-center">
+            <img src={sustainabilityPlant} alt="Sustainability plant" className="w-full object-contain h-full object-bottom" />
+          </div>
+        </div>
+        <div className="w-full md:w-1/2 text-center md:text-left">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+            Gamify Your <br className="hidden sm:block" /> <span className="text-[#426B3E]">Green Impact</span>
+          </h2>
+          <p className="text-gray-600 mb-8 leading-relaxed text-sm sm:text-base">
+            By combining gamification with real-world conservation, we're accelerating progress towards SDG 15: Life on Land. Protect biodiversity, halt deforestation, and restore degraded lands by completing challenges, supporting reforestation projects, and leveling up your Eco-Profile.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+            <button className="w-full sm:w-auto bg-green-800 text-white px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors">
+              View Initiatives <ArrowRight size={20} />
+            </button>
+            <button className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-8 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors">
+              Learn More <span className="w-4 h-[1px] bg-green-800 inline-block"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. CALL TO ACTION BANNER */}
+      <section className="bg-[#1C361D] text-white py-16 md:py-20 px-6 sm:px-8 lg:px-16 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-10 text-center md:text-left">
+        <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center"></div>
+
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight z-10 max-w-md">
+          Become an Eco-Warrior <br className="hidden sm:block" /> And Restore Our <br className="hidden sm:block" /> Planet!
+        </h2>
+
+        {/* Overlapping Circles */}
+        <div className="relative w-64 h-64 z-10 hidden lg:block">
+          <img src="https://images.unsplash.com/photo-1416879598555-274fcbd7b0a7?auto=format&fit=crop&w=300&q=80" alt="Planting real trees" className="w-48 h-48 rounded-full border-4 border-white object-cover absolute top-0 right-0" />
+          <img src="https://images.unsplash.com/photo-1592484080164-88463f0bb2db?auto=format&fit=crop&w=200&q=80" alt="Sapling" className="w-24 h-24 rounded-full border-4 border-white object-cover absolute bottom-4 left-4" />
+        </div>
+
+        <div className="z-10 max-w-sm flex flex-col items-center md:items-start w-full md:w-auto">
+          <p className="text-base sm:text-lg mb-8 font-medium">Join our global community to gamify environmental action today.</p>
+          <button className="w-full md:w-auto bg-white text-black px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-gray-100 font-medium transition-colors">
+            Join Now <span className="hidden sm:inline-block w-4 h-[1px] bg-black"></span>
+          </button>
+        </div>
+      </section>
+
+      {/* 6. KNOW MORE SECTION -> SDG 15 CONTEXT */}
+      <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-16 flex flex-col-reverse md:flex-row items-center gap-10 md:gap-16 max-w-7xl mx-auto">
+        <div className="w-full md:w-1/2 text-center md:text-left">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+            More About <br className="hidden sm:block" /> SDG 15: Life on Land
+          </h2>
+          <p className="text-gray-600 mb-8 leading-relaxed max-w-md mx-auto md:mx-0 text-sm sm:text-base">
+            The United Nations Sustainable Development Goal 15 aims to protect, restore and promote sustainable use of terrestrial ecosystems, sustainably manage forests, combat desertification, halt land degradation, and halt biodiversity loss.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+            <button className="w-full sm:w-auto bg-green-800 text-white px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors">
+              Read Full Goal <ArrowRight size={20} />
+            </button>
+            <button className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-8 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors">
+              Our Role <span className="w-4 h-[1px] bg-green-800 inline-block"></span>
+            </button>
+          </div>
+        </div>
+        <div className="w-full md:w-1/2">
+          {/* Arch Image Frame */}
+          <div className="bg-[#EEDBBA] rounded-t-full pt-6 px-6 pb-0 relative overflow-hidden h-[350px] sm:h-[450px] lg:h-[600px] border-b-8 border-white">
+            <img src="https://images.unsplash.com/photo-1416879598555-274fcbd7b0a7?auto=format&fit=crop&w=600&q=80" alt="Hands planting tree" className="w-full h-full object-cover rounded-t-full" />
+          </div>
+        </div>
+      </section>
+
+      {/* 7. TESTIMONIALS */}
+      <section className="bg-[#426B3E] text-white py-16 md:py-24 px-6 sm:px-8 lg:px-16 rounded-tl-[80px] md:rounded-tl-[150px] rounded-br-[80px] md:rounded-br-[150px] relative overflow-hidden">
+        {/* Background leaf hint */}
+        <div className="absolute top-0 right-0 w-full md:w-96 h-full md:h-96 bg-[url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=500&q=80')] bg-cover opacity-10 mix-blend-overlay"></div>
+
+        <div className="text-center mb-16 md:mb-20 relative z-10">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 flex flex-col sm:flex-row items-center justify-center gap-2 uppercase tracking-wide">
+            COMMUNITY <span className="hidden sm:inline"><br /></span> Voices <span className="inline-block w-8 h-8 bg-white/20 rounded-full mt-2 sm:mt-0"></span>
+          </h2>
+          <p className="text-green-100 max-w-lg mx-auto text-sm sm:text-base">
+            Check out how our Eco-Warriors are making a difference. Let's build a sustainable future together!
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 max-w-6xl mx-auto relative z-10">
+          {[
+            { name: "Bradley M.", level: "Lvl 34 Ranger", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80", desc: "Gamifying tree planting is genius! I've already funded 50 real trees just by completing my weekly community challenges." },
+            { name: "Savannah R.", level: "Lvl 42 Druid", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80", desc: "It feels so rewarding to track the environmental impact of our team. Earning badges keeps everyone motivated to do more!" },
+            { name: "Sarah K.", level: "Lvl 21 Seedling", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80", desc: "EverGreen completely changed my perspective on sustainability. Small actions combine for massive global impact." }
+          ].map((review, idx) => (
+            <div key={idx} className={`bg-white text-black p-8 rounded-[40px] text-center relative mt-8 md:mt-12 ${idx === 1 ? 'lg:-translate-y-8' : ''}`}>
+              <img src={review.img} alt={review.name} className="w-24 h-24 rounded-full border-4 border-[#426B3E] shadow-md absolute -top-12 left-1/2 transform -translate-x-1/2 object-cover" />
+              <div className="pt-12">
+                <h4 className="font-bold text-xl mb-1">{review.name}</h4>
+                <p className="text-sm font-semibold text-green-600 mb-2">{review.level}</p>
+                <div className="flex justify-center gap-1 text-[#F5A623] mb-6">
+                  {[1, 2, 3, 4, 5].map(star => <Star key={star} fill="currentColor" size={16} />)}
+                </div>
+                <p className="text-gray-500 text-sm leading-relaxed mb-4 italic">
+                  "{review.desc}"
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 8. FOOTER */}
+      <Footer />
+
+    </div>
+  );
+};
+
+export default App;

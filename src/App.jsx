@@ -1,20 +1,100 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import UserDashboard from './pages/dashboard/UserDashboard';
-import TreeAction from './pages/tree-management/TreeAction';
-import TreeTracking from './pages/tree-management/TreeTracking';
-import './App.css';
+import { useState, useEffect } from 'react'
+import './App.css'
+import { Routes, Route, BrowserRouter as Router, useNavigate, Navigate } from 'react-router-dom'
+import axios from 'axios'
+import { toast } from 'react-toastify'
+import Navbar from './components/layout/Navbar'
+import LoginPage from './pages/signIn&signUp/login'
+import Homepage from './pages/homePage'
+import SignUpPage from './pages/signIn&signUp/signUp'
+import VerifyEmailPage from './pages/signIn&signUp/verifyEmail'
+import AdminDashboard from './pages/dashboard/AdminDashboard'
+import AdminLogin from './pages/signIn&signUp/adminLogin'
+import AdminProtectedRoute from './components/AdminProtectedRoute'
+import PlantTree from './pages/tree-management/PlantTree'
+import TreeCollection from './pages/tree-management/TreeCollection'
+import TreeAnalytics from './pages/tree-management/TreeAnalytics'
+import UserDashboard from './pages/dashboard/UserDashboard'
+import ProjectsPage from './pages/projects/ProjectsPage'
+
+// Global Axios Interceptor Component to handle token expiration
+const AxiosInterceptor = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+      const interceptor = axios.interceptors.response.use(
+          (response) => response,
+          (error) => {
+              if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+                  // If it's a token verification error or unauthorized
+                  const errorMessage = error.response.data?.message || "";
+                  if (errorMessage.toLowerCase().includes("expired") || 
+                      errorMessage.toLowerCase().includes("unauthorized") || 
+                      errorMessage.toLowerCase().includes("forbidden") ||
+                      errorMessage.toLowerCase().includes("access denied")) {
+                      
+                      // Identify current section before clearing local storage
+                      const isAdminSection = window.location.pathname.startsWith('/admin');
+                      
+                      // Clear stale auth data
+                      localStorage.removeItem('token');
+                      localStorage.removeItem('user');
+                      
+                      // Dispatch event for other components to know
+                      window.dispatchEvent(new CustomEvent('authChange', { 
+                          detail: { isLoggedIn: false } 
+                      }));
+                      
+                      const urlParts = window.location.pathname.split('/');
+                      // if not already going to login page, alert and redirect
+                      if (urlParts[urlParts.length - 1] !== 'login' && urlParts[urlParts.length - 1] !== 'admin-login') {
+                        toast.error("Session expired. Please log in again.");
+                        navigate(isAdminSection ? '/admin-login' : '/login');
+                      }
+                  }
+              }
+              return Promise.reject(error);
+          }
+      );
+
+      return () => {
+          axios.interceptors.response.eject(interceptor);
+      };
+  }, [navigate]);
+
+  return null;
+};
 
 function App() {
   return (
     <Router>
+      <AxiosInterceptor />
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <main className="flex-1">
           <Routes>
-            {/* Direct all traffic to the consolidated User Dashboard */}
-            <Route path="/" element={<UserDashboard />} />
+            {/* Auth Routes */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/admin-login" element={<AdminLogin />} />
+
+            {/* Dashboard Routes */}
+            <Route path="/" element={<Homepage />} />
             <Route path="/dashboard/user" element={<UserDashboard />} />
             
+            {/* Protected Admin Routes */}
+            <Route path="/admin" element={
+              <AdminProtectedRoute>
+                <AdminDashboard />
+              </AdminProtectedRoute>
+            } />
+            <Route path="/dashboard/admin" element={
+              <AdminProtectedRoute>
+                <AdminDashboard />
+              </AdminProtectedRoute>
+            } />
+
+            {/* Tree Management Routes */}
             <Route path="/tree-management">
               <Route path="action" element={<TreeAction />} />
               <Route path="tracking" element={<TreeTracking />} />
