@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import TreeVerification from './TreeVerification';
 import Notifications from './notifications/showNotifi';
+import ShowUsers from './users/showUsers';
 import ShowAchivements from './achivements/showAchivements';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
@@ -41,12 +42,7 @@ const AdminDashboard = () => {
             case 'overview':
                 return <DashboardOverview isDarkMode={isDarkMode} />;
             case 'users':
-                return (
-                    <div className={cardClass}>
-                        <Users size={64} className="opacity-20 mb-4" />
-                        <p className={pClass}>Replace this placeholder with &lt;UserManagement /&gt;</p>
-                    </div>
-                );
+                return <ShowUsers isDarkMode={isDarkMode} />;
             case 'missions':
                 return <ProjectManagement isDarkMode={isDarkMode} />;
             case 'achivements':

@@ -23,13 +23,7 @@ const App = () => {
     { _id: 3, title: 'Coastal Mangroves', location: 'Indonesia', points: 800, trees: 20000, img: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" }
   ]);
 
-  useEffect(() => {
-    // Redirect if already logged in
-    const token = localStorage.getItem('token');
-    if (token) {
-      navigate('/dashboard/user');
-    }
-  }, [navigate]);
+  // No automatic redirect to dashboard, allowing logged-in users to see home page content.
 
   useEffect(() => {
     const fetchData = async () => {
