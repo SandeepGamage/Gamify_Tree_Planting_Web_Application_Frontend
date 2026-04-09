@@ -1,40 +1,22 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/layout/Navbar';
-import PlantTree from './pages/tree-management/PlantTree';
-import TreeAnalytics from './pages/tree-management/TreeAnalytics';
+import UserDashboard from './pages/dashboard/UserDashboard';
 import './App.css';
 
 function App() {
   return (
     <Router>
       <div className="min-h-screen bg-gray-50 flex flex-col">
-        <Navbar />
         <main className="flex-1">
           <Routes>
-            {/* Redirect root to analytics (tracking) */}
-            <Route path="/" element={<Navigate to="/tree-management/analytics" replace />} />
+            {/* Direct all traffic to the consolidated User Dashboard */}
+            <Route path="/" element={<UserDashboard />} />
+            <Route path="/dashboard/user" element={<UserDashboard />} />
             
-            <Route path="/tree-management">
-              <Route path="plant" element={<PlantTree />} />
-              <Route path="analytics" element={<TreeAnalytics />} />
-            </Route>
-
             {/* Fallback */}
-            <Route path="*" element={
-              <div className="flex flex-col items-center justify-center h-full py-20">
-                <h1 className="text-4xl font-bold text-gray-900 leading-tight">404</h1>
-                <p className="text-gray-500 mt-2">Page not found</p>
-              </div>
-            } />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        
-        <footer className="bg-white border-t border-gray-100 py-8 mt-auto">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <p className="text-sm text-gray-400">© 2026 EcoPlant. All rights reserved.</p>
-          </div>
-        </footer>
       </div>
     </Router>
   );
