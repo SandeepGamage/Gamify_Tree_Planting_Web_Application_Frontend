@@ -9,7 +9,7 @@ import Notifications from './notifications/showNotifi';
 import ShowAchivements from './achivements/showAchivements';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
-import ProjectManagement from '../admin/projects/ProjectManagement';
+import ProjectManagement from './projects/ProjectManagement';
 import Navbar from '../../components/Navbar';
 /* 
   =========================================
@@ -48,12 +48,7 @@ const AdminDashboard = () => {
                     </div>
                 );
             case 'missions':
-                return (
-                    <div className={cardClass}>
-                        <Map size={64} className="opacity-20 mb-4" />
-                        <p className={pClass}>Replace this placeholder with &lt;MissionControl /&gt;</p>
-                    </div>
-                );
+                return <ProjectManagement isDarkMode={isDarkMode} />;
             case 'achivements':
                 return <ShowAchivements isDarkMode={isDarkMode} />;
             case 'verifications':
@@ -67,10 +62,10 @@ const AdminDashboard = () => {
 
     return (
         <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
-            <Navbar />
+            {/* <Navbar /> */}
             
             {/* Spacer for fixed Navbar */}
-            <div className="h-20 lg:h-24 shrink-0" />
+            {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 
             <div className="flex flex-1 overflow-hidden">
                 {/* Mobile Overlay */}
