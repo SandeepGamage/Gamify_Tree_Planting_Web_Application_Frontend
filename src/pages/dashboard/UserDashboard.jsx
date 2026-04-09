@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Menu, Bell, MoreHorizontal, Home, User, Settings, Cloud, Search, Leaf, 
-  LogOut, CloudRain, Sun, Droplets, Thermometer, Wind, Eye, BarChart3, 
-  Sprout, Plus, MapPin, Award 
+import {
+  Menu, Bell, MoreHorizontal, Home, User, Settings, Cloud, Search, Leaf,
+  LogOut, CloudRain, Sun, Droplets, Thermometer, Wind, Eye, BarChart3,
+  Sprout, Plus, MapPin, Award
 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 
@@ -15,7 +15,7 @@ const UserDashboard = () => {
   useEffect(() => {
     const savedTrees = JSON.parse(localStorage.getItem('myTrees') || '[]');
     setTrees(savedTrees);
-    
+
     setStats({
       treesPlanted: savedTrees.length,
       points: savedTrees.length * 50,
@@ -81,8 +81,12 @@ const UserDashboard = () => {
             <Link to="/tree-management/action" title="Plant Tree">
               <Plus className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
             </Link>
-            <User className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" title="Profile" />
-            <Settings className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" title="Settings" />
+            <Link to="/dashboard/user-settings" title="Profile">
+              <User className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
+            </Link>
+            <Link to="/dashboard/user-settings" title="Settings">
+              <Settings className="w-6 h-6 text-[#6ee7b7] hover:text-white cursor-pointer transition-colors" />
+            </Link>
           </div>
 
           <div className="mt-auto pt-6">
@@ -95,7 +99,7 @@ const UserDashboard = () => {
         {/* CONTENT AREA */}
         <main className="flex-1 overflow-y-auto p-6 lg:p-10">
           <div className="max-w-6xl mx-auto space-y-6">
-            
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
               <div>
                 <h2 className="text-2xl font-bold text-[#064e3b] tracking-tight">Dashboard Overview</h2>

@@ -5,6 +5,7 @@ import {
     CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon
 } from 'lucide-react';
 import Notifications from './notifications/showNotifi';
+import ShowUsers from './users/showUsers';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
 /* 
@@ -36,13 +37,7 @@ const AdminDashboard = () => {
             case 'overview':
                 return <DashboardOverview isDarkMode={isDarkMode} />;
             case 'users':
-                return (
-                    <div className={cardClass}>
-                        <Users size={64} className="opacity-20 mb-4" />
-                        <h2 className="text-2xl font-bold">User Management Module</h2>
-                        <p className={pClass}>Replace this placeholder with `<UserManagement />`</p>
-                    </div>
-                );
+                return <ShowUsers isDarkMode={isDarkMode} />;
             case 'missions':
                 return (
                     <div className={cardClass}>

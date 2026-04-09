@@ -87,7 +87,7 @@ const LoginPage = () => {
               <div className="flex justify-center items-center mb-2">
                 <img src={LogoImage} alt="EverGreen Logo" className="h-20 w-40 object-contain drop-shadow-[0_2px_10px_rgba(34,197,94,0.3)]" />
               </div>
-              
+
               <h2 className="text-3xl font-bold text-gray-800 mt-2">
                 Welcome Back, <span className="bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">Eco-Warrior!</span>
               </h2>
