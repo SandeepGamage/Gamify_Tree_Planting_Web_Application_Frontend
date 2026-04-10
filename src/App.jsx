@@ -19,6 +19,7 @@ import UserSettings from './pages/dashboard/user-settings/user-settings'
 import LeaderboardPage from './pages/leaderboard'
 import UserProtectedRoute from './components/UserProtectedRoute'
 import UserProjects from './pages/UserProjects'
+import ContactPage from './pages/contact'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
@@ -107,7 +108,18 @@ function App() {
                 <UserProjects />
               </UserProtectedRoute>
             } />
+            <Route path="/dashboard/settings" element={
+              <UserProtectedRoute>
+                <UserSettings />
+              </UserProtectedRoute>
+            } />
+            <Route path="/dashboard/user/profile" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             
             {/* Protected Admin Routes */}
             <Route path="/admin" element={
