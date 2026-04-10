@@ -86,7 +86,9 @@ const TreeTracking = ({ hideHeader, onSwitchTab }) => {
       const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${treeId}`, {
         treeName: updatedTree.treeName,
         species: updatedTree.species,
-        location: updatedTree.location
+        location: updatedTree.location,
+        description: updatedTree.description,
+        plantingDate: updatedTree.plantingDate
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
