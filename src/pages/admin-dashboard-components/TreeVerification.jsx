@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { 
     CheckCircle, XCircle, Clock, MapPin, 
     ExternalLink, Eye, AlertCircle, Search, ShieldCheck,
-    MessageSquare, AlertTriangle, Send
+    MessageSquare, AlertTriangle, Send, Trash2
 } from 'lucide-react';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import ViewTreeModal from '../tree-management/ViewTreeModal';
@@ -23,6 +23,7 @@ const TreeVerification = ({ isDarkMode }) => {
 
     // Confirmation / Rejection States
     const [showConfirm, setShowConfirm] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [showRejectModal, setShowRejectModal] = useState(false);
     const [selectedTree, setSelectedTree] = useState(null);
     const [showViewModal, setShowViewModal] = useState(false);
@@ -126,6 +127,37 @@ const TreeVerification = ({ isDarkMode }) => {
         } finally {
             setProcessingId(null);
             setShowRejectModal(false);
+            setSelectedTree(null);
+        }
+    };
+
+    const handleDelete = (tree) => {
+        setSelectedTree(tree);
+        setShowDeleteConfirm(true);
+    };
+
+    const confirmDelete = async () => {
+        if (!selectedTree) return;
+        const id = selectedTree._id || selectedTree.TID;
+
+        try {
+            setProcessingId(id);
+            const token = localStorage.getItem('token');
+            const res = await axios.delete(
+                `${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            if (res.data.success) {
+                toast.success(`Tree record deleted successfully.`);
+                setPendingTrees(prev => prev.filter(t => (t._id || t.TID) !== id));
+                setHistoryTrees(prev => prev.filter(t => (t._id || t.TID) !== id));
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || `Failed to delete tree record`);
+        } finally {
+            setProcessingId(null);
+            setShowDeleteConfirm(false);
             setSelectedTree(null);
         }
     };
@@ -474,6 +506,13 @@ const TreeVerification = ({ isDarkMode }) => {
                                                     >
                                                         <Eye size={18} />
                                                     </button>
+                                                    <button 
+                                                        onClick={() => handleDelete(tree)}
+                                                        className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-gray-700 text-red-400 hover:bg-red-600 hover:text-white' : 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'}`}
+                                                        title="Delete Record Permanently"
+                                                    >
+                                                        <Trash2 size={18} />
+                                                    </button>
                                                     {activeTab === 'pending' && (
                                                         <>
                                                             <button 
@@ -539,6 +578,17 @@ const TreeVerification = ({ isDarkMode }) => {
                 message={`Are you sure you want to verify and approve "${selectedTree?.treeName}"? The user will receive XP and rewards immediately.`}
                 confirmText="Approve Submission"
                 type="success"
+                isDarkMode={isDarkMode}
+            />
+
+            <ConfirmationDialog 
+                isOpen={showDeleteConfirm}
+                onClose={() => setShowDeleteConfirm(false)}
+                onConfirm={confirmDelete}
+                title="Delete Tree Record?"
+                message={`Are you sure you want to permanently remove "${selectedTree?.treeName}" from the database? This action cannot be undone.`}
+                confirmText="Delete Forever"
+                type="danger"
                 isDarkMode={isDarkMode}
             />
 
