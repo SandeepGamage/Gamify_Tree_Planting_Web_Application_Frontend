@@ -8,12 +8,15 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import EditTreeModal from './EditTreeModal';
 import ConfirmationDialog from '../../components/confirmationDialog';
+import ViewTreeModal from './ViewTreeModal';
+import { Eye } from 'lucide-react';
 
 const TreeTracking = () => {
   const navigate = useNavigate();
   const [trees, setTrees] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [currentTree, setCurrentTree] = useState(null);
+  const [showViewModal, setShowViewModal] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -285,21 +288,27 @@ const TreeTracking = () => {
                       {tree.location?.lat ? tree.location.lat.toFixed(4) : (tree.lat || 'N/A')}, {tree.location?.lng ? tree.location.lng.toFixed(4) : (tree.lng || 'N/A')}
                     </td>
                     <td className="px-8 py-5 text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-2 md:opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => { setCurrentTree(tree); setShowViewModal(true); }}
+                          className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                          title="View Details"
+                        >
+                          <Eye className="w-5 h-5" />
+                        </button>
                         <button
                           onClick={() => { setCurrentTree(tree); setShowEditForm(true); }}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          title="Edit Tree"
                         >
                           <Edit2 className="w-5 h-5" />
                         </button>
                         <button 
                           onClick={() => { setCurrentTree(tree); setShowDeleteConfirm(true); }}
                           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Delete Tree"
                         >
                           <Trash2 className="w-5 h-5" />
-                        </button>
-                        <button className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg">
-                          <MoreVertical className="w-5 h-5" />
                         </button>
                       </div>
                     </td>
@@ -336,6 +345,12 @@ const TreeTracking = () => {
         onClose={() => setShowEditForm(false)}
         tree={currentTree}
         onUpdate={handleUpdateTree}
+      />
+
+      <ViewTreeModal
+        isOpen={showViewModal}
+        onClose={() => setShowViewModal(false)}
+        tree={currentTree}
       />
 
       <ConfirmationDialog 
