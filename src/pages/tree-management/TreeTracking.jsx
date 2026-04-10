@@ -296,7 +296,7 @@ const TreeTracking = ({ hideHeader, onSwitchTab }) => {
                       {tree.location?.lat ? tree.location.lat.toFixed(4) : (tree.lat || 'N/A')}, {tree.location?.lng ? tree.location.lng.toFixed(4) : (tree.lng || 'N/A')}
                     </td>
                     <td className="px-8 py-5 text-right">
-                      <div className="flex items-center justify-end gap-2 md:opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-2 transition-opacity">
                         <button
                           onClick={() => { setCurrentTree(tree); setShowViewModal(true); }}
                           className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"

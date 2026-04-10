@@ -76,6 +76,7 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		const description = form.description.trim();
 
 		if (!code || !name) return "Code and name are required";
+		if (!form.iconFile) return "Achievement image is required";
 		if (!CODE_PATTERN.test(code)) {
 			return "Code must be 3-40 chars and use only uppercase letters, numbers, and underscores";
 		}
@@ -121,7 +122,6 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
-						"Content-Type": "multipart/form-data",
 					},
 				}
 			);

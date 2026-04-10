@@ -108,6 +108,16 @@ function App() {
                 <UserProjects />
               </UserProtectedRoute>
             } />
+            <Route path="/dashboard/settings" element={
+              <UserProtectedRoute>
+                <UserSettings />
+              </UserProtectedRoute>
+            } />
+            <Route path="/dashboard/user/profile" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/contact" element={<ContactPage />} />
             
