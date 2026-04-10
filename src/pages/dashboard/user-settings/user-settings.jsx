@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     User, Lock, Shield, Mail,
     ChevronRight, Save,
-    Smartphone, Trash2, Eye, EyeOff, MapPin
+    Smartphone, Trash2, Eye, EyeOff, MapPin, Camera
 } from 'lucide-react';
 
 import { toast } from 'react-toastify';
@@ -31,8 +31,11 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
         Email: '',
         phone: '',
         address: '',
-        profilePic: proPic,
+        imageURL: null,
     });
+
+    const [image, setImage] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
 
     // Form states
     const [profileForm, setProfileForm] = useState({ ...userData });
@@ -49,36 +52,87 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                 Email: parsed.Email || '',
                 phone: parsed.phone || '',
                 address: parsed.address || '',
-                profilePic: proPic,
+                imageURL: parsed.imageURL || null,
             };
             setUserData(initialData);
             setProfileForm(initialData);
         }
     }, []);
 
+    const onFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setImage(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleProfileUpdate = async (e) => {
         e.preventDefault();
         setIsLoading(true);
         try {
-            const response = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/user/update`, {
-                firstName: profileForm.firstName,
-                lastName: profileForm.lastName,
-                phone: profileForm.phone,
-                address: profileForm.address
+            const formData = new FormData();
+            formData.append('firstName', profileForm.firstName);
+            formData.append('lastName', profileForm.lastName);
+            formData.append('phone', profileForm.phone);
+            formData.append('address', profileForm.address);
+            if (image) {
+                formData.append('image', image);
+            }
+
+            const updatePromise = axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/user/update`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
             });
 
+            const response = await toast.promise(
+                updatePromise,
+                {
+                    pending: 'Synchronizing your ecosystem...',
+                    success: 'Profile updated successfully! 🌿',
+                    error: {
+                        render({ data }) {
+                            return data.response?.data?.message || "Failed to update profile.";
+                        }
+                    }
+                }
+            );
+
             if (response.status === 200) {
-                const updatedUser = { ...userData, ...profileForm };
+                const updatedUserFromBackend = response.data.user || response.data;
+
+                // Get fresh user data from response or combine manually
+                const updatedUser = {
+                    ...userData,
+                    ...profileForm,
+                    imageURL: updatedUserFromBackend.imageURL || userData.imageURL
+                };
+
                 setUserData(updatedUser);
 
                 // Update local storage too
                 const savedUser = JSON.parse(localStorage.getItem('user'));
-                localStorage.setItem('user', JSON.stringify({ ...savedUser, ...profileForm }));
+                const newLocalStorageData = { ...savedUser, ...profileForm };
+                if (updatedUserFromBackend.imageURL) {
+                    newLocalStorageData.imageURL = updatedUserFromBackend.imageURL;
+                }
+                localStorage.setItem('user', JSON.stringify(newLocalStorageData));
 
-                toast.success("Profile updated successfully!");
+                setImage(null);
+                setImagePreview(null);
+
+                // Wait a bit so the user can see the success toast before it reloads
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to update profile.");
+            console.error("Update error:", error);
         } finally {
             setIsLoading(false);
         }
@@ -92,18 +146,30 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
         }
         setIsLoading(true);
         try {
-            const response = await axios.patch(`${import.meta.env.VITE_BACKEND_URL}/api/user/reset-password`, {
+            const passwordPromise = axios.patch(`${import.meta.env.VITE_BACKEND_URL}/api/user/reset-password`, {
                 currentPassword: passwordForm.currentPassword,
                 newPassword: passwordForm.newPassword,
                 confirmNewPassword: passwordForm.confirmNewPassword
             });
 
+            const response = await toast.promise(
+                passwordPromise,
+                {
+                    pending: 'Securing your account...',
+                    success: 'Password reset successfully! 🔐',
+                    error: {
+                        render({ data }) {
+                            return data.response?.data?.message || "Failed to reset password.";
+                        }
+                    }
+                }
+            );
+
             if (response.status === 200) {
-                toast.success("Password reset successfully!");
                 setPasswordForm({ currentPassword: '', newPassword: '', confirmNewPassword: '' });
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to reset password.");
+            console.error("Password change error:", error);
         } finally {
             setIsLoading(false);
         }
@@ -235,11 +301,22 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                                 <div className="space-y-10">
                                     <div className="flex items-center gap-8 flex-col sm:flex-row">
                                         <div className="relative group">
-                                            <img
-                                                src={proPic}
-                                                alt="Profile"
-                                                className="w-32 h-32 rounded-[2.5rem] object-cover ring-4 ring-green-500/20"
-                                            />
+                                            <div className="w-32 h-32 rounded-[2.5rem] overflow-hidden ring-4 ring-green-500/20 bg-emerald-50 flex items-center justify-center relative">
+                                                <img
+                                                    src={imagePreview || userData.imageURL || proPic}
+                                                    alt="Profile"
+                                                    className="w-full h-full object-cover"
+                                                />
+                                                <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                                    <Camera className="text-white w-8 h-8" />
+                                                    <input type="file" className="hidden" accept="image/*" onChange={onFileChange} />
+                                                </label>
+                                            </div>
+                                            {image && (
+                                                <div className="absolute -bottom-2 -right-2 bg-emerald-500 text-white p-1.5 rounded-full shadow-lg border-2 border-white animate-bounce">
+                                                    <Save size={14} />
+                                                </div>
+                                            )}
                                         </div>
                                         <div className="text-center sm:text-left">
                                             <h3 className="text-3xl font-black capitalize">{userData.firstName} {userData.lastName}</h3>

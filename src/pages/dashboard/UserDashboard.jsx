@@ -82,17 +82,17 @@ const UserDashboard = () => {
       };
 
       if (approvedRes.data.success) addUnique(approvedRes.data.data);
-      if (pendingRes.data.success)  addUnique(pendingRes.data.data);
+      if (pendingRes.data.success) addUnique(pendingRes.data.data);
       if (rejectedRes.data.success) addUnique(rejectedRes.data.data);
 
       const currentUserId = currentUser?._id || currentUser?.id || null;
       const myTrees = currentUserId
         ? allTrees.filter(tree => {
-            const ownerId = tree.userId?._id
-              ? String(tree.userId._id)
-              : String(tree.userId);
-            return ownerId === String(currentUserId);
-          })
+          const ownerId = tree.userId?._id
+            ? String(tree.userId._id)
+            : String(tree.userId);
+          return ownerId === String(currentUserId);
+        })
         : allTrees;
 
       setTrees(myTrees);
@@ -175,7 +175,7 @@ const UserDashboard = () => {
   return (
     <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-[#EBF2EB]'}`}>
       {/* <Navbar /> */}
-      
+
       {/* Spacer for fixed Navbar */}
       {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 
@@ -247,11 +247,10 @@ const UserDashboard = () => {
           <div className={`p-4 border-t ${isDarkMode ? 'border-gray-700' : 'border-green-100'}`}>
             <button
               onClick={() => { setActiveTab('settings'); setIsMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${
-                activeTab === 'settings'
+              className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${activeTab === 'settings'
                   ? (isDarkMode ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'bg-green-100 text-green-800 shadow-sm border border-green-200')
                   : (isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50')
-              }`}
+                }`}
             >
               <Settings size={20} />
               Settings
@@ -280,9 +279,9 @@ const UserDashboard = () => {
               </button>
               <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
                 {activeTab === 'overview' ? 'User Dashboard' :
-                 activeTab === 'forest' ? 'My Forest' :
-                 activeTab === 'plant' ? 'Plant New Tree' :
-                 activeTab === 'settings' ? 'User Settings' : 'Dashboard'}
+                  activeTab === 'forest' ? 'My Forest' :
+                    activeTab === 'plant' ? 'Plant New Tree' :
+                      activeTab === 'settings' ? 'User Settings' : 'Dashboard'}
               </h1>
             </div>
 
@@ -318,8 +317,12 @@ const UserDashboard = () => {
                   <p className="text-sm font-extrabold leading-none">{userName}</p>
                   <p className={`text-[10px] font-bold mt-1 ${isDarkMode ? 'text-green-400 opacity-80' : 'text-emerald-600'}`}>{currentUser?.Email || currentUser?.email || 'user@example.com'}</p>
                 </div>
-                <div className="w-10 h-10 rounded-full border-2 border-green-500 bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shadow-sm">
-                  {userInitials}
+                <div className="w-10 h-10 rounded-full border-2 border-green-500 bg-emerald-100 overflow-hidden flex items-center justify-center text-emerald-700 font-bold shadow-sm">
+                  {currentUser?.imageURL ? (
+                    <img src={currentUser.imageURL} alt="Profile" className="w-full h-full object-cover" />
+                  ) : (
+                    userInitials
+                  )}
                 </div>
               </div>
             </div>
@@ -332,16 +335,16 @@ const UserDashboard = () => {
               {activeTab === 'settings' ? (
                 <UserSettings isDarkMode={isDarkMode} />
               ) : activeTab === 'forest' ? (
-                <TreeTracking 
-                  hideHeader={true} 
-                  isDarkMode={isDarkMode} 
-                  onSwitchTab={(tab) => setActiveTab(tab)} 
+                <TreeTracking
+                  hideHeader={true}
+                  isDarkMode={isDarkMode}
+                  onSwitchTab={(tab) => setActiveTab(tab)}
                 />
               ) : activeTab === 'plant' ? (
-                <TreeAction 
-                  hideHeader={true} 
-                  isDarkMode={isDarkMode} 
-                  onSwitchTab={(tab) => setActiveTab(tab)} 
+                <TreeAction
+                  hideHeader={true}
+                  isDarkMode={isDarkMode}
+                  onSwitchTab={(tab) => setActiveTab(tab)}
                 />
               ) : activeTab === 'profile' ? (
                 <UserProfile
@@ -353,234 +356,234 @@ const UserDashboard = () => {
                   onOpenSettings={() => setActiveTab('settings')}
                 />
               ) : (
-              <div className="space-y-8">
+                <div className="space-y-8">
 
-              {/* Weather & Quick Action Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-gradient-to-br from-emerald-600 to-green-800 rounded-3xl shadow-xl p-8 text-white relative overflow-hidden group">
-                  <div className="absolute right-[-5%] top-[-10%] w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
-                  <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 text-emerald-100 mb-6 font-bold uppercase tracking-widest text-xs">
-                        <MapPin className="w-4 h-4" /> Global Planting Zone
-                      </div>
-                      <div className="flex items-center gap-8">
-                        <div className="relative">
-                          <CloudRain className="w-24 h-24 text-emerald-100 drop-shadow-lg" />
-                          <div className="absolute -top-2 -right-2 w-4 h-4 bg-yellow-400 rounded-full animate-ping opacity-75"></div>
-                        </div>
-                        <div>
-                          <div className="text-7xl font-black tracking-tighter">24°</div>
-                          <div className="text-xl text-emerald-100 mt-1 font-bold">Light Rain</div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex-1 grid grid-cols-2 gap-4">
-                      <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
-                        <Thermometer className="w-8 h-8 text-emerald-200" />
-                        <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Humidity</div><div className="font-black text-2xl tracking-tight">78%</div></div>
-                      </div>
-                      <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
-                        <Wind className="w-8 h-8 text-emerald-200" />
-                        <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Wind</div><div className="font-black text-2xl tracking-tight">12 km/h</div></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`${widgetBg} rounded-3xl shadow-lg p-8 flex flex-col justify-center items-center text-center border overflow-hidden relative group`}>
-                  {/* Overlay background - ensure it doesn't block clicks */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-                  
-                  <div className="relative z-10 w-20 h-20 bg-green-100 rounded-3xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <Leaf size={40} />
-                  </div>
-                  <h3 className="relative z-10 text-2xl font-black mb-2">Ready to grow?</h3>
-                  <p className={`relative z-10 ${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
-                  <button 
-                    onClick={() => setActiveTab('plant')}
-                    className="relative z-10 w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
-                  >
-                    <Plus size={20} /> Plant New Tree
-                  </button>
-                </div>
-              </div>
-
-              {/* Metric Cards Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                <div className="p-6 rounded-3xl shadow-xl shadow-green-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-green-600 to-green-800 text-white">
-                  <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
-                  <div className="relative z-10 flex flex-col h-full justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
-                        <Cloud size={24} />
-                      </div>
-                      <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                        <TrendingUp size={14} className="mr-1" /> +10kg
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">CO2 Offset</p>
-                      <h3 className="text-4xl font-black">{stats.offset}</h3>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 rounded-3xl shadow-xl shadow-blue-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-blue-500 to-blue-700 text-white">
-                  <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
-                  <div className="relative z-10 flex flex-col h-full justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
-                        <TreePine size={24} />
-                      </div>
-                      <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                        New Level!
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Total Trees</p>
-                      <h3 className="text-4xl font-black">{stats.treesPlanted}</h3>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 rounded-3xl shadow-xl shadow-orange-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-[#C56B2E] to-amber-600 text-white">
-                  <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
-                  <div className="relative z-10 flex flex-col h-full justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
-                        <Award size={24} />
-                      </div>
-                      <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                        {stats.level}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Impact Points</p>
-                      <h3 className="text-4xl font-black">{stats.points}</h3>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 rounded-3xl shadow-xl shadow-emerald-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-emerald-500 to-teal-700 text-white">
-                  <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
-                  <div className="relative z-10 flex flex-col h-full justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
-                        <Activity size={24} />
-                      </div>
-                      <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                        Top 5%
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Rank Status</p>
-                      <h3 className="text-4xl font-black">#422</h3>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tree Management Area */}
-              <div className={`${widgetBg} rounded-[2rem] shadow-sm border overflow-hidden transition-colors duration-300`}>
-                <div className={`px-8 py-6 border-b flex justify-between items-center transition-colors ${isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-[#FAFCFA] border-green-50'}`}>
-                  <div>
-                    <h3 className="text-xl font-black tracking-tight">My Forest Management</h3>
-                    <p className={`text-xs font-bold mt-1 ${subText}`}>View and manage your environmental contributions</p>
-                  </div>
-                  <Link to="/tree-management/tracking" className="text-green-600 text-sm font-black hover:text-green-800 transition-colors flex items-center gap-2 group">
-                    Advanced Analytics <BarChart3 className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
-
-                <div className="p-8">
-                  {loading ? (
-                    <div className="flex flex-col items-center py-20 gap-4">
-                      <div className="w-16 h-16 border-4 border-green-100 border-t-green-600 rounded-full animate-spin"></div>
-                      <p className={`${subText} font-bold italic`}>Loading your ecosystem...</p>
-                    </div>
-                  ) : trees.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                      {trees.slice().reverse().map(tree => (
-                        <div key={tree._id || tree.TID} className={`group relative rounded-[2rem] p-6 border transition-all duration-300 overflow-hidden ${isDarkMode ? 'bg-gray-900/50 border-gray-700 hover:border-green-500/50 hover:bg-gray-800' : 'bg-[#f8fafc] border-green-100 hover:border-green-300 hover:bg-white hover:shadow-2xl hover:shadow-green-900/10'}`}>
-                          {/* Status Badge */}
-                          <div className={`absolute top-4 right-4 text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm ${tree.status === 'Approved' ? 'bg-green-100 text-green-700' :
-                            tree.status === 'Rejected' ? 'bg-red-100 text-red-700' :
-                              'bg-amber-100 text-amber-700'
-                            }`}>
-                            {tree.status || 'Pending'}
+                  {/* Weather & Quick Action Row */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 bg-gradient-to-br from-emerald-600 to-green-800 rounded-3xl shadow-xl p-8 text-white relative overflow-hidden group">
+                      <div className="absolute right-[-5%] top-[-10%] w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
+                      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 text-emerald-100 mb-6 font-bold uppercase tracking-widest text-xs">
+                            <MapPin className="w-4 h-4" /> Global Planting Zone
                           </div>
-
-                          <div className="flex items-start gap-4 mb-6">
-                            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-green-600 font-bold text-2xl overflow-hidden shadow-inner border border-green-50">
-                              {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
+                          <div className="flex items-center gap-8">
+                            <div className="relative">
+                              <CloudRain className="w-24 h-24 text-emerald-100 drop-shadow-lg" />
+                              <div className="absolute -top-2 -right-2 w-4 h-4 bg-yellow-400 rounded-full animate-ping opacity-75"></div>
                             </div>
-                            <div className="flex-1 min-w-0 pr-10">
-                              <h4 className={`font-black text-lg truncate mb-1 ${isDarkMode ? 'text-white' : 'text-[#064e3b]'}`}>{tree.treeName}</h4>
-                              <p className="text-xs text-green-600 font-black truncate flex items-center gap-1">
-                                <Sprout className="w-3.5 h-3.5" /> {tree.species}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="space-y-3 mb-8">
-                            <div className={`flex items-center gap-2 text-xs font-bold ${subText}`}>
-                              <MapPin className="w-4 h-4 text-green-500" />
-                              <span>{tree.location?.city || 'Unknown'}, {tree.location?.country || 'Earth'}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lat {tree.location?.lat?.toFixed(2) || '0.00'}</div>
-                              <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lng {tree.location?.lng?.toFixed(2) || '0.00'}</div>
-                            </div>
-                          </div>
-
-                          {/* Actions Overlay / Footer */}
-                          <div className={`pt-5 border-t flex items-center justify-between ${isDarkMode ? 'border-gray-700' : 'border-green-50'}`}>
-                            <div className="flex items-center gap-1.5 opacity-60">
-                              <Clock size={12} className="text-green-500" />
-                              <span className={`text-[10px] font-black uppercase tracking-widest ${subText}`}>
-                                {new Date(tree.plantingDate).toLocaleDateString()}
-                              </span>
-                            </div>
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => { setSelectedTree(tree); setIsEditModalOpen(true); }}
-                                className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-blue-900/40 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white'}`}
-                                title="Edit Detail"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => { setSelectedTree(tree); setIsDeleteModalOpen(true); }}
-                                className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-red-900/40 text-red-400 hover:bg-red-600 hover:text-white' : 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'}`}
-                                title="Remove Tree"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                            <div>
+                              <div className="text-7xl font-black tracking-tighter">24°</div>
+                              <div className="text-xl text-emerald-100 mt-1 font-bold">Light Rain</div>
                             </div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className={`text-center py-20 rounded-[2.5rem] border-2 border-dashed transition-colors ${isDarkMode ? 'bg-gray-800/20 border-gray-700' : 'bg-[#f8fafc] border-green-100'}`}>
-                      <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm ${isDarkMode ? 'bg-gray-800 text-green-500' : 'bg-white text-green-200'}`}>
-                        <Sprout className="w-12 h-12" />
+                        <div className="flex-1 grid grid-cols-2 gap-4">
+                          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
+                            <Thermometer className="w-8 h-8 text-emerald-200" />
+                            <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Humidity</div><div className="font-black text-2xl tracking-tight">78%</div></div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
+                            <Wind className="w-8 h-8 text-emerald-200" />
+                            <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Wind</div><div className="font-black text-2xl tracking-tight">12 km/h</div></div>
+                          </div>
+                        </div>
                       </div>
-                      <h3 className="text-2xl font-black text-green-900 mb-3">Your forest is empty</h3>
-                      <p className={`${subText} max-w-xs mx-auto text-sm font-medium mb-8`}>Every tree counts. Start your contribution to a greener planet today.</p>
-                      <button 
+                    </div>
+
+                    <div className={`${widgetBg} rounded-3xl shadow-lg p-8 flex flex-col justify-center items-center text-center border overflow-hidden relative group`}>
+                      {/* Overlay background - ensure it doesn't block clicks */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+
+                      <div className="relative z-10 w-20 h-20 bg-green-100 rounded-3xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <Leaf size={40} />
+                      </div>
+                      <h3 className="relative z-10 text-2xl font-black mb-2">Ready to grow?</h3>
+                      <p className={`relative z-10 ${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
+                      <button
                         onClick={() => setActiveTab('plant')}
-                        className="bg-[#059669] text-white px-8 py-4 rounded-2xl font-black hover:bg-[#064e3b] transition-all shadow-xl shadow-green-900/20 active:scale-95"
+                        className="relative z-10 w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
                       >
-                        Plant Your First Tree
+                        <Plus size={20} /> Plant New Tree
                       </button>
                     </div>
-                  )}
+                  </div>
+
+                  {/* Metric Cards Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                    <div className="p-6 rounded-3xl shadow-xl shadow-green-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-green-600 to-green-800 text-white">
+                      <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                      <div className="relative z-10 flex flex-col h-full justify-between gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
+                            <Cloud size={24} />
+                          </div>
+                          <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
+                            <TrendingUp size={14} className="mr-1" /> +10kg
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">CO2 Offset</p>
+                          <h3 className="text-4xl font-black">{stats.offset}</h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-6 rounded-3xl shadow-xl shadow-blue-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-blue-500 to-blue-700 text-white">
+                      <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                      <div className="relative z-10 flex flex-col h-full justify-between gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
+                            <TreePine size={24} />
+                          </div>
+                          <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
+                            New Level!
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Total Trees</p>
+                          <h3 className="text-4xl font-black">{stats.treesPlanted}</h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-6 rounded-3xl shadow-xl shadow-orange-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-[#C56B2E] to-amber-600 text-white">
+                      <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                      <div className="relative z-10 flex flex-col h-full justify-between gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
+                            <Award size={24} />
+                          </div>
+                          <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
+                            {stats.level}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Impact Points</p>
+                          <h3 className="text-4xl font-black">{stats.points}</h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-6 rounded-3xl shadow-xl shadow-emerald-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-emerald-500 to-teal-700 text-white">
+                      <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                      <div className="relative z-10 flex flex-col h-full justify-between gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
+                            <Activity size={24} />
+                          </div>
+                          <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
+                            Top 5%
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Rank Status</p>
+                          <h3 className="text-4xl font-black">#422</h3>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tree Management Area */}
+                  <div className={`${widgetBg} rounded-[2rem] shadow-sm border overflow-hidden transition-colors duration-300`}>
+                    <div className={`px-8 py-6 border-b flex justify-between items-center transition-colors ${isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-[#FAFCFA] border-green-50'}`}>
+                      <div>
+                        <h3 className="text-xl font-black tracking-tight">My Forest Management</h3>
+                        <p className={`text-xs font-bold mt-1 ${subText}`}>View and manage your environmental contributions</p>
+                      </div>
+                      <Link to="/tree-management/tracking" className="text-green-600 text-sm font-black hover:text-green-800 transition-colors flex items-center gap-2 group">
+                        Advanced Analytics <BarChart3 className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                      </Link>
+                    </div>
+
+                    <div className="p-8">
+                      {loading ? (
+                        <div className="flex flex-col items-center py-20 gap-4">
+                          <div className="w-16 h-16 border-4 border-green-100 border-t-green-600 rounded-full animate-spin"></div>
+                          <p className={`${subText} font-bold italic`}>Loading your ecosystem...</p>
+                        </div>
+                      ) : trees.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                          {trees.slice().reverse().map(tree => (
+                            <div key={tree._id || tree.TID} className={`group relative rounded-[2rem] p-6 border transition-all duration-300 overflow-hidden ${isDarkMode ? 'bg-gray-900/50 border-gray-700 hover:border-green-500/50 hover:bg-gray-800' : 'bg-[#f8fafc] border-green-100 hover:border-green-300 hover:bg-white hover:shadow-2xl hover:shadow-green-900/10'}`}>
+                              {/* Status Badge */}
+                              <div className={`absolute top-4 right-4 text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm ${tree.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                                tree.status === 'Rejected' ? 'bg-red-100 text-red-700' :
+                                  'bg-amber-100 text-amber-700'
+                                }`}>
+                                {tree.status || 'Pending'}
+                              </div>
+
+                              <div className="flex items-start gap-4 mb-6">
+                                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-green-600 font-bold text-2xl overflow-hidden shadow-inner border border-green-50">
+                                  {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
+                                </div>
+                                <div className="flex-1 min-w-0 pr-10">
+                                  <h4 className={`font-black text-lg truncate mb-1 ${isDarkMode ? 'text-white' : 'text-[#064e3b]'}`}>{tree.treeName}</h4>
+                                  <p className="text-xs text-green-600 font-black truncate flex items-center gap-1">
+                                    <Sprout className="w-3.5 h-3.5" /> {tree.species}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="space-y-3 mb-8">
+                                <div className={`flex items-center gap-2 text-xs font-bold ${subText}`}>
+                                  <MapPin className="w-4 h-4 text-green-500" />
+                                  <span>{tree.location?.city || 'Unknown'}, {tree.location?.country || 'Earth'}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lat {tree.location?.lat?.toFixed(2) || '0.00'}</div>
+                                  <div className={`text-[10px] px-2 py-1 rounded-lg border font-mono ${isDarkMode ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-white border-green-50 text-gray-500'}`}>Lng {tree.location?.lng?.toFixed(2) || '0.00'}</div>
+                                </div>
+                              </div>
+
+                              {/* Actions Overlay / Footer */}
+                              <div className={`pt-5 border-t flex items-center justify-between ${isDarkMode ? 'border-gray-700' : 'border-green-50'}`}>
+                                <div className="flex items-center gap-1.5 opacity-60">
+                                  <Clock size={12} className="text-green-500" />
+                                  <span className={`text-[10px] font-black uppercase tracking-widest ${subText}`}>
+                                    {new Date(tree.plantingDate).toLocaleDateString()}
+                                  </span>
+                                </div>
+                                <div className="flex gap-2">
+                                  <button
+                                    onClick={() => { setSelectedTree(tree); setIsEditModalOpen(true); }}
+                                    className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-blue-900/40 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white'}`}
+                                    title="Edit Detail"
+                                  >
+                                    <Edit2 className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    onClick={() => { setSelectedTree(tree); setIsDeleteModalOpen(true); }}
+                                    className={`p-2.5 rounded-xl transition-all shadow-sm ${isDarkMode ? 'bg-red-900/40 text-red-400 hover:bg-red-600 hover:text-white' : 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'}`}
+                                    title="Remove Tree"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className={`text-center py-20 rounded-[2.5rem] border-2 border-dashed transition-colors ${isDarkMode ? 'bg-gray-800/20 border-gray-700' : 'bg-[#f8fafc] border-green-100'}`}>
+                          <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm ${isDarkMode ? 'bg-gray-800 text-green-500' : 'bg-white text-green-200'}`}>
+                            <Sprout className="w-12 h-12" />
+                          </div>
+                          <h3 className="text-2xl font-black text-green-900 mb-3">Your forest is empty</h3>
+                          <p className={`${subText} max-w-xs mx-auto text-sm font-medium mb-8`}>Every tree counts. Start your contribution to a greener planet today.</p>
+                          <button
+                            onClick={() => setActiveTab('plant')}
+                            className="bg-[#059669] text-white px-8 py-4 rounded-2xl font-black hover:bg-[#064e3b] transition-all shadow-xl shadow-green-900/20 active:scale-95"
+                          >
+                            Plant Your First Tree
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              </div>
               )}
 
             </div>
