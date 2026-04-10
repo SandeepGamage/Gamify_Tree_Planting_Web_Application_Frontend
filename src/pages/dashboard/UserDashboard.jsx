@@ -207,7 +207,8 @@ const UserDashboard = () => {
             {menuItems.map((item) => {
               const Icon = item.icon;
               // Internal tabs are rendered inside UserDashboard; others navigate by route.
-              const isInternal = item.id === 'overview' || item.id === 'profile';
+              // const isInternal = item.id === 'overview' || item.id === 'profile';
+              const isInternal = ['overview', 'profile', 'forest', 'plant', 'my-missions'].includes(item.id);
               const isActive = isInternal ? activeTab === item.id : window.location.pathname === item.path;
 
               let btnClass = isDarkMode
