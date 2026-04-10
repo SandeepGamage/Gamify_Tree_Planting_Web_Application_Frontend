@@ -1,15 +1,109 @@
-import React, { useState } from 'react';
-import { Sprout, MapPin, Save, X, ArrowLeft, Camera, Globe, Info, Calendar } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Sprout, MapPin, Save, X, ArrowLeft, Camera, Globe, Info, Calendar, LocateFixed, Loader2, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
-const TreeAction = () => {
+const TreeAction = ({ hideHeader, onSwitchTab }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [errors, setErrors] = useState({});
+
+  // Location state
+  const [city, setCity] = useState('');
+  const [country, setCountry] = useState('');
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [citySuggestions, setCitySuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const autocompleteTimer = useRef(null);
+  const suggestionRef = useRef(null);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (suggestionRef.current && !suggestionRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // GPS auto-detect location
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation is not supported by your browser');
+      return;
+    }
+    setLocationLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+            { headers: { 'Accept-Language': 'en' } }
+          );
+          const data = await res.json();
+          const detectedCity =
+            data.address?.city ||
+            data.address?.town ||
+            data.address?.village ||
+            data.address?.county ||
+            '';
+          const detectedCountry = data.address?.country || '';
+          setCity(detectedCity);
+          setCountry(detectedCountry);
+          setErrors(prev => ({ ...prev, city: null, country: null }));
+          toast.success('Location detected!');
+        } catch {
+          toast.error('Could not retrieve location details');
+        } finally {
+          setLocationLoading(false);
+        }
+      },
+      () => {
+        toast.error('Location access denied. Please allow location permission.');
+        setLocationLoading(false);
+      }
+    );
+  };
+
+  // City autocomplete via Nominatim
+  const handleCityChange = (value) => {
+    setCity(value);
+    setErrors(prev => ({ ...prev, city: null }));
+    clearTimeout(autocompleteTimer.current);
+    if (value.length < 2) { setCitySuggestions([]); setShowSuggestions(false); return; }
+    autocompleteTimer.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}&addressdetails=1&limit=5&featuretype=city`,
+          { headers: { 'Accept-Language': 'en' } }
+        );
+        const data = await res.json();
+        const suggestions = data.map(item => ({
+          city: item.address?.city || item.address?.town || item.address?.village || item.name,
+          country: item.address?.country || '',
+          display: item.display_name
+        })).filter(s => s.city);
+        setCitySuggestions(suggestions);
+        setShowSuggestions(suggestions.length > 0);
+      } catch {
+        setCitySuggestions([]);
+      }
+    }, 400);
+  };
+
+  const handleSelectSuggestion = (suggestion) => {
+    setCity(suggestion.city);
+    setCountry(suggestion.country);
+    setCitySuggestions([]);
+    setShowSuggestions(false);
+    setErrors(prev => ({ ...prev, city: null, country: null }));
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -31,8 +125,8 @@ const TreeAction = () => {
   const validateForm = (formData) => {
     const newErrors = {};
     const treeName = formData.get('treeName')?.trim();
-    const city = formData.get('city')?.trim();
-    const country = formData.get('country')?.trim();
+    const cityVal = city.trim();       // from state
+    const countryVal = country.trim(); // from state
     const description = formData.get('description')?.trim();
     const plantingDate = formData.get('plantingDate');
 
@@ -40,8 +134,12 @@ const TreeAction = () => {
     if (!treeName) newErrors.treeName = "Tree name is required";
     else if (treeName.length < 3) newErrors.treeName = "Name must be at least 3 characters";
 
-    if (!city) newErrors.city = "City is required";
-    if (!country) newErrors.country = "Country is required";
+    const species = formData.get('species')?.trim();
+    if (!species) newErrors.species = "Species is required";
+    else if (species.length < 3) newErrors.species = "Species must be at least 3 characters";
+
+    if (!cityVal) newErrors.city = "City is required";
+    if (!countryVal) newErrors.country = "Country is required";
 
     if (description && description.length > 500) newErrors.description = "Maximum 500 characters allowed";
 
@@ -49,8 +147,13 @@ const TreeAction = () => {
       newErrors.plantingDate = "Planting date is required";
     } else {
       const dateObj = new Date(plantingDate);
+      const today = new Date();
+      const threeMonthsAgo = new Date();
+      threeMonthsAgo.setMonth(today.getMonth() - 3);
+
       if (isNaN(dateObj.getTime())) newErrors.plantingDate = "Invalid date format";
-      else if (dateObj > new Date()) newErrors.plantingDate = "Date cannot be in the future";
+      else if (dateObj > today) newErrors.plantingDate = "Date cannot be in the future";
+      else if (dateObj < threeMonthsAgo) newErrors.plantingDate = "Planting date cannot be more than 3 months ago";
     }
 
     setErrors(newErrors);
@@ -68,15 +171,15 @@ const TreeAction = () => {
 
     setLoading(true);
     const treeName = formData.get('treeName')?.trim();
-    const city = formData.get('city')?.trim();
-    const country = formData.get('country')?.trim();
+    const species = formData.get('species')?.trim();
     const description = formData.get('description')?.trim();
     const plantingDate = formData.get('plantingDate');
+    // city and country come from controlled state, not formData
     
     // Create a new FormData object for the API request
     const apiData = new FormData();
     apiData.append('treeName', treeName);
-    apiData.append('species', formData.get('species')?.trim() || 'Unknown');
+    apiData.append('species', species);
     apiData.append('description', description || '');
     apiData.append('plantingDate', plantingDate);
     apiData.append('city', city);
@@ -91,15 +194,21 @@ const TreeAction = () => {
     }
 
     try {
+      const token = localStorage.getItem('token');
       const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/tree/`, apiData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          'Authorization': `Bearer ${token}`
         }
       });
 
       if (response.data.success) {
         toast.success(response.data.message);
-        navigate('/tree-management/tracking');
+        if (onSwitchTab) {
+          onSwitchTab('forest');
+        } else {
+          navigate('/tree-management/tracking');
+        }
       }
     } catch (error) {
       console.error("Error planting tree:", error);
@@ -121,15 +230,17 @@ const TreeAction = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f0fdf4] p-6 lg:p-10">
+    <div className={`${!hideHeader ? 'min-h-screen bg-[#f0fdf4] p-6 lg:p-10' : ''}`}>
       <div className="max-w-3xl mx-auto">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-emerald-700 font-bold mb-8 hover:text-emerald-900 transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-          Back
-        </button>
+        {!hideHeader && (
+          <button
+            onClick={() => onSwitchTab ? onSwitchTab('forest') : navigate(-1)}
+            className="flex items-center gap-2 text-emerald-700 font-bold mb-8 hover:text-emerald-900 transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back
+          </button>
+        )}
 
         <div className="bg-white rounded-3xl shadow-xl shadow-emerald-900/5 overflow-hidden border border-emerald-50">
           <div className="bg-[#059669] px-8 py-6 text-white">
@@ -155,16 +266,16 @@ const TreeAction = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Species (Optional)</label>
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Species <span className="text-red-400">*</span></label>
                   <div className="relative">
                     <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
                     <input
                       name="species"
-                      className="w-full bg-gray-50 border border-emerald-100 rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all"
+                      className={`w-full bg-gray-50 border ${errors.species ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
                       placeholder="e.g. Quercus Robur"
                     />
                   </div>
-                  <p className="text-[10px] text-emerald-600 mt-1 ml-1">* AI will automatically identify the species if left as Unknown.</p>
+                  {errors.species && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.species}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -175,6 +286,7 @@ const TreeAction = () => {
                       name="plantingDate"
                       type="date"
                       defaultValue={new Date().toISOString().split('T')[0]}
+                      min={(() => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().split('T')[0]; })()}
                       max={new Date().toISOString().split('T')[0]}
                       className={`w-full bg-gray-50 border ${errors.plantingDate ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`} 
                     />
@@ -219,30 +331,69 @@ const TreeAction = () => {
             </div>
 
             {/* LOCATION INFO */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">City</label>
-                <div className="relative">
-                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
-                  <input 
-                    name="city" 
-                    className={`w-full bg-gray-50 border ${errors.city ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`} 
-                    placeholder="e.g. Colombo" 
-                  />
+            <div className="space-y-3">
+              {/* Detect My Location Button */}
+              <button
+                type="button"
+                onClick={handleDetectLocation}
+                disabled={locationLoading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm hover:bg-emerald-100 transition-all disabled:opacity-60"
+              >
+                {locationLoading
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : <LocateFixed className="w-4 h-4" />}
+                {locationLoading ? 'Detecting...' : 'Use My Location'}
+              </button>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {/* City with autocomplete */}
+                <div className="space-y-2" ref={suggestionRef}>
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">City</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
+                    <input
+                      name="city"
+                      value={city}
+                      onChange={(e) => handleCityChange(e.target.value)}
+                      onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
+                      autoComplete="off"
+                      className={`w-full bg-gray-50 border ${errors.city ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
+                      placeholder="e.g. Colombo"
+                    />
+                    {/* Autocomplete Suggestions Dropdown */}
+                    {showSuggestions && (
+                      <ul className="absolute z-50 top-full mt-1 left-0 right-0 bg-white border border-emerald-100 rounded-2xl shadow-xl overflow-hidden">
+                        {citySuggestions.map((s, i) => (
+                          <li
+                            key={i}
+                            onMouseDown={() => handleSelectSuggestion(s)}
+                            className="px-4 py-3 hover:bg-emerald-50 cursor-pointer text-sm font-semibold text-gray-700 border-b border-gray-50 last:border-0 flex flex-col"
+                          >
+                            <span className="font-bold">{s.city}</span>
+                            <span className="text-xs text-gray-400 mt-0.5">{s.country}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  {errors.city && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.city}</p>}
                 </div>
-                {errors.city && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.city}</p>}
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Country</label>
-                <div className="relative">
-                  <Globe className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
-                  <input 
-                    name="country" 
-                    className={`w-full bg-gray-50 border ${errors.country ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`} 
-                    placeholder="e.g. Sri Lanka" 
-                  />
+
+                {/* Country */}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Country</label>
+                  <div className="relative">
+                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
+                    <input
+                      name="country"
+                      value={country}
+                      onChange={(e) => { setCountry(e.target.value); setErrors(prev => ({ ...prev, country: null })); }}
+                      className={`w-full bg-gray-50 border ${errors.country ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
+                      placeholder="e.g. Sri Lanka"
+                    />
+                  </div>
+                  {errors.country && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.country}</p>}
                 </div>
-                {errors.country && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.country}</p>}
               </div>
             </div>
 
@@ -260,7 +411,7 @@ const TreeAction = () => {
             <div className="pt-4 flex gap-4">
               <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={() => onSwitchTab ? onSwitchTab('forest') : navigate(-1)}
                 className="flex-1 px-6 py-4 rounded-2xl border-2 border-emerald-50 font-bold text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-all"
               >
                 Cancel
