@@ -366,9 +366,9 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                     <input
                       name="plantingDate"
                       type="date"
-                      defaultValue={new Date().toISOString().split('T')[0]}
-                      min={(() => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().split('T')[0]; })()}
-                      max={new Date().toISOString().split('T')[0]}
+                      defaultValue={new Date().toLocaleDateString('en-CA')}
+                      min={(() => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toLocaleDateString('en-CA'); })()}
+                      max={new Date().toLocaleDateString('en-CA')}
                       className={`w-full bg-gray-50 border ${errors.plantingDate ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`} 
                     />
                   </div>
