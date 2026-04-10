@@ -16,7 +16,6 @@ import UserSettings from './user-settings/user-settings';
 import TreeTracking from '../tree-management/TreeTracking';
 import TreeAction from '../tree-management/TreeAction';
 import UserProfile from './user-profile/userProfile';
-import UserProfile from './user-profile/userProfile';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
