@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  BarChart3, Plus, Edit2, Trash2, Home, Download, 
-  ArrowLeft, Search, Filter, MoreVertical, X, Save, MapPin 
+import {
+  BarChart3, Plus, Edit2, Trash2, Home, Download,
+  ArrowLeft, Search, Filter, MoreVertical, X, Save, MapPin
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -131,7 +131,7 @@ const TreeTracking = () => {
     }
   };
 
-  const filteredTrees = trees.filter(t => 
+  const filteredTrees = trees.filter(t =>
     t.treeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     t.species.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -190,7 +190,7 @@ const TreeTracking = () => {
             </button>
             <h1 className="text-xl font-bold text-[#064e3b]">My Trees &amp; Tracking</h1>
           </div>
-          <button 
+          <button
             onClick={() => navigate('/tree-management/action')}
             className="bg-[#059669] hover:bg-[#064e3b] text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95"
           >
@@ -225,30 +225,30 @@ const TreeTracking = () => {
         <div className="bg-white rounded-2xl shadow-sm border border-emerald-50 p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-            <input 
-              type="text" 
-              placeholder="Search by name or species..." 
+            <input
+              type="text"
+              placeholder="Search by name or species..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-[#f8fafc] border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl pl-12 pr-4 py-3 outline-none transition-all"
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-             <button className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
-               <Filter className="w-4 h-4" /> Filter
-             </button>
-             <select 
-                value={exportType}
-                onChange={(e) => setExportType(e.target.value)}
-                className="bg-[#f8fafc] border border-emerald-100 font-bold text-emerald-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
-             >
-                <option value="all">All Time</option>
-                <option value="daily">Daily (Today)</option>
-                <option value="monthly">Monthly (This Month)</option>
-             </select>
-             <button onClick={handleExportCSV} className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
-               <Download className="w-4 h-4" /> Export
-             </button>
+            <button className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
+              <Filter className="w-4 h-4" /> Filter
+            </button>
+            <select
+              value={exportType}
+              onChange={(e) => setExportType(e.target.value)}
+              className="bg-[#f8fafc] border border-emerald-100 font-bold text-emerald-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+            >
+              <option value="all">All Time</option>
+              <option value="daily">Daily (Today)</option>
+              <option value="monthly">Monthly (This Month)</option>
+            </select>
+            <button onClick={handleExportCSV} className="flex-1 md:flex-none px-4 py-3 rounded-xl border border-emerald-100 font-bold text-emerald-700 flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors">
+              <Download className="w-4 h-4" /> Export
+            </button>
           </div>
         </div>
 
@@ -271,11 +271,11 @@ const TreeTracking = () => {
                     <td className="px-8 py-5">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 font-bold overflow-hidden">
-                           {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
+                          {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
                         </div>
                         <div className="flex flex-col">
-                           <span className="font-bold text-gray-800">{tree.treeName}</span>
-                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full w-fit ${tree.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : tree.status === 'Rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{tree.status || 'Pending'}</span>
+                          <span className="font-bold text-gray-800">{tree.treeName}</span>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full w-fit ${tree.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : tree.status === 'Rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{tree.status || 'Pending'}</span>
                         </div>
                       </div>
                     </td>
@@ -286,7 +286,7 @@ const TreeTracking = () => {
                     </td>
                     <td className="px-8 py-5 text-right">
                       <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button 
+                        <button
                           onClick={() => { setCurrentTree(tree); setShowEditForm(true); }}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         >
@@ -318,8 +318,8 @@ const TreeTracking = () => {
                   <tr>
                     <td colSpan="5" className="px-8 py-20 text-center">
                       <div className="flex flex-col items-center gap-4 text-gray-400">
-                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
-                         <p className="italic">Loading your forest...</p>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+                        <p className="italic">Loading your forest...</p>
                       </div>
                     </td>
                   </tr>
