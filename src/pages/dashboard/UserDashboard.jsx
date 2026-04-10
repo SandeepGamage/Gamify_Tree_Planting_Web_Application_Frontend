@@ -16,6 +16,7 @@ import UserSettings from './user-settings/user-settings';
 import TreeTracking from '../tree-management/TreeTracking';
 import TreeAction from '../tree-management/TreeAction';
 import UserProfile from './user-profile/userProfile';
+import MyMissions from './MyMissions';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
@@ -166,7 +167,7 @@ const UserDashboard = () => {
     { id: 'profile', label: 'My Profile', icon: User, path: '/dashboard/user/profile' },
     { id: 'forest', label: 'My Forest', icon: TreePine, path: '/tree-management/tracking' },
     { id: 'plant', label: 'Plant New Tree', icon: Plus, path: '/tree-management/action' },
-    { id: 'missions', label: 'Planting Missions', icon: Map, path: '/missions' },
+    { id: 'my-missions', label: 'My missions', icon: Map, path: '/dashboard/user' },
   ];
 
   const widgetBg = isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-50 text-gray-800';
@@ -206,7 +207,8 @@ const UserDashboard = () => {
             {menuItems.map((item) => {
               const Icon = item.icon;
               // Internal tabs are rendered inside UserDashboard; others navigate by route.
-              const isInternal = item.id === 'overview' || item.id === 'profile';
+              // const isInternal = item.id === 'overview' || item.id === 'profile';
+              const isInternal = ['overview', 'profile', 'forest', 'plant', 'my-missions'].includes(item.id);
               const isActive = isInternal ? activeTab === item.id : window.location.pathname === item.path;
 
               let btnClass = isDarkMode
@@ -281,7 +283,8 @@ const UserDashboard = () => {
                 {activeTab === 'overview' ? 'User Dashboard' :
                   activeTab === 'forest' ? 'My Forest' :
                     activeTab === 'plant' ? 'Plant New Tree' :
-                      activeTab === 'settings' ? 'User Settings' : 'Dashboard'}
+                       activeTab === 'my-missions' ? 'My missions' :
+                 activeTab === 'settings' ? 'User Settings' : 'Dashboard'}
               </h1>
             </div>
 
@@ -355,6 +358,8 @@ const UserDashboard = () => {
                   stats={stats}
                   onOpenSettings={() => setActiveTab('settings')}
                 />
+              ) : activeTab === 'my-missions' ? (
+                <MyMissions isDarkMode={isDarkMode} />
               ) : (
                 <div className="space-y-8">
 
