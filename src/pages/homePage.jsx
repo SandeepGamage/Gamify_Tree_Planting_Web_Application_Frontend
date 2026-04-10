@@ -204,8 +204,8 @@ const App = () => {
 
         {/* Overlapping Circles */}
         <div className="relative w-64 h-64 z-10 hidden lg:block">
-          <img src="https://images.unsplash.com/photo-1416879598555-274fcbd7b0a7?auto=format&fit=crop&w=300&q=80" alt="Planting real trees" className="w-48 h-48 rounded-full border-4 border-white object-cover absolute top-0 right-0" />
-          <img src="https://images.unsplash.com/photo-1592484080164-88463f0bb2db?auto=format&fit=crop&w=200&q=80" alt="Sapling" className="w-24 h-24 rounded-full border-4 border-white object-cover absolute bottom-4 left-4" />
+          <img src="https://cloudfrontgharpediabucket.gharpedia.com/uploads/2022/06/Plant-Trees-01-1403070001-1.jpg" alt="Planting real trees" className="w-48 h-48 rounded-full border-4 border-white object-cover absolute top-0 right-0" />
+          <img src="https://images.pexels.com/photos/957024/forest-trees-perspective-bright-957024.jpeg" alt="Sapling" className="w-24 h-24 rounded-full border-4 border-white object-cover absolute bottom-4 left-4" />
         </div>
 
         <div className="z-10 max-w-sm flex flex-col items-center md:items-start w-full md:w-auto">

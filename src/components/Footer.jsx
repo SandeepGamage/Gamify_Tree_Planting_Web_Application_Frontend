@@ -12,7 +12,7 @@ const Footer = () => {
             <img src={LogoImage} alt="LifeOnLand SDG15" className="h-14 w-auto object-contain drop-shadow-md" />
           </a>
           <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-            Empowering global citizens to turn digital engagement into real-world environmental restoration in support of SDG 15.
+            Empowering global citizens to turn digital engagement into real-world environmental restoration.
           </p>
           <div className="flex gap-4">
             <a href="#" className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center text-green-700 hover:bg-green-700 hover:text-white transition-colors"><Twitter size={18} /></a>
@@ -33,7 +33,7 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="font-bold text-lg mb-6 text-gray-800">About SDG 15</h4>
+          <h4 className="font-bold text-lg mb-6 text-gray-800">About EverGreen</h4>
           <ul className="space-y-4 text-gray-500 text-sm">
             <li><a href="#" className="hover:text-green-600 transition-colors">Our Mission</a></li>
             <li><a href="#" className="hover:text-green-600 transition-colors">Impact Report</a></li>
@@ -46,15 +46,15 @@ const Footer = () => {
           <h4 className="font-bold text-lg mb-6 text-gray-800">Contact Us</h4>
           <ul className="space-y-4 text-sm text-gray-700 font-medium">
             <li className="flex items-center gap-3">
-              <Phone size={18} className="text-green-600" /> +1 (800) 123-TREE
+              <Phone size={18} className="text-green-600" /> +94 112 784 398
             </li>
             <li className="flex items-center gap-3">
-              <Mail size={18} className="text-green-600" /> support@evergreen.org
+              <Mail size={18} className="text-green-600" /> evergreenhelp@gmail.com
             </li>
             <li className="flex items-start gap-3 mt-4 leading-relaxed text-gray-500 font-normal">
               <MapPin size={18} className="text-green-600 shrink-0" />
-              150 Earth Avenue, Suite 15<br />
-              Planet Earth, Universe
+              15/A Malabe<br />
+              Sri Lanka
             </li>
           </ul>
         </div>
@@ -62,7 +62,7 @@ const Footer = () => {
       </div>
 
       <div className="max-w-7xl mx-auto border-t border-gray-200 pt-8 text-sm text-center text-gray-400">
-        © {new Date().getFullYear()} EverGreen | Life on Land SDG 15. All Rights Reserved.
+        © {new Date().getFullYear()} EverGreen. All Rights Reserved.
       </div>
     </footer>
   );

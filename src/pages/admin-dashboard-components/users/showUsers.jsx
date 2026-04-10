@@ -245,8 +245,12 @@ export default function ShowUsers({ isDarkMode }) {
                                     <tr key={user._id} className={`group hover:bg-green-500/[0.02] transition-colors`}>
                                         <td className="px-8 py-6">
                                             <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 rounded-2xl bg-green-500/10 text-green-600 flex items-center justify-center font-black text-lg border border-green-500/20 shadow-sm">
-                                                    {user.firstName[0]}{user.lastName[0]}
+                                                <div className="w-12 h-12 rounded-2xl bg-green-500/10 text-green-600 flex items-center justify-center font-black text-lg border border-green-500/20 shadow-sm overflow-hidden">
+                                                    {user.imageURL ? (
+                                                        <img src={user.imageURL} alt={user.firstName} className="w-full h-full object-cover" />
+                                                    ) : (
+                                                        <>{user.firstName[0]}{user.lastName[0]}</>
+                                                    )}
                                                 </div>
                                                 <div>
                                                     <h4 className="font-black text-[15px] capitalize tracking-tight">{user.firstName} {user.lastName}</h4>

@@ -3,7 +3,7 @@ import axios from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
-import { Leaf, Mail, Lock, Eye, EyeOff, UserPlus, Shield, TreeDeciduous, Sparkles, User, MapPin, Phone } from 'lucide-react';
+import { Leaf, Mail, Lock, Eye, EyeOff, UserPlus, Shield, TreeDeciduous, Sparkles, User, MapPin, Phone, Camera, Upload } from 'lucide-react';
 import signupPageImage from '../../assets/signupImage.jpg';
 import LogoImage from '../../assets/logo.png';
 import Navbar from '../../components/Navbar';
@@ -22,6 +22,8 @@ const SignUpPage = () => {
     password: ""
   });
 
+  const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [errors, setErrors] = useState({});
   const [signupError, setSignupError] = useState("");
 
@@ -58,6 +60,18 @@ const SignUpPage = () => {
     setForm((f) => ({ ...f, [name]: value }));
   };
 
+  const onFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (ev) => {
     ev.preventDefault();
     setSignupError("");
@@ -65,7 +79,22 @@ const SignUpPage = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/user/signup`, form);
+      const formData = new FormData();
+      formData.append('firstName', form.firstName);
+      formData.append('lastName', form.lastName);
+      formData.append('Email', form.Email);
+      formData.append('phone', form.phone);
+      formData.append('address', form.address);
+      formData.append('password', form.password);
+      if (image) {
+        formData.append('image', image);
+      }
+
+      const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/user/signup`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
 
       if (response.status === 201) {
         toast.success(response.data.message || "Registered successfully. OTP sent to email.");
@@ -123,6 +152,23 @@ const SignUpPage = () => {
               )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Profile Image Upload */}
+                <div className="flex flex-col items-center mb-6">
+                  <div className="relative group">
+                    <div className="w-24 h-24 rounded-full border-2 border-emerald-100 overflow-hidden bg-emerald-50 flex items-center justify-center">
+                      {imagePreview ? (
+                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <User className="w-12 h-12 text-emerald-200" />
+                      )}
+                    </div>
+                    <label className="absolute bottom-0 right-0 bg-emerald-600 p-2 rounded-full text-white cursor-pointer hover:bg-emerald-700 transition-colors shadow-lg group-hover:scale-110 transition-transform duration-200">
+                      <Camera className="w-4 h-4" />
+                      <input type="file" className="hidden" accept="image/*" onChange={onFileChange} />
+                    </label>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">Upload Profile Picture (Optional)</p>
+                </div>
                 <div className="flex flex-col md:flex-row gap-4">
                   <div className="space-y-2 flex-1">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
