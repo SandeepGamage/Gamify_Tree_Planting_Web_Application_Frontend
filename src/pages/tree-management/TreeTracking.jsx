@@ -11,7 +11,7 @@ import ConfirmationDialog from '../../components/confirmationDialog';
 import ViewTreeModal from './ViewTreeModal';
 import { Eye } from 'lucide-react';
 
-const TreeTracking = () => {
+const TreeTracking = ({ hideHeader, onSwitchTab }) => {
   const navigate = useNavigate();
   const [trees, setTrees] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
@@ -34,45 +34,46 @@ const TreeTracking = () => {
   const fetchMyTrees = async () => {
     try {
       setLoading(true);
-      console.log("Fetching trees for user:", currentUserId);
-      
-      // We perform two separate fetches: 
-      // 1. Regular ('Approved' by default)
-      // 2. Explicitly 'Pending'
-      // This is because the backend root GET route is hardcoded to only return approved trees.
-      const [approvedRes, pendingRes] = await Promise.all([
-        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?userId=${currentUserId}`),
-        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending&userId=${currentUserId}`)
+
+      // Fetch all 3 statuses (backend ignores userId param, we filter client-side)
+      const [approvedRes, pendingRes, rejectedRes] = await Promise.all([
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Rejected`)
       ]);
-      
-      let allFoundTrees = [];
 
-      if (approvedRes.data.success) {
-        allFoundTrees = [...allFoundTrees, ...approvedRes.data.data];
-      }
-      if (pendingRes.data.success) {
-        // Filter out any duplicates if the backend logic overlaps
-        const pendingTrees = pendingRes.data.data.filter(
-          pTree => !allFoundTrees.some(aTree => (aTree._id || aTree.TID) === (pTree._id || pTree.TID))
-        );
-        allFoundTrees = [...allFoundTrees, ...pendingTrees];
-      }
+      let allTrees = [];
+      const seenIds = new Set();
 
-      console.log(`Total trees received from server: ${allFoundTrees.length}`);
+      const addUnique = (list) => {
+        list.forEach(tree => {
+          const id = String(tree._id || tree.TID);
+          if (!seenIds.has(id)) {
+            seenIds.add(id);
+            allTrees.push(tree);
+          }
+        });
+      };
 
-      // Final client-side filter as an extra security layer 
+      if (approvedRes.data.success) addUnique(approvedRes.data.data);
+      if (pendingRes.data.success)  addUnique(pendingRes.data.data);
+      if (rejectedRes.data.success) addUnique(rejectedRes.data.data);
+
+      // Filter to only this user's trees
       const myTrees = currentUserId
-        ? allFoundTrees.filter(tree => {
-            const ownerId = tree.userId?._id || tree.userId;
-            return String(ownerId) === String(currentUserId);
+        ? allTrees.filter(tree => {
+            // After populate, userId becomes an object. Handle both cases.
+            const ownerId = tree.userId?._id
+              ? String(tree.userId._id)
+              : String(tree.userId);
+            return ownerId === String(currentUserId);
           })
-        : allFoundTrees;
-      
-      console.log(`Trees matching your ID (${currentUserId}): ${myTrees.length}`);
+        : allTrees;
+
       setTrees(myTrees);
     } catch (error) {
       toast.error('Failed to load trees');
-      console.error("Fetch error:", error);
+      console.error('Fetch error:', error);
     } finally {
       setLoading(false);
     }
@@ -81,13 +82,15 @@ const TreeTracking = () => {
   const handleUpdateTree = async (updatedTree) => {
     try {
       const treeId = updatedTree._id || updatedTree.TID;
-      console.log('[Update] Sending PUT for tree ID:', treeId);
-      console.log('[Update] Payload:', { treeName: updatedTree.treeName, species: updatedTree.species, location: updatedTree.location });
-
+      const token = localStorage.getItem('token');
       const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${treeId}`, {
         treeName: updatedTree.treeName,
         species: updatedTree.species,
-        location: updatedTree.location
+        location: updatedTree.location,
+        description: updatedTree.description,
+        plantingDate: updatedTree.plantingDate
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data.success) {
         toast.success('Tree updated successfully');
@@ -124,7 +127,10 @@ const TreeTracking = () => {
     if (!currentTree) return;
     try {
       const id = currentTree._id || currentTree.TID;
-      const res = await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`);
+      const token = localStorage.getItem('token');
+      const res = await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (res.data.success) {
         toast.success('Tree deleted');
         fetchMyTrees();
@@ -183,25 +189,27 @@ const TreeTracking = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f0fdf4] flex flex-col font-sans">
+    <div className={`${!hideHeader ? 'min-h-screen bg-[#f0fdf4]' : ''} flex flex-col font-sans`}>
       {/* HEADER */}
-      <header className="bg-white border-b border-emerald-100 px-6 py-4 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button onClick={() => navigate('/')} className="p-2 hover:bg-emerald-50 rounded-full transition-colors">
-              <ArrowLeft className="w-6 h-6 text-emerald-700" />
+      {!hideHeader && (
+        <header className="bg-white border-b border-emerald-100 px-6 py-4 sticky top-0 z-10 shadow-sm">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <button onClick={() => navigate('/')} className="p-2 hover:bg-emerald-50 rounded-full transition-colors">
+                <ArrowLeft className="w-6 h-6 text-emerald-700" />
+              </button>
+              <h1 className="text-xl font-bold text-[#064e3b]">My Trees &amp; Tracking</h1>
+            </div>
+            <button
+              onClick={() => onSwitchTab ? onSwitchTab('plant') : navigate('/tree-management/action')}
+              className="bg-[#059669] hover:bg-[#064e3b] text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95"
+            >
+              <Plus className="w-5 h-5" />
+              New Tree
             </button>
-            <h1 className="text-xl font-bold text-[#064e3b]">My Trees &amp; Tracking</h1>
           </div>
-          <button
-            onClick={() => navigate('/tree-management/action')}
-            className="bg-[#059669] hover:bg-[#064e3b] text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95"
-          >
-            <Plus className="w-5 h-5" />
-            New Tree
-          </button>
-        </div>
-      </header>
+        </header>
+      )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-8">
         {/* ANALYTICS SUMMARY */}
