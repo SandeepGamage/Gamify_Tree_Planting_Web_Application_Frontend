@@ -28,6 +28,7 @@ function normalizeLeaderboardEntry(entry, index) {
     entry?.name ||
     email ||
     UNKNOWN_USER_LABEL;
+  const profileImage = user?.imageURL || user?.imageUrl || user?.avatar || user?.profileImage || "";
 
   return {
     id: entry?._id || `${entry?.user?._id || "user"}-${index}`,
@@ -44,7 +45,7 @@ function normalizeLeaderboardEntry(entry, index) {
       entry?.badgeCount ||
       0,
     coins: entry?.xpTotal || 0,
-    avatar: buildAvatar(fullName),
+    avatar: profileImage || buildAvatar(fullName),
   };
 }
 
