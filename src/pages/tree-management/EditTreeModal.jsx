@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Save, Edit2, MapPin, Info, Calendar, Globe, Lock } from 'lucide-react';
 import { toast } from 'react-toastify';
 
-const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
+const EditTreeModal = ({ isOpen, onClose, tree, onUpdate, isDarkMode }) => {
   const [formData, setFormData] = useState({
     treeName: '',
     species: '',
@@ -74,8 +74,8 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div className="bg-[#059669] px-8 py-6 flex justify-between items-center text-white">
+      <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-emerald-50'} w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 border`}>
+        <div className={`${isDarkMode ? 'bg-emerald-700' : 'bg-[#059669]'} px-8 py-6 flex justify-between items-center text-white`}>
           <h2 className="text-xl font-bold flex items-center gap-2">
             <Edit2 className="w-5 h-5" /> Edit Tree Record
           </h2>
@@ -96,7 +96,7 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
                   onChange={handleChange} 
                   required 
                   minLength={3} 
-                  className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-3.5 outline-none focus:ring-2 focus:ring-emerald-500/20 text-gray-800"
+                  className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border rounded-2xl px-5 py-3.5 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`}
                   placeholder="e.g. My Oak Tree"
                 />
               </div>
@@ -111,7 +111,7 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
                     name="species" 
                     value={formData.species} 
                     readOnly
-                    className="w-full bg-gray-100 border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 outline-none text-gray-500 cursor-not-allowed"
+                    className={`w-full ${isDarkMode ? 'bg-gray-800/50 border-gray-700 text-gray-400' : 'bg-gray-100 border-gray-200 text-gray-500'} border rounded-2xl pl-12 pr-5 py-3.5 outline-none cursor-not-allowed`}
                     placeholder="e.g. Quercus Robur"
                   />
                 </div>
@@ -177,7 +177,7 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
                     name="city" 
                     value={formData.city} 
                     readOnly
-                    className="w-full bg-gray-100 border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 outline-none text-gray-500 cursor-not-allowed"
+                    className={`w-full ${isDarkMode ? 'bg-gray-800/50 border-gray-700 text-gray-400' : 'bg-gray-100 border-gray-200 text-gray-500'} border rounded-2xl pl-12 pr-5 py-3.5 outline-none cursor-not-allowed`}
                   />
                 </div>
               </div>
@@ -192,7 +192,7 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
                     name="country" 
                     value={formData.country} 
                     readOnly
-                    className="w-full bg-gray-100 border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 outline-none text-gray-500 cursor-not-allowed"
+                    className={`w-full ${isDarkMode ? 'bg-gray-800/50 border-gray-700 text-gray-400' : 'bg-gray-100 border-gray-200 text-gray-500'} border rounded-2xl pl-12 pr-5 py-3.5 outline-none cursor-not-allowed`}
                   />
                 </div>
               </div>
@@ -206,7 +206,7 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate }) => {
               value={formData.description} 
               onChange={handleChange} 
               rows="3"
-              className="w-full bg-gray-50 border border-emerald-100 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 text-gray-800 resize-none"
+              className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all resize-none`}
               placeholder="Tell us more about this tree..."
             />
           </div>

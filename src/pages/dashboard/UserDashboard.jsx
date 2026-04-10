@@ -3,8 +3,20 @@ import {
   Menu, Bell, MoreHorizontal, Home, User, Settings, Cloud, Search, Leaf,
   LogOut, CloudRain, Sun, Droplets, Thermometer, Wind, Eye, BarChart3,
   Sprout, Plus, MapPin, Award, Moon, Trash2, Edit2, Activity, TreePine, Map,
-  Clock, CheckCircle, TrendingUp, AlertCircle, ShieldCheck, X, ChevronDown
+  Clock, CheckCircle, TrendingUp, AlertCircle, ShieldCheck, X, ChevronDown, CloudSnow, CloudLightning, Loader2
 } from 'lucide-react';
+
+const getWeatherIconAndDescription = (code) => {
+  if (code === 0) return { icon: Sun, description: 'Clear Sky' };
+  if (code === 1 || code === 2 || code === 3) return { icon: Cloud, description: 'Partly Cloudy' };
+  if (code >= 45 && code <= 48) return { icon: Cloud, description: 'Fog' };
+  if (code >= 51 && code <= 55) return { icon: CloudRain, description: 'Drizzle' };
+  if (code >= 61 && code <= 65) return { icon: CloudRain, description: 'Rain' };
+  if (code >= 71 && code <= 77) return { icon: CloudSnow, description: 'Snow' };
+  if (code >= 80 && code <= 82) return { icon: CloudRain, description: 'Rain Showers' };
+  if (code >= 95 && code <= 99) return { icon: CloudLightning, description: 'Thunderstorm' };
+  return { icon: Cloud, description: 'Unknown' };
+};
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -24,6 +36,15 @@ const UserDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState({ treesPlanted: 0, points: 0, level: 1, offset: '0kg' });
   const [loading, setLoading] = useState(true);
+  const [weatherData, setWeatherData] = useState({
+    temp: null,
+    humidity: null,
+    windSpeed: null,
+    description: '',
+    icon: null,
+    city: 'Global Planting Zone',
+    loading: true
+  });
   const [trees, setTrees] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -42,7 +63,62 @@ const UserDashboard = () => {
 
   useEffect(() => {
     fetchTrees();
+    fetchLocationAndWeather();
   }, []);
+
+  const fetchLocationAndWeather = async () => {
+    const fetchWeatherForCoords = async (lat, lon, cityName) => {
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`);
+        const data = await res.json();
+        
+        if (data && data.current) {
+          const { temperature_2m, relative_humidity_2m, weather_code, wind_speed_10m } = data.current;
+          const { icon, description } = getWeatherIconAndDescription(weather_code);
+          
+          setWeatherData({
+            temp: Math.round(temperature_2m),
+            humidity: relative_humidity_2m,
+            windSpeed: Math.round(wind_speed_10m),
+            description,
+            icon,
+            city: cityName,
+            loading: false
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch weather:', error);
+        setWeatherData(prev => ({ ...prev, loading: false }));
+      }
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          let cityName = 'Your Location';
+          
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`, {
+              headers: { 'Accept-Language': 'en' }
+            });
+            const data = await res.json();
+            cityName = data.address?.city || data.address?.town || data.address?.village || data.address?.county || 'Your Location';
+          } catch (e) {
+            console.error('Failed to reverse geocode:', e);
+          }
+          
+          fetchWeatherForCoords(latitude, longitude, cityName);
+        },
+        () => {
+          // Fallback
+          fetchWeatherForCoords(6.9271, 79.8612, 'Colombo (Default)');
+        }
+      );
+    } else {
+      fetchWeatherForCoords(6.9271, 79.8612, 'Colombo (Default)');
+    }
+  };
 
   useEffect(() => {
     if (location.pathname === '/dashboard/user/profile') {
@@ -368,31 +444,43 @@ const UserDashboard = () => {
                     <div className="lg:col-span-2 bg-gradient-to-br from-emerald-600 to-green-800 rounded-3xl shadow-xl p-8 text-white relative overflow-hidden group">
                       <div className="absolute right-[-5%] top-[-10%] w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
                       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 text-emerald-100 mb-6 font-bold uppercase tracking-widest text-xs">
-                            <MapPin className="w-4 h-4" /> Global Planting Zone
+                        {weatherData.loading ? (
+                          <div className="flex-1 flex items-center justify-center py-8">
+                            <Loader2 className="w-10 h-10 animate-spin text-emerald-200" />
                           </div>
-                          <div className="flex items-center gap-8">
-                            <div className="relative">
-                              <CloudRain className="w-24 h-24 text-emerald-100 drop-shadow-lg" />
-                              <div className="absolute -top-2 -right-2 w-4 h-4 bg-yellow-400 rounded-full animate-ping opacity-75"></div>
+                        ) : (
+                          <>
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 text-emerald-100 mb-6 font-bold uppercase tracking-widest text-xs">
+                                <MapPin className="w-4 h-4" /> {weatherData.city}
+                              </div>
+                              <div className="flex items-center gap-8">
+                                <div className="relative">
+                                  {weatherData.icon ? (
+                                    <weatherData.icon className="w-24 h-24 text-emerald-100 drop-shadow-lg" />
+                                  ) : (
+                                    <CloudRain className="w-24 h-24 text-emerald-100 drop-shadow-lg" />
+                                  )}
+                                  <div className="absolute -top-2 -right-2 w-4 h-4 bg-yellow-400 rounded-full animate-ping opacity-75"></div>
+                                </div>
+                                <div>
+                                  <div className="text-7xl font-black tracking-tighter">{weatherData.temp !== null ? `${weatherData.temp}°` : '--'}</div>
+                                  <div className="text-xl text-emerald-100 mt-1 font-bold">{weatherData.description}</div>
+                                </div>
+                              </div>
                             </div>
-                            <div>
-                              <div className="text-7xl font-black tracking-tighter">24°</div>
-                              <div className="text-xl text-emerald-100 mt-1 font-bold">Light Rain</div>
+                            <div className="flex-1 grid grid-cols-2 gap-4">
+                              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
+                                <Thermometer className="w-8 h-8 text-emerald-200" />
+                                <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Humidity</div><div className="font-black text-2xl tracking-tight">{weatherData.humidity !== null ? `${weatherData.humidity}%` : '--'}</div></div>
+                              </div>
+                              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
+                                <Wind className="w-8 h-8 text-emerald-200" />
+                                <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Wind</div><div className="font-black text-2xl tracking-tight">{weatherData.windSpeed !== null ? `${weatherData.windSpeed} km/h` : '--'}</div></div>
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                        <div className="flex-1 grid grid-cols-2 gap-4">
-                          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
-                            <Thermometer className="w-8 h-8 text-emerald-200" />
-                            <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Humidity</div><div className="font-black text-2xl tracking-tight">78%</div></div>
-                          </div>
-                          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col gap-2 border border-white/10 hover:bg-white/20 transition-colors">
-                            <Wind className="w-8 h-8 text-emerald-200" />
-                            <div><div className="text-xs text-emerald-100 uppercase font-black opacity-60">Wind</div><div className="font-black text-2xl tracking-tight">12 km/h</div></div>
-                          </div>
-                        </div>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -497,9 +585,6 @@ const UserDashboard = () => {
                         <h3 className="text-xl font-black tracking-tight">My Forest Management</h3>
                         <p className={`text-xs font-bold mt-1 ${subText}`}>View and manage your environmental contributions</p>
                       </div>
-                      <Link to="/tree-management/tracking" className="text-green-600 text-sm font-black hover:text-green-800 transition-colors flex items-center gap-2 group">
-                        Advanced Analytics <BarChart3 className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                      </Link>
                     </div>
 
                     <div className="p-8">
@@ -602,6 +687,7 @@ const UserDashboard = () => {
         onClose={() => setIsEditModalOpen(false)}
         tree={selectedTree}
         onUpdate={handleUpdateTree}
+        isDarkMode={isDarkMode}
       />
 
       <ConfirmationDialog

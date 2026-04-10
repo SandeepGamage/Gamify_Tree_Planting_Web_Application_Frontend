@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
-const TreeAction = ({ hideHeader, onSwitchTab }) => {
+const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
@@ -313,7 +313,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
   };
 
   return (
-    <div className={`${!hideHeader ? 'min-h-screen bg-[#f0fdf4] p-6 lg:p-10' : ''}`}>
+    <div className={`${!hideHeader ? (isDarkMode ? 'min-h-screen bg-gray-900 p-6 lg:p-10' : 'min-h-screen bg-[#f0fdf4] p-6 lg:p-10') : ''}`}>
       <div className="max-w-3xl mx-auto">
         {!hideHeader && (
           <button
@@ -325,8 +325,8 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
           </button>
         )}
 
-        <div className="bg-white rounded-3xl shadow-xl shadow-emerald-900/5 overflow-hidden border border-emerald-50">
-          <div className="bg-[#059669] px-8 py-6 text-white">
+        <div className={`${isDarkMode ? 'bg-gray-800 border-gray-700 shadow-none' : 'bg-white border-emerald-50 shadow-emerald-900/5'} rounded-3xl shadow-xl overflow-hidden border`}>
+          <div className={`${isDarkMode ? 'bg-emerald-700' : 'bg-[#059669]'} px-8 py-6 text-white`}>
             <h1 className="text-2xl font-bold flex items-center gap-3">
               <Sprout className="w-8 h-8" />
               Plant a New Tree
@@ -342,7 +342,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                   <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Tree Name</label>
                   <input 
                     name="treeName" 
-                    className={`w-full bg-gray-50 border ${errors.treeName ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl px-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`} 
+                    className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.treeName ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`} 
                     placeholder="e.g. My Oak Tree" 
                   />
                   {errors.treeName && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.treeName}</p>}
@@ -354,7 +354,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                     <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
                     <input
                       name="species"
-                      className={`w-full bg-gray-50 border ${errors.species ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
+                      className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.species ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`}
                       placeholder="e.g. Quercus Robur"
                     />
                   </div>
@@ -371,7 +371,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                       defaultValue={new Date().toLocaleDateString('en-CA')}
                       min={(() => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toLocaleDateString('en-CA'); })()}
                       max={new Date().toLocaleDateString('en-CA')}
-                      className={`w-full bg-gray-50 border ${errors.plantingDate ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`} 
+                      className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.plantingDate ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`} 
                     />
                   </div>
                   {errors.plantingDate && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.plantingDate}</p>}
@@ -383,7 +383,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                 <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Tree Image</label>
                 <div
                   onClick={() => document.getElementById('tree-image-input').click()}
-                  className={`relative group cursor-pointer border-2 border-dashed ${errors.image ? 'border-red-300 bg-red-50' : (imagePreview ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-gray-50')} rounded-3xl h-[280px] flex flex-col items-center justify-center transition-all overflow-hidden`}
+                  className={`relative group cursor-pointer border-2 border-dashed ${errors.image ? 'border-red-300 bg-red-50' : (imagePreview ? 'border-emerald-500 bg-emerald-50' : (isDarkMode ? 'border-gray-700 bg-gray-900/40' : 'border-gray-200 bg-gray-50'))} rounded-3xl h-[280px] flex flex-col items-center justify-center transition-all overflow-hidden`}
                 >
                   {imagePreview ? (
                     <>
@@ -394,7 +394,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                     </>
                   ) : (
                     <>
-                      <div className={`w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center ${errors.image ? 'text-red-500' : 'text-emerald-500'} mb-3 group-hover:scale-110 transition-transform`}>
+                      <div className={`w-16 h-16 ${isDarkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-sm flex items-center justify-center ${errors.image ? 'text-red-500' : 'text-emerald-500'} mb-3 group-hover:scale-110 transition-transform`}>
                         <Camera className="w-8 h-8" />
                       </div>
                       <p className={`${errors.image ? 'text-red-600' : 'text-gray-500'} font-bold text-sm`}>Upload Photo</p>
@@ -420,7 +420,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                 type="button"
                 onClick={handleDetectLocation}
                 disabled={locationLoading}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm hover:bg-emerald-100 transition-all disabled:opacity-60"
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl ${isDarkMode ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'} border font-bold text-sm transition-all disabled:opacity-60`}
               >
                 {locationLoading
                   ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -458,7 +458,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                       onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
                       onBlur={() => setTimeout(verifyLocation, 200)}
                       autoComplete="off"
-                      className={`w-full bg-gray-50 border ${errors.city ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-10 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
+                      className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.city ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-10 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`}
                       placeholder="e.g. Colombo"
                     />
                     {isVerified && !verifying && (
@@ -466,12 +466,12 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                     )}
                     {/* Autocomplete Suggestions Dropdown */}
                     {showSuggestions && (
-                      <ul className="absolute z-50 top-full mt-1 left-0 right-0 bg-white border border-emerald-100 rounded-2xl shadow-xl overflow-hidden">
+                      <ul className={`absolute z-50 top-full mt-1 left-0 right-0 ${isDarkMode ? 'bg-gray-800 border-gray-700 shadow-2xl' : 'bg-white border-emerald-100 shadow-xl'} border rounded-2xl overflow-hidden`}>
                         {citySuggestions.map((s, i) => (
                           <li
                             key={i}
                             onMouseDown={() => handleSelectSuggestion(s)}
-                            className="px-4 py-3 hover:bg-emerald-50 cursor-pointer text-sm font-semibold text-gray-700 border-b border-gray-50 last:border-0 flex flex-col"
+                            className={`px-4 py-3 ${isDarkMode ? 'hover:bg-gray-700 text-gray-300 border-gray-700/50' : 'hover:bg-emerald-50 text-gray-700 border-gray-50'} cursor-pointer text-sm font-semibold border-b last:border-0 flex flex-col`}
                           >
                             <span className="font-bold">{s.city}</span>
                             <span className="text-xs text-gray-400 mt-0.5">{s.country}</span>
@@ -490,23 +490,23 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                     <Globe className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
                     <div 
                       onClick={() => setShowCountryDropdown(!showCountryDropdown)}
-                      className={`w-full cursor-pointer bg-gray-50 border ${errors.country ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-10 py-4 text-gray-800 flex items-center justify-between transition-all`}
+                      className={`w-full cursor-pointer ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white' : 'bg-gray-50 border-emerald-100 text-gray-800'} border ${errors.country ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-10 py-4 flex items-center justify-between transition-all`}
                     >
-                      <span className={country ? 'text-gray-800 font-semibold' : 'text-gray-400'}>
+                      <span className={country ? (isDarkMode ? 'text-white font-semibold' : 'text-gray-800 font-semibold') : 'text-gray-400'}>
                         {country || 'Select Country'}
                       </span>
                       <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${showCountryDropdown ? 'rotate-180' : ''}`} />
                     </div>
 
                     {showCountryDropdown && (
-                      <div className="absolute z-[60] top-full mt-2 left-0 right-0 bg-white border border-emerald-100 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                        <div className="p-3 border-b border-gray-50">
+                      <div className={`absolute z-[60] top-full mt-2 left-0 right-0 ${isDarkMode ? 'bg-gray-800 border-gray-700 shadow-2xl' : 'bg-white border-emerald-100 shadow-2xl'} border rounded-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200`}>
+                        <div className={`p-3 border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-50'}`}>
                           <input 
                             autoFocus
                             placeholder="Search country..."
                             value={countrySearch}
                             onChange={(e) => setCountrySearch(e.target.value)}
-                            className="w-full bg-gray-50 border border-emerald-50 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500/10"
+                            className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:ring-emerald-500/20' : 'bg-gray-50 border-emerald-50 text-sm focus:ring-emerald-500/10'} border rounded-xl px-4 py-2 outline-none focus:ring-2`}
                             onClick={(e) => e.stopPropagation()}
                           />
                         </div>
@@ -523,7 +523,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                                   setErrors(prev => ({ ...prev, country: null }));
                                   verifyLocation();
                                 }}
-                                className="px-4 py-3 hover:bg-emerald-50 cursor-pointer text-sm font-semibold text-gray-700 flex items-center justify-between group"
+                                className={`px-4 py-3 ${isDarkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-emerald-50 text-gray-700'} cursor-pointer text-sm font-semibold flex items-center justify-between group transition-colors`}
                               >
                                 {c}
                                 {country === c && <Check className="w-4 h-4 text-emerald-500" />}
@@ -548,7 +548,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
               <textarea
                 name="description"
                 rows="3"
-                className={`w-full bg-gray-50 border ${errors.description ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl px-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all resize-none`} 
+                className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.description ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all resize-none`} 
                 placeholder="Share a story about your tree..." 
               />
               {errors.description && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.description}</p>}
@@ -558,7 +558,7 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
               <button
                 type="button"
                 onClick={() => onSwitchTab ? onSwitchTab('forest') : navigate(-1)}
-                className="flex-1 px-6 py-4 rounded-2xl border-2 border-emerald-50 font-bold text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-all"
+                className={`flex-1 px-6 py-4 rounded-2xl border-2 ${isDarkMode ? 'border-gray-700 text-gray-500 hover:bg-gray-800 hover:text-gray-400' : 'border-emerald-50 text-gray-400 hover:bg-gray-50 hover:text-gray-600'} font-bold transition-all`}
               >
                 Cancel
               </button>
