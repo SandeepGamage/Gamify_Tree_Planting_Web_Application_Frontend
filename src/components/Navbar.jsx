@@ -8,19 +8,28 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(null);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
 
   useEffect(() => {
     // Check initial auth state
     const checkAuth = () => {
       const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user'));
       setIsLoggedIn(!!token);
+      setUserRole(user?.role || 'user');
     };
     checkAuth();
 
     // Listen for cross-component auth changes
     const handleAuthChange = (e) => {
       setIsLoggedIn(e.detail.isLoggedIn);
+      if (e.detail.isLoggedIn) {
+        const user = JSON.parse(localStorage.getItem('user'));
+        setUserRole(user?.role || 'user');
+      } else {
+        setUserRole(null);
+      }
     };
     window.addEventListener('authChange', handleAuthChange);
 
@@ -41,6 +50,8 @@ const Navbar = () => {
     window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
     window.location.href = '/';
   };
+
+  const dashboardPath = userRole === 'admin' ? '/admin' : '/dashboard/user';
 
   return (
     <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled || mobileMenuOpen ? 'bg-white shadow-md py-4' : 'bg-transparent py-6'} px-4 sm:px-8 lg:px-16 flex items-center justify-between top-0`}>
@@ -72,12 +83,20 @@ const Navbar = () => {
         <NotificationBell />
 
         {isLoggedIn ? (
-          <button
-            onClick={() => setLogoutConfirm(true)}
-            className="bg-red-600 text-white px-5 py-2.5 rounded-full font-medium hover:bg-red-700 hidden md:flex items-center text-sm transition-colors shadow-md"
-          >
-            Sign Out
-          </button>
+          <div className="hidden md:flex items-center gap-3">
+            <a
+              href={dashboardPath}
+              className="text-green-800 hover:text-green-900 font-bold border-2 border-green-800 px-5 py-2 rounded-full transition-all text-sm hover:bg-green-50"
+            >
+              Dashboard
+            </a>
+            <button
+              onClick={() => setLogoutConfirm(true)}
+              className="bg-red-600 text-white px-5 py-2.5 rounded-full font-medium hover:bg-red-700 flex items-center text-sm transition-colors shadow-md"
+            >
+              Sign Out
+            </button>
+          </div>
         ) : (
           <a href="/login" className="bg-green-800 text-white px-5 py-2.5 rounded-full font-medium hover:bg-green-900 hidden md:flex items-center text-sm shadow-md transition-colors">
             Get Started
@@ -92,7 +111,7 @@ const Navbar = () => {
         </button>
       </div>
 
-      <div className={`absolute top-full left-0 w-full bg-white shadow-xl transition-all duration-300 overflow-hidden lg:hidden ${mobileMenuOpen ? 'max-h-[400px] border-t border-gray-100' : 'max-h-0'}`}>
+      <div className={`absolute top-full left-0 w-full bg-white shadow-xl transition-all duration-300 overflow-hidden lg:hidden ${mobileMenuOpen ? 'max-h-[450px] border-t border-gray-100' : 'max-h-0'}`}>
         <div className="flex flex-col py-4 px-6 space-y-4 font-medium">
           <a href="/" className="text-gray-800 hover:text-green-600">Home</a>
           <a href="/missions" className="text-gray-800 hover:text-green-600">Missions</a>
@@ -100,12 +119,20 @@ const Navbar = () => {
           <a href="/blog" className="text-gray-800 hover:text-green-600">Blog</a>
           <a href="/contact" className="text-gray-800 hover:text-green-600">Contact</a>
           {isLoggedIn ? (
-            <button
-              onClick={() => setLogoutConfirm(true)}
-              className="md:hidden bg-red-600 text-white w-full py-3 mt-2 rounded-full font-bold text-center hover:bg-red-700 transition-colors shadow-md"
-            >
-              Sign Out
-            </button>
+            <div className="flex flex-col gap-3 md:hidden">
+              <a
+                href={dashboardPath}
+                className="bg-green-100 text-green-800 w-full py-3 rounded-full font-bold text-center hover:bg-green-200 transition-colors"
+              >
+                Go to Dashboard
+              </a>
+              <button
+                onClick={() => setLogoutConfirm(true)}
+                className="bg-red-600 text-white w-full py-3 rounded-full font-bold text-center hover:bg-red-700 transition-colors shadow-md"
+              >
+                Sign Out
+              </button>
+            </div>
           ) : (
             <a href="/login" className="md:hidden bg-green-800 text-white w-full py-3 mt-2 rounded-full font-bold text-center shadow-md transition-colors">
               Get Started
