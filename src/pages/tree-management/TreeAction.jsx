@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Sprout, MapPin, Save, X, ArrowLeft, Camera, Globe, Info, Calendar, LocateFixed, Loader2, ChevronDown } from 'lucide-react';
+import { Sprout, MapPin, Save, X, ArrowLeft, Camera, Globe, Info, Calendar, LocateFixed, Loader2, ChevronDown, Check, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -17,14 +17,54 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
   const [locationLoading, setLocationLoading] = useState(false);
   const [citySuggestions, setCitySuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  const [countrySearch, setCountrySearch] = useState('');
+  const [isVerified, setIsVerified] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  
   const autocompleteTimer = useRef(null);
   const suggestionRef = useRef(null);
+  const countryRef = useRef(null);
+
+  const countries = [
+    "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+    "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
+    "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic",
+    "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+    "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
+    "Fiji", "Finland", "France",
+    "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana",
+    "Haiti", "Honduras", "Hungary",
+    "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy",
+    "Jamaica", "Japan", "Jordan",
+    "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan",
+    "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+    "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar",
+    "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway",
+    "Oman",
+    "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+    "Qatar",
+    "Romania", "Russia", "Rwanda",
+    "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
+    "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu",
+    "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+    "Vanuatu", "Vatican City", "Venezuela", "Vietnam",
+    "Yemen",
+    "Zambia", "Zimbabwe"
+  ];
+
+  const filteredCountries = countries.filter(c => 
+    c.toLowerCase().includes(countrySearch.toLowerCase())
+  );
 
   // Close suggestions when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (suggestionRef.current && !suggestionRef.current.contains(e.target)) {
         setShowSuggestions(false);
+      }
+      if (countryRef.current && !countryRef.current.contains(e.target)) {
+        setShowCountryDropdown(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -56,8 +96,9 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
           const detectedCountry = data.address?.country || '';
           setCity(detectedCity);
           setCountry(detectedCountry);
+          setIsVerified(true);
           setErrors(prev => ({ ...prev, city: null, country: null }));
-          toast.success('Location detected!');
+          toast.success('Location detected and verified!');
         } catch {
           toast.error('Could not retrieve location details');
         } finally {
@@ -102,8 +143,43 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
     setCountry(suggestion.country);
     setCitySuggestions([]);
     setShowSuggestions(false);
+    setIsVerified(true);
     setErrors(prev => ({ ...prev, city: null, country: null }));
   };
+
+  // Location Verification Logic
+  const verifyLocation = async () => {
+    if (!city.trim() || !country.trim()) return;
+    
+    setVerifying(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&limit=1`,
+        { headers: { 'Accept-Language': 'en' } }
+      );
+      const data = await res.json();
+      
+      if (data && data.length > 0) {
+        setIsVerified(true);
+        setErrors(prev => ({ ...prev, city: null, country: null }));
+      } else {
+        setIsVerified(false);
+        // We don't necessarily error here, but we show the status
+      }
+    } catch (err) {
+      console.error("Verification error:", err);
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  useEffect(() => {
+    // Basic debounce for verification if user stops typing
+    if (city.length > 2 && country) {
+      const timeout = setTimeout(verifyLocation, 2000);
+      return () => clearTimeout(timeout);
+    }
+  }, [city, country]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -140,6 +216,11 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
 
     if (!cityVal) newErrors.city = "City is required";
     if (!countryVal) newErrors.country = "Country is required";
+
+    if (cityVal && countryVal && !isVerified && !verifying) {
+      // One last check
+      newErrors.city = "Location not verified. Please check the spelling or select from suggestions.";
+    }
 
     if (description && description.length > 500) newErrors.description = "Maximum 500 characters allowed";
 
@@ -345,6 +426,23 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                 {locationLoading ? 'Detecting...' : 'Use My Location'}
               </button>
 
+              {/* Verification Status Badge */}
+              <div className="flex items-center gap-2 mb-2">
+                {verifying ? (
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold border border-blue-100 animate-pulse">
+                    <Loader2 className="w-3 h-3 animate-spin" /> Verifying Location...
+                  </div>
+                ) : isVerified ? (
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100">
+                    <ShieldCheck className="w-3 h-3" /> Location Verified
+                  </div>
+                ) : (city || country) ? (
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-600 text-[10px] font-bold border border-amber-100">
+                    <AlertCircle className="w-3 h-3" /> Unverified Location
+                  </div>
+                ) : null}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {/* City with autocomplete */}
                 <div className="space-y-2" ref={suggestionRef}>
@@ -356,10 +454,14 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                       value={city}
                       onChange={(e) => handleCityChange(e.target.value)}
                       onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
+                      onBlur={() => setTimeout(verifyLocation, 200)}
                       autoComplete="off"
-                      className={`w-full bg-gray-50 border ${errors.city ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
+                      className={`w-full bg-gray-50 border ${errors.city ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-10 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
                       placeholder="e.g. Colombo"
                     />
+                    {isVerified && !verifying && (
+                      <Check className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
+                    )}
                     {/* Autocomplete Suggestions Dropdown */}
                     {showSuggestions && (
                       <ul className="absolute z-50 top-full mt-1 left-0 right-0 bg-white border border-emerald-100 rounded-2xl shadow-xl overflow-hidden">
@@ -379,18 +481,60 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
                   {errors.city && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.city}</p>}
                 </div>
 
-                {/* Country */}
-                <div className="space-y-2">
+                {/* Searchable Country Dropdown */}
+                <div className="space-y-2" ref={countryRef}>
                   <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">Country</label>
                   <div className="relative">
                     <Globe className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
-                    <input
-                      name="country"
-                      value={country}
-                      onChange={(e) => { setCountry(e.target.value); setErrors(prev => ({ ...prev, country: null })); }}
-                      className={`w-full bg-gray-50 border ${errors.country ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-5 py-4 text-gray-800 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white outline-none transition-all`}
-                      placeholder="e.g. Sri Lanka"
-                    />
+                    <div 
+                      onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+                      className={`w-full cursor-pointer bg-gray-50 border ${errors.country ? 'border-red-300 ring-2 ring-red-50' : 'border-emerald-100'} rounded-2xl pl-12 pr-10 py-4 text-gray-800 flex items-center justify-between transition-all`}
+                    >
+                      <span className={country ? 'text-gray-800 font-semibold' : 'text-gray-400'}>
+                        {country || 'Select Country'}
+                      </span>
+                      <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${showCountryDropdown ? 'rotate-180' : ''}`} />
+                    </div>
+
+                    {showCountryDropdown && (
+                      <div className="absolute z-[60] top-full mt-2 left-0 right-0 bg-white border border-emerald-100 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="p-3 border-b border-gray-50">
+                          <input 
+                            autoFocus
+                            placeholder="Search country..."
+                            value={countrySearch}
+                            onChange={(e) => setCountrySearch(e.target.value)}
+                            className="w-full bg-gray-50 border border-emerald-50 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500/10"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <ul className="max-h-[200px] overflow-y-auto custom-scrollbar">
+                          {filteredCountries.length > 0 ? (
+                            filteredCountries.map((c, i) => (
+                              <li
+                                key={i}
+                                onClick={() => {
+                                  setCountry(c);
+                                  setShowCountryDropdown(false);
+                                  setCountrySearch('');
+                                  setIsVerified(false);
+                                  setErrors(prev => ({ ...prev, country: null }));
+                                  verifyLocation();
+                                }}
+                                className="px-4 py-3 hover:bg-emerald-50 cursor-pointer text-sm font-semibold text-gray-700 flex items-center justify-between group"
+                              >
+                                {c}
+                                {country === c && <Check className="w-4 h-4 text-emerald-500" />}
+                              </li>
+                            ))
+                          ) : (
+                            <li className="px-4 py-8 text-center text-gray-400 text-xs italic">
+                              No countries found matching your search
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                   {errors.country && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.country}</p>}
                 </div>
