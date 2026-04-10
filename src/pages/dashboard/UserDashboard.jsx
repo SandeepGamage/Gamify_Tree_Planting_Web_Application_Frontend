@@ -13,13 +13,16 @@ import ConfirmationDialog from '../../components/confirmationDialog';
 import Navbar from '../../components/Navbar';
 import LogoImage from '../../assets/logo.png';
 import UserSettings from './user-settings/user-settings';
+import TreeTracking from '../tree-management/TreeTracking';
+import TreeAction from '../tree-management/TreeAction';
+import UserProfile from './user-profile/userProfile';
 import UserProfile from './user-profile/userProfile';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
-  const [stats, setStats] = useState({ treesPlanted: 0, points: 0, level: 'Seedling', offset: '0kg' });
+  const [stats, setStats] = useState({ treesPlanted: 0, points: 0, level: 1, offset: '0kg' });
   const [loading, setLoading] = useState(true);
   const [trees, setTrees] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -60,39 +63,44 @@ const UserDashboard = () => {
   const fetchTrees = async () => {
     try {
       setLoading(true);
-      const currentUserId = currentUser?._id || currentUser?.id || null;
 
-      // Fetch both Approved and Pending trees for the dashboard stats
-      const [approvedRes, pendingRes] = await Promise.all([
-        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?userId=${currentUserId}`),
-        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending&userId=${currentUserId}`)
+      const [approvedRes, pendingRes, rejectedRes] = await Promise.all([
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending`),
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Rejected`)
       ]);
 
-      let allFoundTrees = [];
+      let allTrees = [];
+      const seenIds = new Set();
+      const addUnique = (list) => {
+        list.forEach(tree => {
+          const id = String(tree._id || tree.TID);
+          if (!seenIds.has(id)) {
+            seenIds.add(id);
+            allTrees.push(tree);
+          }
+        });
+      };
 
-      if (approvedRes.data.success) {
-        allFoundTrees = [...allFoundTrees, ...approvedRes.data.data];
-      }
-      if (pendingRes.data.success) {
-        // Merge without duplicates
-        const pendingTrees = pendingRes.data.data.filter(
-          pTree => !allFoundTrees.some(aTree => (aTree._id || aTree.TID) === (pTree._id || pTree.TID))
-        );
-        allFoundTrees = [...allFoundTrees, ...pendingTrees];
-      }
+      if (approvedRes.data.success) addUnique(approvedRes.data.data);
+      if (pendingRes.data.success)  addUnique(pendingRes.data.data);
+      if (rejectedRes.data.success) addUnique(rejectedRes.data.data);
 
+      const currentUserId = currentUser?._id || currentUser?.id || null;
       const myTrees = currentUserId
-        ? allFoundTrees.filter(tree => {
-          const ownerId = tree.userId?._id || tree.userId;
-          return String(ownerId) === String(currentUserId);
-        })
-        : allFoundTrees;
+        ? allTrees.filter(tree => {
+            const ownerId = tree.userId?._id
+              ? String(tree.userId._id)
+              : String(tree.userId);
+            return ownerId === String(currentUserId);
+          })
+        : allTrees;
 
       setTrees(myTrees);
       updateStats(myTrees);
     } catch (error) {
-      console.error("Fetch error:", error);
-      toast.error("Failed to sync your forest data");
+      console.error('Fetch error:', error);
+      toast.error('Failed to sync your forest data');
     } finally {
       setLoading(false);
     }
@@ -102,17 +110,20 @@ const UserDashboard = () => {
     setStats({
       treesPlanted: treeList.length,
       points: treeList.length * 50,
-      level: treeList.length > 5 ? 'Gardener' : 'Seedling',
+      level: treeList.length > 5 ? 2 : 1,
       offset: `${treeList.length * 10}kg`
     });
   };
 
   const handleUpdateTree = async (updatedTree) => {
     try {
+      const token = localStorage.getItem('token');
       const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${updatedTree._id || updatedTree.TID}`, {
         treeName: updatedTree.treeName,
         species: updatedTree.species,
         location: updatedTree.location
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data.success) {
         toast.success('Tree record updated');
@@ -128,7 +139,10 @@ const UserDashboard = () => {
     if (!selectedTree) return;
     try {
       const id = selectedTree._id || selectedTree.TID;
-      const res = await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`);
+      const token = localStorage.getItem('token');
+      const res = await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (res.data.success) {
         toast.success('Tree removed from your forest');
         setIsDeleteModalOpen(false);
@@ -265,7 +279,12 @@ const UserDashboard = () => {
               >
                 <Menu size={24} />
               </button>
-              <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">User Dashboard</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
+                {activeTab === 'overview' ? 'User Dashboard' :
+                 activeTab === 'forest' ? 'My Forest' :
+                 activeTab === 'plant' ? 'Plant New Tree' :
+                 activeTab === 'settings' ? 'User Settings' : 'Dashboard'}
+              </h1>
             </div>
 
             <div className="flex items-center gap-4 sm:gap-6">
@@ -313,6 +332,18 @@ const UserDashboard = () => {
 
               {activeTab === 'settings' ? (
                 <UserSettings isDarkMode={isDarkMode} />
+              ) : activeTab === 'forest' ? (
+                <TreeTracking 
+                  hideHeader={true} 
+                  isDarkMode={isDarkMode} 
+                  onSwitchTab={(tab) => setActiveTab(tab)} 
+                />
+              ) : activeTab === 'plant' ? (
+                <TreeAction 
+                  hideHeader={true} 
+                  isDarkMode={isDarkMode} 
+                  onSwitchTab={(tab) => setActiveTab(tab)} 
+                />
               ) : activeTab === 'profile' ? (
                 <UserProfile
                   isDarkMode={isDarkMode}
@@ -359,17 +390,20 @@ const UserDashboard = () => {
                 </div>
 
                 <div className={`${widgetBg} rounded-3xl shadow-lg p-8 flex flex-col justify-center items-center text-center border overflow-hidden relative group`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  <div className="w-20 h-20 bg-green-100 rounded-3xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                  {/* Overlay background - ensure it doesn't block clicks */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                  
+                  <div className="relative z-10 w-20 h-20 bg-green-100 rounded-3xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
                     <Leaf size={40} />
                   </div>
-                  <h3 className="text-2xl font-black mb-2">Ready to grow?</h3>
-                  <p className={`${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
-                  <Link to="/tree-management/action" className="w-full">
-                    <button className="w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2">
-                      <Plus size={20} /> Plant New Tree
-                    </button>
-                  </Link>
+                  <h3 className="relative z-10 text-2xl font-black mb-2">Ready to grow?</h3>
+                  <p className={`relative z-10 ${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
+                  <button 
+                    onClick={() => setActiveTab('plant')}
+                    className="relative z-10 w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
+                  >
+                    <Plus size={20} /> Plant New Tree
+                  </button>
                 </div>
               </div>
 
@@ -537,11 +571,12 @@ const UserDashboard = () => {
                       </div>
                       <h3 className="text-2xl font-black text-green-900 mb-3">Your forest is empty</h3>
                       <p className={`${subText} max-w-xs mx-auto text-sm font-medium mb-8`}>Every tree counts. Start your contribution to a greener planet today.</p>
-                      <Link to="/tree-management/action">
-                        <button className="bg-[#059669] text-white px-8 py-4 rounded-2xl font-black hover:bg-[#064e3b] transition-all shadow-xl shadow-green-900/20 active:scale-95">
-                          Plant Your First Tree
-                        </button>
-                      </Link>
+                      <button 
+                        onClick={() => setActiveTab('plant')}
+                        className="bg-[#059669] text-white px-8 py-4 rounded-2xl font-black hover:bg-[#064e3b] transition-all shadow-xl shadow-green-900/20 active:scale-95"
+                      >
+                        Plant Your First Tree
+                      </button>
                     </div>
                   )}
                 </div>

@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import leaderboardBg from "../assets/leaderboard1.jpg";
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
+const UNKNOWN_USER_LABEL = "Unknown User";
 
 function buildAvatar(name) {
   return `https://ui-avatars.com/api/?name=${encodeURIComponent(
@@ -12,10 +13,21 @@ function buildAvatar(name) {
 }
 
 function normalizeLeaderboardEntry(entry, index) {
-  const firstName = entry?.user?.firstName || "";
-  const lastName = entry?.user?.lastName || "";
-  const email = entry?.user?.Email || "";
-  const fullName = `${firstName} ${lastName}`.trim() || email || "Unknown User";
+  const user = entry?.user || {};
+  const firstName = user?.firstName || user?.first_name || "";
+  const lastName = user?.lastName || user?.last_name || "";
+  const email = user?.email || user?.Email || entry?.email || "";
+  const composedName = `${firstName} ${lastName}`.trim();
+  const fullName =
+    composedName ||
+    user?.fullName ||
+    user?.full_name ||
+    user?.username ||
+    user?.userName ||
+    user?.name ||
+    entry?.name ||
+    email ||
+    UNKNOWN_USER_LABEL;
 
   return {
     id: entry?._id || `${entry?.user?._id || "user"}-${index}`,
@@ -24,6 +36,13 @@ function normalizeLeaderboardEntry(entry, index) {
     level: entry?.level || 1,
     trees: entry?.verifiedTreesCount || 0,
     projects: entry?.projectParticipations || 0,
+    achivements:
+      entry?.achivementsCount ||
+      entry?.achievementsCount ||
+      entry?.achievementCount ||
+      entry?.badgesCount ||
+      entry?.badgeCount ||
+      0,
     coins: entry?.xpTotal || 0,
     avatar: buildAvatar(fullName),
   };
@@ -37,6 +56,9 @@ export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const currentUserId = currentUser?._id || currentUser?.id || currentUser?.UID || null;
+  const currentUserEmail = (currentUser?.Email || currentUser?.email || "").toLowerCase();
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -58,7 +80,15 @@ export default function LeaderboardPage() {
 
         const rawLeaderboard = response?.data?.leaderboard;
         const normalizedLeaderboard = Array.isArray(rawLeaderboard)
-          ? rawLeaderboard.map(normalizeLeaderboardEntry)
+          ? rawLeaderboard
+              .map(normalizeLeaderboardEntry)
+              .filter((entry) => entry.name !== UNKNOWN_USER_LABEL)
+              .sort((a, b) => {
+                if (b.coins !== a.coins) return b.coins - a.coins;
+                if (b.trees !== a.trees) return b.trees - a.trees;
+                return b.projects - a.projects;
+              })
+              .map((entry, index) => ({ ...entry, rank: index + 1 }))
           : [];
 
         setLeaderboard(normalizedLeaderboard);
@@ -82,6 +112,23 @@ export default function LeaderboardPage() {
     return [topPlayers[1], topPlayers[0], topPlayers[2]];
   }, [topPlayers]);
   const remainingPlayers = useMemo(() => leaderboard.slice(3), [leaderboard]);
+  const currentUserLeaderboardEntry = useMemo(() => {
+    if (!currentUserId) return null;
+
+    return (
+      leaderboard.find((entry) => {
+        const entryUserId = entry?.user?._id || entry?.user?.id || entry?.user?.UID || null;
+        const entryUserEmail = (entry?.user?.Email || entry?.user?.email || "").toLowerCase();
+        const entryUserUid = entry?.user?.UID || "";
+
+        return (
+          String(entryUserId) === String(currentUserId) ||
+          String(entryUserUid) === String(currentUserId) ||
+          (currentUserEmail && entryUserEmail === currentUserEmail)
+        );
+      }) || null
+    );
+  }, [currentUserId, currentUserEmail, leaderboard]);
 
   return (
     <div className="relative min-h-screen text-gray-800">
@@ -131,6 +178,8 @@ export default function LeaderboardPage() {
                 <div className="grid items-end gap-5 md:grid-cols-3">
                   {topPlayersDisplay.map((player) => {
                     const isWinner = player.rank === 1;
+                    const placeEmoji =
+                      player.rank === 1 ? "🥇" : player.rank === 2 ? "🥈" : "🥉";
                     const placeTitle =
                       player.rank === 1
                         ? "First Place"
@@ -151,10 +200,6 @@ export default function LeaderboardPage() {
                           isWinner ? "bg-[#9CCB91]/70" : "bg-[#DDEFD7]/80"
                         }`} />
 
-                        <div className="absolute right-4 top-4 rounded-full border border-[#A8CEA1] bg-[#F4F9F2] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#426B3E]">
-                          #{player.rank}
-                        </div>
-
                         <div className={`mx-auto mb-3 h-24 w-24 overflow-hidden rounded-3xl border-2 shadow-sm ${
                           isWinner ? "border-[#A9CFA3] bg-[#ECF9E9]" : "border-[#DCE9D8] bg-[#FCFEFB]"
                         }`}>
@@ -167,16 +212,8 @@ export default function LeaderboardPage() {
 
                         <p className="truncate text-xl font-extrabold text-[#1C361D]">{player.name}</p>
                         <h2 className="mt-1 truncate text-lg font-semibold text-[#2F5C2D]">
-                          {placeTitle}
+                          {placeEmoji} {placeTitle}
                         </h2>
-
-                        <div className={`mt-3 inline-flex items-center rounded-lg border px-3 py-1 text-xs font-semibold ${
-                          isWinner
-                            ? "border-[#9FCAA0] bg-[#BEE0B7] text-[#2E5A2B]"
-                            : "border-[#D8E4D3] bg-[#F4F6F4] text-[#426B3E]"
-                        }`}>
-                          {isWinner ? "🏆" : "🥈"} Earn {formatNumber(player.level * 2000)} points
-                        </div>
 
                         <div className={`mt-4 rounded-2xl px-3 py-4 ${
                           isWinner ? "bg-[#C6E6BF]" : "bg-[#E8F0E5]"
@@ -194,10 +231,16 @@ export default function LeaderboardPage() {
                   })}
                 </div>
 
-                <div className="mx-auto mt-6 max-w-lg rounded-xl border border-[#CFE0C9] bg-white px-4 py-2 text-center text-sm text-[#426B3E]">
-                  You earned <span className="font-semibold text-[#C56B2E]">💎 {formatNumber(topPlayers[0]?.coins || 0)}</span> today and we ranked out of <span className="font-semibold text-[#1C361D]">{formatNumber(leaderboard.length)}</span> users
-                </div>
               </section>
+
+              <div className="mt-8 mb-3 text-center">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#1C361D]">
+                  Full Leaderboard
+                </h2>
+                <p className="text-sm text-[#6C8A69]">
+                  All users ranked by total XP, level, trees, and project activity.
+                </p>
+              </div>
 
               <section className="mt-8 overflow-x-auto rounded-2xl border border-[#DCE7D8] bg-white">
                 <div className="min-w-[760px]">

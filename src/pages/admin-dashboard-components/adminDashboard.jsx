@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import axios from 'axios';
 import {
     TreePine, Users, Map, Activity, Bell, Search,
     Settings, LogOut, ChevronDown, Menu, X,
@@ -59,7 +60,7 @@ const AdminDashboard = () => {
     return (
         <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
             {/* <Navbar /> */}
-            
+
             {/* Spacer for fixed Navbar */}
             {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 
@@ -184,24 +185,24 @@ const AdminDashboard = () => {
                         </div>
                     </header>
 
-                {/* Scrollable Content Area */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-8">
-                    <div className="max-w-7xl mx-auto">
-                        {renderContent()}
+                    {/* Scrollable Content Area */}
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+                        <div className="max-w-7xl mx-auto">
+                            {renderContent()}
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
 
-        </div>
+            </div>
 
-        <ConfirmationDialog
+            <ConfirmationDialog
                 isOpen={logoutConfirm}
                 onClose={() => setLogoutConfirm(false)}
                 onConfirm={() => {
                     localStorage.removeItem('token');
                     localStorage.removeItem('user');
                     window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
-                    window.location.href = '/admin-login';
+                    window.location.href = '/';
                 }}
                 title="Sign Out of Portal"
                 message="Are you sure you want to end your administrative session?"
@@ -215,152 +216,347 @@ const AdminDashboard = () => {
 };
 
 // ===============================================
-// OVERVIEW SUB-COMPONENT (Default View)
+// OVERVIEW SUB-COMPONENT (Default View) — Live Data
 // ===============================================
 const DashboardOverview = ({ isDarkMode }) => {
     const widgetBg = isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-50 text-gray-800';
     const subText = isDarkMode ? 'text-gray-400' : 'text-gray-500';
 
+    const [stats, setStats] = useState({
+        totalTrees: 0,
+        totalUsers: 0,
+        activeMissions: 0,
+        pendingVerifications: 0,
+        totalVerifications: 0,
+    });
+    const [projects, setProjects] = useState([]);
+    const [recentTrees, setRecentTrees] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchDashboardData = useCallback(async () => {
+        try {
+            setLoading(true);
+            const token = localStorage.getItem('token');
+            const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
+
+            const [usersRes, pendingRes, approvedRes, rejectedRes, projectsRes] = await Promise.all([
+                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/user`, { headers: authHeader }),
+                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending`),
+                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Approved`),
+                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Rejected`),
+                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/projects`),
+            ]);
+
+            const users = usersRes.data?.users || [];
+            const pendingTrees = pendingRes.data?.success ? pendingRes.data.data : [];
+            const approvedTrees = approvedRes.data?.success ? approvedRes.data.data : [];
+            const rejectedTrees = rejectedRes.data?.success ? rejectedRes.data.data : [];
+            const allProjects = projectsRes.data?.projects || [];
+
+            const totalTrees = allProjects.reduce((sum, p) => sum + (p.treesPlanted || 0), 0);
+            const activeMissions = allProjects.filter(p => p.status === 'active').length;
+            const totalVerifications = approvedTrees.length + rejectedTrees.length;
+
+            setStats({
+                totalTrees,
+                totalUsers: users.length,
+                activeMissions,
+                pendingVerifications: pendingTrees.length,
+                totalVerifications,
+            });
+            setProjects(allProjects);
+
+            // Last 6 tree submissions combined (pending + recent history), sorted by date desc
+            const combined = [...pendingTrees, ...approvedTrees, ...rejectedTrees]
+                .sort((a, b) => new Date(b.createdAt || b.plantingDate) - new Date(a.createdAt || a.plantingDate))
+                .slice(0, 6);
+            setRecentTrees(combined);
+        } catch (err) {
+            console.error('Dashboard fetch error:', err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchDashboardData();
+        // Auto-refresh every 60 seconds
+        const interval = setInterval(fetchDashboardData, 60000);
+        return () => clearInterval(interval);
+    }, [fetchDashboardData]);
+
+    // For the bar chart: top 7 active projects by treesPlanted, or pad with zeros
+    const chartProjects = (() => {
+        const sorted = [...projects]
+            .filter(p => p.status === 'active' || p.status === 'completed')
+            .sort((a, b) => (b.treesPlanted || 0) - (a.treesPlanted || 0))
+            .slice(0, 7);
+        const maxTrees = Math.max(...sorted.map(p => p.treesPlanted || 0), 1);
+        return sorted.map(p => ({
+            label: p.projectName?.split(' ').slice(0, 2).join(' ') || 'Project',
+            trees: p.treesPlanted || 0,
+            heightPct: Math.max(5, Math.round(((p.treesPlanted || 0) / maxTrees) * 100)),
+            status: p.status,
+        }));
+    })();
+
+    // Status icon/color for recent trees
+    const getTreeMeta = (tree) => {
+        if (tree.status === 'Approved') return { color: 'text-green-500', bg: 'bg-green-500/10', label: 'Verified' };
+        if (tree.status === 'Rejected') return { color: 'text-red-500', bg: 'bg-red-500/10', label: 'Rejected' };
+        return { color: 'text-orange-500', bg: 'bg-orange-500/10', label: 'Pending' };
+    };
+
+    const formatRelativeTime = (dateStr) => {
+        const date = new Date(dateStr);
+        if (isNaN(date)) return 'Unknown';
+        const diff = Date.now() - date.getTime();
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1) return 'Just now';
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        return `${Math.floor(hrs / 24)}d ago`;
+    };
+
+    const StatSkeleton = () => (
+        <div className={`p-6 rounded-3xl animate-pulse ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'} h-36`} />
+    );
+
     return (
         <div className="space-y-8 animate-fade-in">
 
-            {/* 1. Colorful Vibrant Metric Cards Row (Fixing "Too Much White") */}
+            {/* 1. Live Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
+                {/* Total Trees Planted */}
                 <div className="p-6 rounded-3xl shadow-xl shadow-green-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-green-600 to-green-800 text-white">
-                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0" />
                     <div className="relative z-10 flex flex-col h-full justify-between gap-4">
                         <div className="flex items-center justify-between">
                             <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
                                 <TreePine size={24} />
                             </div>
                             <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                                <TrendingUp size={14} className="mr-1" /> +12%
+                                <TrendingUp size={14} className="mr-1" /> Live
                             </span>
                         </div>
                         <div>
-                            <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Total Trees</p>
-                            <h3 className="text-4xl font-black">12,450</h3>
+                            <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Total Trees Planted</p>
+                            {loading
+                                ? <div className="h-10 w-28 bg-white/20 rounded-xl animate-pulse" />
+                                : <h3 className="text-4xl font-black">{stats.totalTrees.toLocaleString()}</h3>}
                         </div>
                     </div>
                 </div>
 
+                {/* Registered Users */}
                 <div className="p-6 rounded-3xl shadow-xl shadow-blue-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-blue-500 to-blue-700 text-white">
-                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0" />
                     <div className="relative z-10 flex flex-col h-full justify-between gap-4">
                         <div className="flex items-center justify-between">
                             <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
                                 <Users size={24} />
                             </div>
                             <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                                <TrendingUp size={14} className="mr-1" /> +5%
+                                <TrendingUp size={14} className="mr-1" /> Live
                             </span>
                         </div>
                         <div>
-                            <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Active Users</p>
-                            <h3 className="text-4xl font-black">1,542</h3>
+                            <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Registered Users</p>
+                            {loading
+                                ? <div className="h-10 w-20 bg-white/20 rounded-xl animate-pulse" />
+                                : <h3 className="text-4xl font-black">{stats.totalUsers.toLocaleString()}</h3>}
                         </div>
                     </div>
                 </div>
 
+                {/* Active Missions */}
                 <div className="p-6 rounded-3xl shadow-xl shadow-orange-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-[#C56B2E] to-amber-600 text-white">
-                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0" />
                     <div className="relative z-10 flex flex-col h-full justify-between gap-4">
                         <div className="flex items-center justify-between">
                             <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
                                 <Map size={24} />
                             </div>
                             <span className="flex items-center font-extrabold bg-white/20 px-2 py-1 rounded-lg text-xs backdrop-blur-md">
-                                <TrendingUp size={14} className="mr-1" /> +32%
+                                <TrendingUp size={14} className="mr-1" /> Live
                             </span>
                         </div>
                         <div>
                             <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Active Missions</p>
-                            <h3 className="text-4xl font-black">48</h3>
+                            {loading
+                                ? <div className="h-10 w-16 bg-white/20 rounded-xl animate-pulse" />
+                                : <h3 className="text-4xl font-black">{stats.activeMissions.toLocaleString()}</h3>}
                         </div>
                     </div>
                 </div>
 
+                {/* Pending Verifications */}
                 <div className="p-6 rounded-3xl shadow-xl shadow-red-900/10 relative overflow-hidden group hover:-translate-y-1 transition-all bg-gradient-to-br from-red-500 to-rose-700 text-white">
-                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0"></div>
+                    <div className="absolute right-[-20%] top-[-20%] w-32 h-32 bg-white/10 rounded-full group-hover:scale-125 transition-transform duration-500 z-0" />
                     <div className="relative z-10 flex flex-col h-full justify-between gap-4">
                         <div className="flex items-center justify-between">
                             <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md">
                                 <ShieldCheck size={24} />
                             </div>
-                            <span className="flex items-center font-extrabold bg-red-400 text-red-900 px-2 py-1 rounded-lg text-xs">
-                                <AlertCircle size={14} className="mr-1" /> 12 Pending
-                            </span>
+                            {!loading && (
+                                <span className="flex items-center font-extrabold bg-red-400 text-red-900 px-2 py-1 rounded-lg text-xs">
+                                    <AlertCircle size={14} className="mr-1" /> {stats.pendingVerifications} Pending
+                                </span>
+                            )}
                         </div>
                         <div>
                             <p className="text-sm font-medium opacity-80 uppercase tracking-widest mb-1">Verifications</p>
-                            <h3 className="text-4xl font-black">112</h3>
+                            {loading
+                                ? <div className="h-10 w-20 bg-white/20 rounded-xl animate-pulse" />
+                                : <h3 className="text-4xl font-black">{stats.totalVerifications.toLocaleString()}</h3>}
                         </div>
                     </div>
                 </div>
 
             </div>
 
-            {/* 2. Charts & Lists Row */}
+            {/* 2. Bar Chart + Recent Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-                {/* Placeholder for a Graph Component */}
+                {/* Projects Bar Chart */}
                 <div className={`lg:col-span-2 rounded-3xl shadow-sm border p-8 ${widgetBg}`}>
-                    <div className="flex items-center justify-between mb-8">
-                        <h3 className="font-extrabold text-xl">Planting Activity Overview</h3>
-                        <select className={`border text-sm rounded-xl focus:ring-green-500 focus:border-green-500 block p-2.5 outline-none font-bold ${isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-200 text-gray-700'}`}>
-                            <option>Last 7 Days</option>
-                            <option>Last 30 Days</option>
-                            <option>This Year</option>
-                        </select>
+                    <div className="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 className="font-extrabold text-xl">Project Planting Progress</h3>
+                            <p className={`text-xs font-semibold mt-1 ${subText}`}>Trees planted per active/completed mission</p>
+                        </div>
+                        <button
+                            onClick={fetchDashboardData}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${isDarkMode ? 'border-gray-600 hover:bg-gray-700 text-gray-300' : 'border-gray-200 hover:bg-gray-50 text-gray-600'}`}
+                        >
+                            <Activity size={14} /> Refresh
+                        </button>
                     </div>
-                    {/* Mock Graph Layout */}
-                    <div className={`h-64 flex items-end justify-between gap-2 border-b pb-2 ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-                        {[40, 70, 45, 90, 65, 85, 110].map((height, i) => (
-                            <div key={i} className="w-full bg-gradient-to-t from-green-500 to-green-300 rounded-t-lg relative group cursor-pointer" style={{ height: `${height}%` }}>
-                                <div className="opacity-0 group-hover:opacity-100 absolute -top-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs font-bold py-1 px-2 rounded-lg transition-opacity whitespace-nowrap z-20 shadow-md">
-                                    {height * 10} Trees
+
+                    {loading ? (
+                        <div className={`h-64 flex items-end justify-between gap-2 pb-2`}>
+                            {[60, 40, 80, 55, 90, 35, 70].map((h, i) => (
+                                <div key={i} className={`w-full rounded-t-lg animate-pulse ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'}`} style={{ height: `${h}%` }} />
+                            ))}
+                        </div>
+                    ) : chartProjects.length === 0 ? (
+                        <div className={`h-64 flex flex-col items-center justify-center gap-3 ${subText}`}>
+                            <Map size={40} className="opacity-30" />
+                            <p className="text-sm font-bold opacity-50">No active mission data yet</p>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={`h-64 flex items-end justify-between gap-2 border-b pb-2 ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+                                {chartProjects.map((proj, i) => (
+                                    <div
+                                        key={i}
+                                        className={`w-full rounded-t-lg relative group cursor-pointer transition-all ${proj.status === 'completed'
+                                            ? 'bg-gradient-to-t from-blue-500 to-blue-300'
+                                            : 'bg-gradient-to-t from-green-500 to-green-300'
+                                        }`}
+                                        style={{ height: `${proj.heightPct}%` }}
+                                    >
+                                        <div className="opacity-0 group-hover:opacity-100 absolute -top-12 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs font-bold py-1.5 px-3 rounded-xl transition-opacity whitespace-nowrap z-20 shadow-xl">
+                                            <div className="font-black">{proj.trees.toLocaleString()} trees</div>
+                                            <div className="font-medium opacity-70 text-[10px] mt-0.5">{proj.label}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className={`flex items-center justify-between mt-3 text-[10px] font-bold tracking-wider ${subText}`}>
+                                {chartProjects.map((proj, i) => (
+                                    <span key={i} className="truncate max-w-[60px] text-center">{proj.label}</span>
+                                ))}
+                            </div>
+                            <div className="flex items-center gap-4 mt-4">
+                                <div className="flex items-center gap-1.5 text-xs font-bold">
+                                    <div className="w-3 h-3 rounded-sm bg-green-500" />
+                                    <span className={subText}>Active</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-xs font-bold">
+                                    <div className="w-3 h-3 rounded-sm bg-blue-500" />
+                                    <span className={subText}>Completed</span>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                    <div className={`flex items-center justify-between mt-4 text-xs font-bold tracking-widest ${subText}`}>
-                        <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
-                    </div>
-                    {/* TODO: IMPORT AND INSERT <ChartComponent /> HERE IN THE FUTURE */}
-                    <p className={`text-center text-xs mt-6 italic font-medium ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>Replace this bar mockup with Recharts or Chart.js later.</p>
+                        </>
+                    )}
                 </div>
 
-                {/* Small List Widget */}
+                {/* Recent Tree Submissions */}
                 <div className={`rounded-3xl shadow-sm border p-8 flex flex-col ${widgetBg}`}>
-                    <div className="flex items-center justify-between mb-8">
-                        <h3 className="font-extrabold text-xl">Recent Activity</h3>
+                    <div className="flex items-center justify-between mb-6">
+                        <h3 className="font-extrabold text-xl">Recent Submissions</h3>
+                        {!loading && (
+                            <span className={`text-xs font-bold px-3 py-1 rounded-full ${isDarkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-500'}`}>
+                                {recentTrees.length} entries
+                            </span>
+                        )}
                     </div>
-                    <div className="space-y-6 flex-1">
-                        {[
-                            { title: "New Tree Verification", desc: "User #1042 uploaded a photo.", time: "10m ago", icon: AlertCircle, color: "text-red-500", bg: "bg-red-500/10" },
-                            { title: "Mission Completed", desc: "Amazon Revival hit 10,000 trees!", time: "1h ago", icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10" },
-                            { title: "User Registration", desc: "Savannah R. joined EverGreen.", time: "3h ago", icon: Users, color: "text-blue-500", bg: "bg-blue-500/10" },
-                            { title: "Reward Distributed", desc: "500 XP granted for Urban Greening.", time: "5h ago", icon: Leaf, color: "text-orange-500", bg: "bg-orange-500/10" },
-                        ].map((activity, i) => (
-                            <div key={i} className="flex gap-4">
-                                <div className={`mt-1 w-10 h-10 rounded-full ${activity.bg} ${activity.color} flex items-center justify-center shrink-0`}>
-                                    <activity.icon size={18} />
+
+                    {loading ? (
+                        <div className="space-y-5">
+                            {[1, 2, 3, 4].map(i => (
+                                <div key={i} className="flex gap-4 animate-pulse">
+                                    <div className={`w-10 h-10 rounded-full shrink-0 ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'}`} />
+                                    <div className="flex-1 space-y-2">
+                                        <div className={`h-3 rounded ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'} w-3/4`} />
+                                        <div className={`h-3 rounded ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'} w-1/2`} />
+                                    </div>
                                 </div>
-                                <div>
-                                    <h4 className="font-bold text-sm">{activity.title}</h4>
-                                    <p className={`text-xs mt-1 mb-2 leading-relaxed font-medium ${subText}`}>{activity.desc}</p>
-                                    <p className={`text-[10px] font-extrabold uppercase flex items-center gap-1 opacity-60 ${subText}`}>
-                                        <Clock size={10} /> {activity.time}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                    {/* TODO: IMPORT AND INSERT <RecentActivityLog /> HERE */}
+                            ))}
+                        </div>
+                    ) : recentTrees.length === 0 ? (
+                        <div className={`flex-1 flex flex-col items-center justify-center gap-3 ${subText}`}>
+                            <Leaf size={40} className="opacity-30" />
+                            <p className="text-sm font-bold opacity-50">No submissions yet</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-5 flex-1 overflow-y-auto">
+                            {recentTrees.map((tree, i) => {
+                                const meta = getTreeMeta(tree);
+                                return (
+                                    <div key={tree._id || i} className="flex gap-4">
+                                        <div className={`mt-1 w-10 h-10 rounded-full ${meta.bg} ${meta.color} flex items-center justify-center shrink-0 text-xs font-black`}>
+                                            {tree.status === 'Approved'
+                                                ? <CheckCircle size={18} />
+                                                : tree.status === 'Rejected'
+                                                    ? <AlertCircle size={18} />
+                                                    : <Clock size={18} />}
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <h4 className="font-bold text-sm truncate">{tree.treeName || 'Unnamed Tree'}</h4>
+                                                <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black uppercase ${meta.bg} ${meta.color}`}>
+                                                    {meta.label}
+                                                </span>
+                                            </div>
+                                            <p className={`text-xs mt-0.5 mb-1 font-medium truncate ${subText}`}>
+                                                {tree.species || 'Unknown species'} • {tree.location?.city || 'Unknown location'}
+                                            </p>
+                                            <p className={`text-[10px] font-extrabold uppercase flex items-center gap-1 opacity-60 ${subText}`}>
+                                                <Clock size={10} /> {formatRelativeTime(tree.createdAt || tree.plantingDate)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
 
             </div>
+
+            <style dangerouslySetInnerHTML={{ __html: `
+                @keyframes fade-in {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fade-in {
+                    animation: fade-in 0.4s ease-out forwards;
+                }
+            `}} />
 
         </div>
     );
