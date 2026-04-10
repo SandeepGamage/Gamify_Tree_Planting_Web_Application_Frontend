@@ -173,7 +173,7 @@ const UserDashboard = () => {
   const subText = isDarkMode ? 'text-gray-400' : 'text-gray-500';
 
   return (
-    <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-[#EBF2EB]'}`}>
+    <div className={`h-screen font-sans flex flex-col overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-[#EBF2EB]'}`}>
       {/* <Navbar /> */}
 
       {/* Spacer for fixed Navbar */}
@@ -190,7 +190,7 @@ const UserDashboard = () => {
 
         {/* ================= SIDEBAR ================= */}
         <aside className={`
-          fixed lg:static inset-y-0 left-0 z-40 w-72 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r
+          fixed lg:relative inset-y-0 left-0 z-40 w-72 h-full transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r
           ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#FAFCFA] border-green-100'}
           ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           flex flex-col
