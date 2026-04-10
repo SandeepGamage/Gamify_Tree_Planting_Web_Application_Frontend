@@ -13,7 +13,7 @@ export default function UserProfile({ isDarkMode, currentUser, userName, userIni
   const [isUserStatsLoading, setIsUserStatsLoading] = useState(false);
   const [liveProjectCount, setLiveProjectCount] = useState(null);
   const [liveTreesCount, setLiveTreesCount] = useState(null);
-  const [showcaseFilter, setShowcaseFilter] = useState('completed');
+  const [showcaseFilter, setShowcaseFilter] = useState('all');
 
   const surface = isDarkMode ? 'bg-gray-900 text-white' : 'bg-[#ECECEC] text-[#1F2937]';
   const card = isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#E5E7EB]';
@@ -22,7 +22,12 @@ export default function UserProfile({ isDarkMode, currentUser, userName, userIni
   const profileCardBg = isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-[#E5E7EB]';
   const profileMuted = isDarkMode ? 'text-gray-400' : 'text-[#6F8F6B]';
   const profileValue = isDarkMode ? 'text-gray-100' : 'text-[#2E5A39]';
-  const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName || userInitials || 'User')}&background=D4F1D4&color=a1d99b&bold=true&size=260`;
+  const fallbackAvatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName || userInitials || 'User')}&background=D4F1D4&color=a1d99b&bold=true&size=260`;
+  const avatarUrl =
+    currentUser?.imageURL ||
+    currentUser?.imageUrl ||
+    currentUser?.profileImage ||
+    fallbackAvatarUrl;
   const currentUserId = currentUser?._id || currentUser?.id || currentUser?.UID || null;
   const currentUserEmail = (currentUser?.Email || currentUser?.email || '').toLowerCase();
 
