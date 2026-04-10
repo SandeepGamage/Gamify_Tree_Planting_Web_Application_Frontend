@@ -53,7 +53,7 @@ export const projectService = {
   },
 
   completeProject: async (projectId) => {
-    const res = await axios.post(`${BASE_URL}/${projectId}/complete`, {}, getAuthConfig());
+    const res = await axios.post(`${BASE_URL}/${projectId}/completion`, {}, getAuthConfig());
     return res.data;
   },
 
