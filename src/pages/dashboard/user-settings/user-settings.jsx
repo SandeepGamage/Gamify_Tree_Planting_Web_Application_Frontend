@@ -153,7 +153,7 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                 localStorage.removeItem('userId');
                 localStorage.removeItem('userRole');
                 window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
-                window.location.href = '/login';
+                window.location.href = '/';
             }
         } catch (error) {
             toast.error(error.response?.data?.message || "Failed to delete account.");
@@ -431,7 +431,7 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                                             <Shield size={20} /> Delete Account
                                         </h4>
                                         <p className={`text-sm mt-4 leading-relaxed font-medium ${subTextClass}`}>
-                                            Deleting your account will permanently disable your profile and remove your name and photo from most things you've shared on EverGreen. 
+                                            Deleting your account will permanently disable your profile and remove your name and photo from most things you've shared on EverGreen.
                                             This action is irreversible. Your contribution data will be preserved for analytical purposes but will no longer be associated with your identity.
                                         </p>
                                         <div className="mt-8">
