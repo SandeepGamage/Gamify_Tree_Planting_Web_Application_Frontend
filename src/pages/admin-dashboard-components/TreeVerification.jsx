@@ -278,7 +278,7 @@ const TreeVerification = ({ isDarkMode }) => {
         const link = document.createElement('a');
         link.href = url;
         const rangeStr = reportTimeRange.charAt(0).toUpperCase() + reportTimeRange.slice(1);
-        link.setAttribute('download', `EverGreen_${rangeStr}_Report_${new Date().toISOString().split('T')[0]}.csv`);
+        link.setAttribute('download', `EverGreen_${rangeStr}_Report_${new Date().toLocaleDateString('en-CA')}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -342,7 +342,7 @@ const TreeVerification = ({ isDarkMode }) => {
             alternateRowStyles: { fillColor: [240, 253, 244] }
         });
 
-        doc.save(`EverGreen_Impact_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+        doc.save(`EverGreen_Impact_Report_${new Date().toLocaleDateString('en-CA')}.pdf`);
         toast.success("PDF Report downloaded!");
     };
 
