@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import { AlertTriangle, Info, CheckCircle, ShieldAlert } from 'lucide-react';
 
 const ConfirmationDialog = ({ 
@@ -26,9 +27,21 @@ const ConfirmationDialog = ({
     const styles = getColors();
     const Icon = styles.icon;
 
-    return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
-            <div className={`w-full max-w-[400px] rounded-[24px] shadow-2xl overflow-hidden transform transition-all ${isDarkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+    const dialog = (
+        <div
+            style={{ position: 'fixed', inset: 0, zIndex: 99999 }}
+            className="flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+        >
+            <style>{`
+                @keyframes dialogFadeIn {
+                    from { opacity: 0; transform: scale(0.93); }
+                    to   { opacity: 1; transform: scale(1); }
+                }
+                .dialog-card {
+                    animation: dialogFadeIn 0.22s cubic-bezier(0.16,1,0.3,1) forwards;
+                }
+            `}</style>
+            <div className={`dialog-card w-full max-w-[420px] rounded-[24px] shadow-2xl overflow-hidden ${isDarkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
                 <div className="p-8 pb-6 flex flex-col items-center text-center">
                     <div className={`w-20 h-20 rounded-full flex items-center justify-center mb-6 shadow-inner ${styles.iconBg}`}>
                         <Icon size={36} strokeWidth={2.5} />
@@ -41,13 +54,13 @@ const ConfirmationDialog = ({
                     </p>
                 </div>
                 <div className={`flex items-center gap-4 p-6 pt-2 border-t ${isDarkMode ? 'border-gray-700 bg-gray-900/20' : 'border-gray-100 bg-gray-50/50'}`}>
-                    <button 
+                    <button
                         onClick={onClose}
                         className={`flex-1 py-3.5 rounded-xl font-bold transition-all ${isDarkMode ? 'bg-gray-700 text-white hover:bg-gray-600 shadow-sm' : 'bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 shadow-sm'}`}
                     >
                         {cancelText}
                     </button>
-                    <button 
+                    <button
                         onClick={async () => {
                             await onConfirm();
                             onClose();
@@ -58,14 +71,11 @@ const ConfirmationDialog = ({
                     </button>
                 </div>
             </div>
-            <style jsx>{`
-                @keyframes fadeIn {
-                    from { opacity: 0; transform: scale(0.95); }
-                    to { opacity: 1; transform: scale(1); }
-                }
-            `}</style>
         </div>
     );
+
+    // Portal renders directly into document.body — escapes ALL parent stacking contexts
+    return ReactDOM.createPortal(dialog, document.body);
 };
 
 export default ConfirmationDialog;

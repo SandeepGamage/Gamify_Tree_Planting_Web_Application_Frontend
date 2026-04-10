@@ -1,27 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import {
     User, Lock, Shield, Mail,
-    ChevronRight, Save, LogOut, Moon, Sun,
+    ChevronRight, Save,
     Smartphone, Trash2, Eye, EyeOff, MapPin
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import ConfirmationDialog from '../../../components/confirmationDialog';
 import proPic from "../../../assets/defaultProPic.png";
 
 const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
-    const navigate = useNavigate();
+
+    const isDarkMode = propDarkMode !== undefined ? propDarkMode : false;
     const [activeSection, setActiveSection] = useState('profile');
-    const [isDarkModeInternal, setIsDarkModeInternal] = useState(false);
-    const isDarkMode = propDarkMode !== undefined ? propDarkMode : isDarkModeInternal;
-    const setIsDarkMode = setIsDarkModeInternal;
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
     // Deletion states
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deleteConfirmPassword, setDeleteConfirmPassword] = useState('');
+    const [isVerifying, setIsVerifying] = useState(false);
+
+
 
     // User state
     const [userData, setUserData] = useState({
@@ -108,12 +109,37 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
         }
     };
 
-    const handleDeleteAccount = async () => {
-        if (!deleteConfirmPassword) {
+    // Step 1: Verify password — only open dialog if correct
+    const handleVerifyPassword = async () => {
+        if (!deleteConfirmPassword.trim()) {
             toast.error("Please enter your password to confirm account deletion.");
             return;
         }
+        setIsVerifying(true);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await axios.post(
+                `${import.meta.env.VITE_BACKEND_URL}/api/user/verify-password`,
+                { password: deleteConfirmPassword },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            // Backend always returns 200 with { isValid: boolean }
+            if (response.data.isValid === true) {
+                // Password is correct — show the confirmation dialog
+                setIsDeleteDialogOpen(true);
+            } else {
+                // Password is wrong — toast only, no dialog
+                toast.error("Incorrect password. Please try again.");
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Something went wrong. Please try again.");
+        } finally {
+            setIsVerifying(false);
+        }
+    };
 
+    // Step 2: Actually delete — called only after user confirms in the dialog
+    const handleDeleteAccount = async () => {
         setIsLoading(true);
         try {
             const response = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/user/deactive`, {
@@ -121,11 +147,16 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
             });
 
             if (response.status === 200) {
-                toast.success("Your account has been successfully deactivated.");
-                handleSignOut();
+                toast.success("Your account has been successfully deleted.");
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('userRole');
+                window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
+                window.location.href = '/login';
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to deactivate account. Please check your password.");
+            toast.error(error.response?.data?.message || "Failed to delete account.");
         } finally {
             setIsLoading(false);
             setIsDeleteDialogOpen(false);
@@ -133,15 +164,7 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
         }
     };
 
-    const handleSignOut = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('userRole');
-        window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
-        toast.info("Signed out successfully");
-        navigate('/login');
-    };
+
 
     const sections = [
         { id: 'profile', label: 'My Profile', icon: User, desc: 'Manage your personal information' },
@@ -159,33 +182,16 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
 
     return (
         <div className={`min-h-screen ${bgClass} transition-colors duration-300 font-sans`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
 
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-                    <div>
-                        <h1 className={`text-4xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-[#064e3b]'}`}>
-                            Settings & Privacy
-                        </h1>
-                        <p className={`mt-2 font-medium ${subTextClass}`}>
-                            Customize your EverGreen experience and manage your account.
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <button
-                            onClick={() => setIsDarkMode(!isDarkMode)}
-                            className={`p-3 rounded-2xl transition-all shadow-sm ${isDarkMode ? 'bg-gray-800 text-yellow-400' : 'bg-white text-blue-600 border border-green-100'}`}
-                        >
-                            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-                        </button>
-                        <button
-                            onClick={() => navigate('/dashboard/user')}
-                            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-green-900/10 transition-all active:scale-95"
-                        >
-                            Back to Dashboard
-                        </button>
-                    </div>
+                <div className="mb-6">
+                    <h1 className={`text-3xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-[#064e3b]'}`}>
+                        Settings &amp; Privacy
+                    </h1>
+                    <p className={`mt-1 font-medium text-sm ${subTextClass}`}>
+                        Customize your EverGreen experience and manage your account.
+                    </p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -217,17 +223,7 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                             );
                         })}
 
-                        <div className="pt-6 mt-6 border-t border-gray-200/20">
-                            <button
-                                onClick={handleSignOut}
-                                className="w-full flex items-center gap-4 p-4 rounded-3xl text-red-500 hover:bg-red-500/10 transition-colors font-bold"
-                            >
-                                <div className="p-2 rounded-xl bg-red-500/10">
-                                    <LogOut size={20} />
-                                </div>
-                                <span>Sign Out</span>
-                            </button>
-                        </div>
+
                     </aside>
 
                     {/* Main Content Area */}
@@ -432,11 +428,11 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
 
                                     <div className={`p-10 rounded-[2.5rem] border border-red-500/20 ${isDarkMode ? 'bg-red-500/5' : 'bg-red-50/30'}`}>
                                         <h4 className="text-xl font-bold text-red-600 flex items-center gap-2">
-                                            <Shield size={20} /> Account Deactivation
+                                            <Shield size={20} /> Delete Account
                                         </h4>
                                         <p className={`text-sm mt-4 leading-relaxed font-medium ${subTextClass}`}>
-                                            Deactivating your account will disable your profile and remove your name and photo from most things you've shared on EverGreen.
-                                            This action can be reversed by contacting administrator. All your contribution data will be preserved but hidden.
+                                            Deleting your account will permanently disable your profile and remove your name and photo from most things you've shared on EverGreen. 
+                                            This action is irreversible. Your contribution data will be preserved for analytical purposes but will no longer be associated with your identity.
                                         </p>
                                         <div className="mt-8">
                                             <label className={`text-xs font-black uppercase tracking-widest ${isDarkMode ? 'text-gray-400' : 'text-gray-500'} mb-3 block`}>
@@ -451,10 +447,14 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                                                     className={`flex-1 p-4 rounded-2xl border outline-none font-medium transition-all ${inputClass}`}
                                                 />
                                                 <button
-                                                    onClick={() => setIsDeleteDialogOpen(true)}
-                                                    className="bg-red-500 hover:bg-red-600 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-red-900/10 active:scale-95"
+                                                    onClick={handleVerifyPassword}
+                                                    disabled={isVerifying}
+                                                    className="bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-red-900/10 active:scale-95 flex items-center gap-2"
                                                 >
-                                                    Deactivate Account
+                                                    {isVerifying
+                                                        ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Verifying...</>
+                                                        : 'Delete Account'
+                                                    }
                                                 </button>
                                             </div>
                                         </div>
@@ -468,18 +468,20 @@ const UserSettings = ({ isDarkMode: propDarkMode } = {}) => {
                 </div>
             </div>
 
-            {/* Confirmation Dialog */}
+            {/* Delete Account Confirmation Dialog */}
             <ConfirmationDialog
                 isOpen={isDeleteDialogOpen}
                 onClose={() => setIsDeleteDialogOpen(false)}
                 onConfirm={handleDeleteAccount}
-                title="Deactivate Account?"
-                message="Are you sure you want to deactivate your EverGreen account? Your profile will be hidden from other users."
-                confirmText="Yes, Deactivate"
+                title="Delete Account?"
+                message="Are you sure you want to permanently delete your EverGreen account? This action is irreversible and all your data will be removed."
+                confirmText="Yes, Delete Account"
                 cancelText="Cancel"
                 type="danger"
                 isDarkMode={isDarkMode}
             />
+
+
 
             {/* Custom Animations in a style tag */}
             <style dangerouslySetInnerHTML={{

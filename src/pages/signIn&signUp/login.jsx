@@ -55,7 +55,7 @@ const LoginPage = () => {
         if (user.role === "admin") {
           navigate("/admin");
         } else if (user.role === "user") {
-          navigate("/dashboard/user");
+          navigate("/");
         } else {
           navigate("/");
         }
