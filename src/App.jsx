@@ -101,6 +101,11 @@ function App() {
                 <UserDashboard />
               </UserProtectedRoute>
             } />
+            <Route path="/dashboard/settings" element={
+              <UserProtectedRoute>
+                <UserSettings />
+              </UserProtectedRoute>
+            } />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             
             {/* Protected Admin Routes */}
