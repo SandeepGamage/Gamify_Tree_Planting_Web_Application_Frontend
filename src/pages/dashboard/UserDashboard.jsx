@@ -15,6 +15,7 @@ import LogoImage from '../../assets/logo.png';
 import UserSettings from './user-settings/user-settings';
 import TreeTracking from '../tree-management/TreeTracking';
 import TreeAction from '../tree-management/TreeAction';
+import MyMissions from './MyMissions';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
@@ -147,7 +148,7 @@ const UserDashboard = () => {
     { id: 'overview', label: 'Dashboard Overview', icon: Activity, path: '/dashboard/user' },
     { id: 'forest', label: 'My Forest', icon: TreePine, path: '/tree-management/tracking' },
     { id: 'plant', label: 'Plant New Tree', icon: Plus, path: '/tree-management/action' },
-    { id: 'missions', label: 'Planting Missions', icon: Map, path: '/missions' },
+    { id: 'my-missions', label: 'My missions', icon: Map, path: '/dashboard/user' },
   ];
 
   const widgetBg = isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-50 text-gray-800';
@@ -186,8 +187,8 @@ const UserDashboard = () => {
           <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
             {menuItems.map((item) => {
               const Icon = item.icon;
-              // 'overview', 'forest', and 'plant' tabs are internal; others navigate to external routes
-              const isInternal = ['overview', 'forest', 'plant'].includes(item.id);
+              // Dashboard tabs are internal views.
+              const isInternal = ['overview', 'forest', 'plant', 'my-missions'].includes(item.id);
               const isActive = isInternal ? activeTab === item.id : window.location.pathname === item.path;
 
               let btnClass = isDarkMode
@@ -263,6 +264,7 @@ const UserDashboard = () => {
                 {activeTab === 'overview' ? 'User Dashboard' :
                  activeTab === 'forest' ? 'My Forest' :
                  activeTab === 'plant' ? 'Plant New Tree' :
+                  activeTab === 'my-missions' ? 'My missions' :
                  activeTab === 'settings' ? 'User Settings' : 'Dashboard'}
               </h1>
             </div>
@@ -321,6 +323,8 @@ const UserDashboard = () => {
                   isDarkMode={isDarkMode} 
                   onSwitchTab={(tab) => setActiveTab(tab)} 
                 />
+              ) : activeTab === 'my-missions' ? (
+                <MyMissions isDarkMode={isDarkMode} />
               ) : (
               <div className="space-y-8">
 

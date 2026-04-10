@@ -18,7 +18,7 @@ import UserDashboard from './pages/dashboard/UserDashboard'
 import UserSettings from './pages/dashboard/user-settings/user-settings'
 import LeaderboardPage from './pages/leaderboard'
 import UserProtectedRoute from './components/UserProtectedRoute'
-import UserProjects from './pages/user/UserProjects'
+import UserProjects from './pages/UserProjects'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
