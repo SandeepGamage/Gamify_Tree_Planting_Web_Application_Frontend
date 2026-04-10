@@ -10,7 +10,7 @@ import ConfirmationDialog from '../../components/confirmationDialog';
 import ViewTreeModal from '../tree-management/ViewTreeModal';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { FileText, Download, LayoutDashboard } from 'lucide-react';
+import { FileText, Download, LayoutDashboard, ChevronDown } from 'lucide-react';
 
 const TreeVerification = ({ isDarkMode }) => {
     const [pendingTrees, setPendingTrees] = useState([]);
@@ -30,6 +30,7 @@ const TreeVerification = ({ isDarkMode }) => {
     const [rejectionReason, setRejectionReason] = useState('');
     const [isGeneratingReport, setIsGeneratingReport] = useState(false);
     const [reportTimeRange, setReportTimeRange] = useState('all'); // New state for filtering reports
+    const [reportStatusFilter, setReportStatusFilter] = useState('all'); // New state for selecting report content (All, Approved, Rejected, Pending)
 
     useEffect(() => {
         fetchAllData();
@@ -195,19 +196,29 @@ const TreeVerification = ({ isDarkMode }) => {
     const generateImpactReport = async (format = 'pdf') => {
         try {
             setIsGeneratingReport(true);
-            toast.info(`Gathering data for ${format.toUpperCase()} report...`);
+            const statusLabel = reportStatusFilter === 'all' ? 'All Verification' : 
+                               reportStatusFilter.charAt(0).toUpperCase() + reportStatusFilter.slice(1);
+            toast.info(`Gathering ${statusLabel} data for ${format.toUpperCase()} report...`);
 
-            // Fetch Approved and Rejected trees
-            const [approvedRes, rejectedRes] = await Promise.all([
-                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Approved`),
-                axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Rejected`)
-            ]);
+            // Fetch data based on selected category
+            let approvedData = [];
+            let rejectedData = [];
+            let pendingData = [];
 
-            const approvedData = approvedRes.data.success ? approvedRes.data.data : [];
-            const rejectedData = rejectedRes.data.success ? rejectedRes.data.data : [];
+            const fetchPromises = [];
+            if (reportStatusFilter === 'all' || reportStatusFilter === 'approved') {
+                fetchPromises.push(axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Approved`).then(res => approvedData = res.data.success ? res.data.data : []));
+            }
+            if (reportStatusFilter === 'all' || reportStatusFilter === 'rejected') {
+                fetchPromises.push(axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Rejected`).then(res => rejectedData = res.data.success ? res.data.data : []));
+            }
+            if (reportStatusFilter === 'pending') {
+                fetchPromises.push(axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/tree?status=Pending`).then(res => pendingData = res.data.success ? res.data.data : []));
+            }
+
+            await Promise.all(fetchPromises);
             
             // Apply Time Range Filter
-            const now = new Date();
             const filterByRange = (data) => {
                 if (reportTimeRange === 'all') return data;
                 
@@ -224,19 +235,21 @@ const TreeVerification = ({ isDarkMode }) => {
 
             const filteredApproved = filterByRange(approvedData);
             const filteredRejected = filterByRange(rejectedData);
-            const allHistory = [...filteredApproved, ...filteredRejected].sort((a, b) => 
+            const filteredPending = filterByRange(pendingData);
+
+            const allFiltered = [...filteredApproved, ...filteredRejected, ...filteredPending].sort((a, b) => 
                 new Date(b.plantingDate) - new Date(a.plantingDate)
             );
 
-            if (allHistory.length === 0) {
-                toast.warn(`No historical data found for the selected ${reportTimeRange} period.`);
+            if (allFiltered.length === 0) {
+                toast.warn(`No ${reportStatusFilter} data found for the selected period.`);
                 return;
             }
 
             if (format === 'csv') {
-                exportToCSV(allHistory);
+                exportToCSV(allFiltered);
             } else {
-                exportToPDF(filteredApproved, filteredRejected, allHistory);
+                exportToPDF(filteredApproved, filteredRejected, allFiltered, filteredPending);
             }
         } catch (error) {
             console.error("Report generation error:", error);
@@ -272,7 +285,7 @@ const TreeVerification = ({ isDarkMode }) => {
         toast.success("CSV Report downloaded!");
     };
 
-    const exportToPDF = (approved, rejected, all) => {
+    const exportToPDF = (approved, rejected, all, pending = []) => {
         const doc = new jsPDF();
         
         // Header
@@ -302,7 +315,8 @@ const TreeVerification = ({ isDarkMode }) => {
         doc.text(`Total Trees Processed: ${all.length}`, 15, 65);
         doc.text(`Approved Submissions: ${approved.length}`, 15, 72);
         doc.text(`Rejected Submissions: ${rejected.length}`, 15, 79);
-        doc.text(`Total CO2 Offset (Est): ${approved.length * 10} kg`, 15, 86);
+        if (pending.length > 0) doc.text(`Pending Submissions: ${pending.length}`, 15, 86);
+        doc.text(`Total CO2 Offset (Est): ${approved.length * 10} kg`, 15, pending.length > 0 ? 93 : 86);
 
         // Table
         doc.setFontSize(12);
@@ -401,16 +415,57 @@ const TreeVerification = ({ isDarkMode }) => {
                                 <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
                             ) : <Download size={16} />}
                             Download Report
+                            <ChevronDown size={14} className="ml-1 opacity-50 group-hover:rotate-180 transition-transform" />
                         </button>
-                        <div className={`absolute right-0 top-full mt-2 w-48 rounded-2xl shadow-2xl border z-50 overflow-hidden transition-all opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto scale-95 group-hover:scale-100 origin-top-right ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-green-50'}`}>
-                            <button onClick={() => generateImpactReport('pdf')} className={`w-full flex items-center gap-3 px-4 py-3 text-left text-xs font-bold transition-colors ${isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-green-50 text-gray-700'}`}>
-                                <FileText size={14} className="text-red-500" />
-                                Export as PDF
-                            </button>
-                            <button onClick={() => generateImpactReport('csv')} className={`w-full flex items-center gap-3 px-4 py-3 text-left text-xs font-bold transition-colors ${isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-green-50 text-gray-700'}`}>
-                                <LayoutDashboard size={14} className="text-emerald-500" />
-                                Export as CSV (Data)
-                            </button>
+                        
+                        <div className="absolute right-0 top-full pt-2 w-64 z-50 transition-all opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto scale-95 group-hover:scale-100 origin-top-right">
+                            <div className={`rounded-3xl shadow-2xl border overflow-hidden p-2 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-green-50'}`}>
+                                {/* Section 1: Data Category */}
+                                <div className="mb-2 p-2">
+                                    <p className={`text-[10px] font-black uppercase tracking-widest mb-2 px-2 ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>Report Category</p>
+                                    <div className="grid grid-cols-1 gap-1">
+                                        {[
+                                            { id: 'all', label: 'All Verifications', icon: ShieldCheck, color: 'text-blue-500' },
+                                            { id: 'approved', label: 'Approved Only', icon: CheckCircle, color: 'text-emerald-500' },
+                                            { id: 'rejected', label: 'Rejected Only', icon: XCircle, color: 'text-red-500' },
+                                            { id: 'pending', label: 'Pending Only', icon: Clock, color: 'text-orange-500' }
+                                        ].map((cat) => (
+                                            <button 
+                                                key={cat.id}
+                                                onClick={() => setReportStatusFilter(cat.id)}
+                                                className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${reportStatusFilter === cat.id ? (isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-green-50 text-green-700 border border-green-100') : (isDarkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-50 text-gray-600')}`}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    <cat.icon size={14} className={cat.color} />
+                                                    {cat.label}
+                                                </div>
+                                                {reportStatusFilter === cat.id && <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className={`h-px mx-2 mb-2 ${isDarkMode ? 'bg-gray-700' : 'bg-gray-100'}`}></div>
+
+                                {/* Section 2: Format & Download */}
+                                <div className="p-2 pt-0 space-y-1">
+                                    <p className={`text-[10px] font-black uppercase tracking-widest mb-2 px-2 ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>Export Format</p>
+                                    <button 
+                                        onClick={() => generateImpactReport('pdf')} 
+                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-xs font-bold transition-all ${isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-green-50 text-gray-700'}`}
+                                    >
+                                        <FileText size={14} className="text-red-500" />
+                                        Export as PDF
+                                    </button>
+                                    <button 
+                                        onClick={() => generateImpactReport('csv')} 
+                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-xs font-bold transition-all ${isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-green-50 text-gray-700'}`}
+                                    >
+                                        <LayoutDashboard size={14} className="text-emerald-500" />
+                                        Export as CSV (Data)
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
