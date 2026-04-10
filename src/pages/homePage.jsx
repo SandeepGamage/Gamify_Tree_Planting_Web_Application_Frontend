@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { Trophy, ArrowRight, Star, MapPin, TreePine, Users } from 'lucide-react';
+import { Trophy, ArrowRight, Star, MapPin, TreePine, Users, CheckCircle, Calendar } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import largePottedPlant from '../assets/pottedPlant.png';
@@ -22,6 +22,9 @@ const App = () => {
     { _id: 2, title: 'Urban Greening', location: 'New York', points: 300, trees: 5000, img: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=300&q=80", color: "#CBE1CA" },
     { _id: 3, title: 'Coastal Mangroves', location: 'Indonesia', points: 800, trees: 20000, img: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" }
   ]);
+
+  const [latestTree, setLatestTree] = useState(null);
+  const [treeLoading, setTreeLoading] = useState(true);
 
   // No automatic redirect to dashboard, allowing logged-in users to see home page content.
 
@@ -56,6 +59,23 @@ const App = () => {
     fetchData();
   }, [featuredProjects]);
 
+  useEffect(() => {
+    const fetchLatestTree = async () => {
+      try {
+        const res = await axios.get(`${API_BASE_URL}/api/tree/`);
+        if (res.data.success && res.data.data.length > 0) {
+          // The backend /api/tree/ returns approved trees sorted by latest
+          setLatestTree(res.data.data[0]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch latest tree:", err);
+      } finally {
+        setTreeLoading(false);
+      }
+    };
+    fetchLatestTree();
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FBFDFB] font-sans text-gray-800 overflow-x-hidden">
 
@@ -80,7 +100,7 @@ const App = () => {
             <a href="/login" className="w-full sm:w-auto bg-green-800 text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
               Plant a Tree <ArrowRight size={18} />
             </a>
-            <a href="/public-trees" className="w-full sm:w-auto bg-[#C56B2E] text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-[#a65725] transition-colors shadow-lg">
+            <a href="/global-gallery" className="w-full sm:w-auto bg-[#C56B2E] text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-[#a65725] transition-colors shadow-lg">
               Global Gallery <TreePine size={18} />
             </a>
             <a href="/leaderboard" className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-6 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors font-medium">
@@ -218,13 +238,30 @@ const App = () => {
 
       {/* 6. KNOW MORE SECTION -> SDG 15 CONTEXT */}
       <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-16 flex flex-col-reverse md:flex-row items-center gap-10 md:gap-16 max-w-7xl mx-auto">
-        <div className="w-full md:w-1/2 text-center md:text-left">
+        <div className="w-full md:w-1/2 text-center md:text-left relative">
+          {/* Section Label for Visibility */}
+          <div className="flex items-center justify-center md:justify-start gap-3 mb-6">
+            <span className="relative flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+            </span>
+            <span className="bg-green-100 text-green-700 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-green-200">
+              Live Community Impact
+            </span>
+          </div>
+
           <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
             More About <br className="hidden sm:block" /> SDG 15: Life on Land
           </h2>
-          <p className="text-gray-600 mb-8 leading-relaxed max-w-md mx-auto md:mx-0 text-sm sm:text-base">
+          <p className="text-gray-600 mb-6 leading-relaxed max-w-md mx-auto md:mx-0 text-sm sm:text-base">
             The United Nations Sustainable Development Goal 15 aims to protect, restore and promote sustainable use of terrestrial ecosystems, sustainably manage forests, combat desertification, halt land degradation, and halt biodiversity loss.
           </p>
+
+          <div className="bg-emerald-50/50 border-l-4 border-emerald-500 p-4 mb-8 max-w-md mx-auto md:mx-0 rounded-r-xl">
+            <p className="text-emerald-800 text-sm font-bold flex items-center gap-2">
+              <TreePine size={16} /> Behold our community's latest impact in real-time →
+            </p>
+          </div>
           <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
             <button className="w-full sm:w-auto bg-green-800 text-white px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors">
               Read Full Goal <ArrowRight size={20} />
@@ -235,10 +272,89 @@ const App = () => {
           </div>
         </div>
         <div className="w-full md:w-1/2">
-          {/* Arch Image Frame */}
-          <div className="bg-[#EEDBBA] rounded-t-full pt-6 px-6 pb-0 relative overflow-hidden h-[350px] sm:h-[450px] lg:h-[600px] border-b-8 border-white">
-            <img src="https://images.unsplash.com/photo-1416879598555-274fcbd7b0a7?auto=format&fit=crop&w=600&q=80" alt="Hands planting tree" className="w-full h-full object-cover rounded-t-full" />
-          </div>
+          {treeLoading ? (
+            /* Loading Skeleton */
+            <div className="bg-gray-200 animate-pulse rounded-t-full h-[350px] sm:h-[450px] lg:h-[600px] border-b-8 border-white"></div>
+          ) : latestTree ? (
+            /* Live Tree Spotlight inside Arch */
+            <div
+              className="relative group h-[400px] sm:h-[500px] lg:h-[650px] rounded-t-full border-b-[12px] border-white cursor-pointer shadow-2xl transition-all duration-500 hover:shadow-green-900/20"
+              onClick={() => navigate('/public-trees')}
+            >
+              {/* Main Image with a subtle scale-up on hover */}
+              <img
+                src={latestTree.image}
+                alt={latestTree.treeName}
+                className="w-full h-full object-cover rounded-t-full transition-transform duration-1000 group-hover:scale-105"
+              />
+
+              {/* Universal Scrim: Ensures legibility on any image color (white, dark, etc.) */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent rounded-t-full pointer-events-none"></div>
+
+              {/* Premium Floating Glass Card - Enhanced for universal contrast */}
+              <div className="absolute inset-x-4 bottom-6 transition-all duration-500 group-hover:bottom-8">
+                <div className="bg-gray-950/40 backdrop-blur-3xl border border-white/10 rounded-[32px] p-6 lg:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden relative">
+                  {/* Decorative glow in the card */}
+                  <div className="absolute -top-24 -right-24 w-48 h-48 bg-green-500/10 blur-[80px] rounded-full"></div>
+
+                  <div className="relative z-10">
+                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                      <div className="px-3 py-1 bg-gradient-to-r from-amber-400 to-amber-600 text-white text-[10px] uppercase font-black rounded-full shadow-[0_0_15px_rgba(245,158,11,0.5)] flex items-center gap-1.5 tracking-wider">
+                        <Star size={10} fill="currentColor" className="animate-pulse" /> Live Spotlight
+                      </div>
+                      <div className="px-3 py-1 bg-green-500/90 backdrop-blur-md text-white text-[10px] uppercase font-black rounded-full flex items-center gap-1.5 border border-white/20 tracking-wider">
+                        <CheckCircle size={10} /> Verified
+                      </div>
+                    </div>
+
+                    <h3 className="text-white font-extrabold text-3xl lg:text-4xl mb-2 tracking-tight leading-tight drop-shadow-lg">
+                      {latestTree.treeName}
+                    </h3>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+                      <p className="text-green-400 font-bold text-sm lg:text-base flex items-center gap-2 tracking-wide drop-shadow-md">
+                        <MapPin size={18} className="text-green-500" />
+                        {latestTree.location?.city || "Unknown City"}, {latestTree.location?.country || "Earth"}
+                      </p>
+
+                      <p className="text-white/70 font-medium text-xs lg:text-sm flex items-center gap-2 drop-shadow-md">
+                        <Calendar size={14} />
+                        {new Date(latestTree.plantingDate || latestTree.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 pt-6 border-t border-white/10 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 p-[2px] shadow-lg">
+                          <div className="w-full h-full rounded-full bg-gray-900 flex items-center justify-center text-white font-black text-sm">
+                            {latestTree.userId?.name?.charAt(0) || 'A'}
+                          </div>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-white/60 text-[10px] uppercase font-bold tracking-widest drop-shadow-sm">Planted By</span>
+                          <span className="text-white text-sm font-bold truncate max-w-[150px] drop-shadow-md">
+                            {latestTree.userId?.name || 'Anonymous Planter'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-green-500 group-hover:scale-110 transition-all duration-300 border border-white/10 shadow-inner">
+                        <ArrowRight size={20} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Subtle Inner Glow */}
+              <div className="absolute inset-0 rounded-t-full ring-1 ring-inset ring-white/20 pointer-events-none"></div>
+            </div>
+          ) : (
+            /* Fallback if no trees exist */
+            <div className="bg-[#EEDBBA] rounded-t-full pt-6 px-6 pb-0 relative overflow-hidden h-[350px] sm:h-[450px] lg:h-[600px] border-b-8 border-white">
+              <img src="https://images.unsplash.com/photo-1416879598555-274fcbd7b0a7?auto=format&fit=crop&w=600&q=80" alt="Hands planting tree" className="w-full h-full object-cover rounded-t-full" />
+            </div>
+          )}
         </div>
       </section>
 
