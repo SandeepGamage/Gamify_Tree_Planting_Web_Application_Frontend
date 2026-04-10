@@ -227,14 +227,16 @@ const TreeAction = ({ hideHeader, onSwitchTab }) => {
     if (!plantingDate) {
       newErrors.plantingDate = "Planting date is required";
     } else {
-      const dateObj = new Date(plantingDate);
-      const today = new Date();
+      const todayStr = new Date().toLocaleDateString('en-CA');
       const threeMonthsAgo = new Date();
-      threeMonthsAgo.setMonth(today.getMonth() - 3);
+      threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+      const threeMonthsAgoStr = threeMonthsAgo.toLocaleDateString('en-CA');
 
-      if (isNaN(dateObj.getTime())) newErrors.plantingDate = "Invalid date format";
-      else if (dateObj > today) newErrors.plantingDate = "Date cannot be in the future";
-      else if (dateObj < threeMonthsAgo) newErrors.plantingDate = "Planting date cannot be more than 3 months ago";
+      if (plantingDate > todayStr) {
+        newErrors.plantingDate = "Date cannot be in the future";
+      } else if (plantingDate < threeMonthsAgoStr) {
+        newErrors.plantingDate = "Planting date cannot be more than 3 months ago";
+      }
     }
 
     setErrors(newErrors);
