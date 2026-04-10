@@ -358,15 +358,17 @@ const UserDashboard = () => {
                 </div>
 
                 <div className={`${widgetBg} rounded-3xl shadow-lg p-8 flex flex-col justify-center items-center text-center border overflow-hidden relative group`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  <div className="w-20 h-20 bg-green-100 rounded-3xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                  {/* Overlay background - ensure it doesn't block clicks */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                  
+                  <div className="relative z-10 w-20 h-20 bg-green-100 rounded-3xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
                     <Leaf size={40} />
                   </div>
-                  <h3 className="text-2xl font-black mb-2">Ready to grow?</h3>
-                  <p className={`${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
+                  <h3 className="relative z-10 text-2xl font-black mb-2">Ready to grow?</h3>
+                  <p className={`relative z-10 ${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
                   <button 
                     onClick={() => setActiveTab('plant')}
-                    className="w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
+                    className="relative z-10 w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
                   >
                     <Plus size={20} /> Plant New Tree
                   </button>
