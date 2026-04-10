@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 import {
     TreePine, Users, Map, Activity, Bell, Search,
     Settings, LogOut, ChevronDown, Menu, X,
-    CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon, Trophy
+    CheckCircle, Clock, TrendingUp, AlertCircle, Leaf, ShieldCheck, Sun, Moon, Trophy,
+    Home, MapPin, Award
 } from 'lucide-react';
 import TreeVerification from './TreeVerification';
 import Notifications from './notifications/showNotifi';
@@ -12,12 +14,6 @@ import ShowAchivements from './achivements/showAchivements';
 import ConfirmationDialog from '../../components/confirmationDialog';
 import LogoImage from '../../assets/logo.png';
 import ProjectManagement from './projects/ProjectManagement';
-import Navbar from '../../components/Navbar';
-/* 
-  =========================================
-  ADMIN DASHBOARD
-  =========================================
-*/
 
 const AdminDashboard = () => {
     const [activeTab, setActiveTab] = useState('overview');
@@ -58,7 +54,7 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
+        <div className={`h-screen font-sans flex flex-col overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
             {/* <Navbar /> */}
 
             {/* Spacer for fixed Navbar */}
@@ -75,7 +71,7 @@ const AdminDashboard = () => {
 
                 {/* ================= SIDEBAR ================= */}
                 <aside className={`
-            fixed lg:static inset-y-0 left-0 z-40 w-72 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r
+            fixed lg:relative inset-y-0 left-0 z-40 w-72 h-full transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r
             ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-[#FAFCFA] border-green-100'}
             ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
             flex flex-col
@@ -120,13 +116,9 @@ const AdminDashboard = () => {
                     </nav>
 
                     <div className={`p-4 border-t ${isDarkMode ? 'border-gray-700' : 'border-green-100'}`}>
-                        <button className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50'}`}>
-                            <Settings size={20} />
-                            Settings
-                        </button>
                         <button
                             onClick={() => setLogoutConfirm(true)}
-                            className={`w-full flex items-center gap-4 px-4 py-3.5 mt-1 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-900/30' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
+                            className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-900/30' : 'text-red-500 hover:text-red-700 hover:bg-red-50'}`}
                         >
                             <LogOut size={20} />
                             Sign Out
@@ -138,7 +130,7 @@ const AdminDashboard = () => {
                 <main className="flex-1 flex flex-col h-full overflow-hidden">
 
                     {/* Content Header (Revised) */}
-                    <header className={`px-8 py-5 flex items-center justify-between border-b shadow-sm z-10 transition-colors duration-300 ${isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-100 text-gray-800'}`}>
+                    <header className={`px-8 py-5 flex items-center justify-between border-b shadow-sm z-50 transition-colors duration-300 ${isDarkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-green-100 text-gray-800'}`}>
                         <div className="flex items-center gap-4">
                             <button
                                 className={`lg:hidden p-2 rounded-xl transition-colors ${isDarkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600'}`}
@@ -146,23 +138,26 @@ const AdminDashboard = () => {
                             >
                                 <Menu size={24} />
                             </button>
-                            <h1 className="text-2xl font-extrabold tracking-tight">
+                            <h1 className={`text-2xl font-extrabold tracking-tight ${isDarkMode ? 'text-green-400' : 'text-[#059669]'}`}>
                                 {menuItems.find(i => i.id === activeTab)?.label}
                             </h1>
                         </div>
 
-                        <div className="flex items-center gap-6">
-                            {/* Admin specific Search Bar */}
-                            <div className={`hidden md:flex items-center px-4 py-2.5 rounded-full border focus-within:border-green-500 transition-colors w-64 ${isDarkMode ? 'bg-gray-900 border-gray-600' : 'bg-[#F4F7F4] border-gray-200'}`}>
-                                <Search size={18} className={isDarkMode ? 'text-gray-500' : 'text-gray-400'} />
-                                <input
-                                    type="text"
-                                    placeholder="Search..."
-                                    className={`bg-transparent border-none outline-none ml-3 w-full text-sm font-medium ${isDarkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-gray-400'}`}
-                                />
+                        <div className="flex items-center gap-4 sm:gap-8">
+                            {/* Mini Navigation Links */}
+                            <div className="hidden lg:flex items-center gap-6 font-bold text-sm">
+                                <Link to="/" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
+                                    <Home size={18} /> <span>Home</span>
+                                </Link>
+                                <Link to="/missions" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
+                                    <MapPin size={18} /> <span>Missions</span>
+                                </Link>
+                                <Link to="/leaderboard" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
+                                    <Award size={18} /> <span>Leaderboard</span>
+                                </Link>
                             </div>
 
-                            {/* Theme Toggle remains here as localized to dashboard */}
+                            {/* Theme Toggle */}
                             <button
                                 onClick={() => setIsDarkMode(!isDarkMode)}
                                 className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-gray-700 text-yellow-400 hover:bg-gray-600' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
@@ -171,17 +166,30 @@ const AdminDashboard = () => {
                             </button>
 
                             {/* Admin Profile */}
-                            <div className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}>
-                                <div className="text-right hidden sm:block">
-                                    <p className="text-sm font-extrabold leading-none">Admin</p>
-                                    <p className={`text-[10px] font-bold uppercase mt-1 ${isDarkMode ? 'text-green-500' : 'text-emerald-600'}`}>Superadmin</p>
-                                </div>
-                                <img
-                                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80"
-                                    alt="Profile"
-                                    className="w-10 h-10 rounded-full border-2 border-green-500 object-cover"
-                                />
-                            </div>
+                            {(() => {
+                                const adminUser = JSON.parse(localStorage.getItem('user') || '{}');
+                                const adminName = adminUser?.firstName ? `${adminUser.firstName} ${adminUser.lastName || ''}`.trim() : 'Admin';
+                                const adminEmail = adminUser?.Email || adminUser?.email || 'admin@gmail.com';
+                                const adminImage = adminUser?.imageURL || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80";
+
+                                return (
+                                    <div className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}>
+                                        <div className="text-right hidden sm:block">
+                                            <p className="text-sm font-extrabold leading-none">{adminName}</p>
+                                            <p className={`text-[10px] font-bold mt-1 ${isDarkMode ? 'text-green-400' : 'text-[#059669]'}`}>
+                                                {adminEmail}
+                                            </p>
+                                        </div>
+                                        <div className="w-10 h-10 rounded-full border-2 border-green-500 overflow-hidden bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shadow-sm">
+                                            {adminUser?.imageURL ? (
+                                                <img src={adminImage} alt="Profile" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <span className="text-xs">{adminUser?.firstName?.[0]}{adminUser?.lastName?.[0] || ''}</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })()}
                         </div>
                     </header>
 
@@ -455,7 +463,7 @@ const DashboardOverview = ({ isDarkMode }) => {
                                         className={`w-full rounded-t-lg relative group cursor-pointer transition-all ${proj.status === 'completed'
                                             ? 'bg-gradient-to-t from-blue-500 to-blue-300'
                                             : 'bg-gradient-to-t from-green-500 to-green-300'
-                                        }`}
+                                            }`}
                                         style={{ height: `${proj.heightPct}%` }}
                                     >
                                         <div className="opacity-0 group-hover:opacity-100 absolute -top-12 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs font-bold py-1.5 px-3 rounded-xl transition-opacity whitespace-nowrap z-20 shadow-xl">
@@ -548,7 +556,8 @@ const DashboardOverview = ({ isDarkMode }) => {
 
             </div>
 
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+                __html: `
                 @keyframes fade-in {
                     from { opacity: 0; transform: translateY(10px); }
                     to { opacity: 1; transform: translateY(0); }
