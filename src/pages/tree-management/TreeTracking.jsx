@@ -88,12 +88,24 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
     try {
       const treeId = updatedTree._id || updatedTree.TID;
       const token = localStorage.getItem('token');
+      
+      let finalPlantingDate = updatedTree.plantingDate;
+      const getLocalDateString = (d) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+      if (finalPlantingDate === getLocalDateString(new Date())) {
+        finalPlantingDate = new Date().toISOString();
+      }
+
       const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${treeId}`, {
         treeName: updatedTree.treeName,
         species: updatedTree.species,
         location: updatedTree.location,
         description: updatedTree.description,
-        plantingDate: updatedTree.plantingDate
+        plantingDate: finalPlantingDate
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });

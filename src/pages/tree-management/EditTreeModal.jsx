@@ -23,7 +23,10 @@ const EditTreeModal = ({ isOpen, onClose, tree, onUpdate, isDarkMode }) => {
         lng: tree.location?.lng || tree.lng || '',
         city: tree.location?.city || '',
         country: tree.location?.country || '',
-        plantingDate: tree.plantingDate ? new Date(tree.plantingDate).toLocaleDateString('en-CA') : '',
+        plantingDate: tree.plantingDate ? (() => {
+          const d = new Date(tree.plantingDate);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        })() : '',
         description: tree.description || ''
       });
     }

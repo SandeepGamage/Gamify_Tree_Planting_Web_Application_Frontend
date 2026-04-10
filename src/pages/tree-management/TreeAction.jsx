@@ -227,10 +227,17 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
     if (!plantingDate) {
       newErrors.plantingDate = "Planting date is required";
     } else {
-      const todayStr = new Date().toLocaleDateString('en-CA');
+      const getLocalDateString = (d) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+
+      const todayStr = getLocalDateString(new Date());
       const threeMonthsAgo = new Date();
       threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-      const threeMonthsAgoStr = threeMonthsAgo.toLocaleDateString('en-CA');
+      const threeMonthsAgoStr = getLocalDateString(threeMonthsAgo);
 
       if (plantingDate > todayStr) {
         newErrors.plantingDate = "Date cannot be in the future";
@@ -256,7 +263,21 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
     const treeName = formData.get('treeName')?.trim();
     const species = formData.get('species')?.trim();
     const description = formData.get('description')?.trim();
-    const plantingDate = formData.get('plantingDate');
+    
+    let plantingDate = formData.get('plantingDate');
+    
+    // Fix backend timezone rejection issue for "today"
+    const getLocalDateString = (d) => {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    if (plantingDate === getLocalDateString(new Date())) {
+      // Send precise timestamp so backend doesn't perceive it as "future" due to timezone mismatch
+      plantingDate = new Date().toISOString(); 
+    }
+
     // city and country come from controlled state, not formData
     
     // Create a new FormData object for the API request
@@ -368,9 +389,19 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
                     <input
                       name="plantingDate"
                       type="date"
-                      defaultValue={new Date().toLocaleDateString('en-CA')}
-                      min={(() => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toLocaleDateString('en-CA'); })()}
-                      max={new Date().toLocaleDateString('en-CA')}
+                      defaultValue={(() => {
+                        const d = new Date();
+                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                      })()}
+                      min={(() => { 
+                        const d = new Date(); 
+                        d.setMonth(d.getMonth() - 3); 
+                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                      })()}
+                      max={(() => {
+                        const d = new Date();
+                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                      })()}
                       className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.plantingDate ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`} 
                     />
                   </div>

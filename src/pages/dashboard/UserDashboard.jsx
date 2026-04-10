@@ -67,6 +67,26 @@ const UserDashboard = () => {
   }, []);
 
   const fetchLocationAndWeather = async () => {
+    const cached = sessionStorage.getItem('weatherCache');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        const { icon, description } = getWeatherIconAndDescription(parsed.weather_code);
+        setWeatherData({
+          temp: parsed.temp,
+          humidity: parsed.humidity,
+          windSpeed: parsed.windSpeed,
+          description,
+          icon,
+          city: parsed.city,
+          loading: false
+        });
+        return; // Use cached data
+      } catch (e) {
+        console.error('Failed to parse weather cache', e);
+      }
+    }
+
     const fetchWeatherForCoords = async (lat, lon, cityName) => {
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`);
@@ -76,7 +96,7 @@ const UserDashboard = () => {
           const { temperature_2m, relative_humidity_2m, weather_code, wind_speed_10m } = data.current;
           const { icon, description } = getWeatherIconAndDescription(weather_code);
           
-          setWeatherData({
+          const newWeatherData = {
             temp: Math.round(temperature_2m),
             humidity: relative_humidity_2m,
             windSpeed: Math.round(wind_speed_10m),
@@ -84,7 +104,19 @@ const UserDashboard = () => {
             icon,
             city: cityName,
             loading: false
-          });
+          };
+          setWeatherData(newWeatherData);
+          
+          // Only cache if it's NOT the default fallback
+          if (!cityName.includes('(Default)')) {
+            sessionStorage.setItem('weatherCache', JSON.stringify({
+              temp: Math.round(temperature_2m),
+              humidity: relative_humidity_2m,
+              windSpeed: Math.round(wind_speed_10m),
+              weather_code,
+              city: cityName
+            }));
+          }
         }
       } catch (error) {
         console.error('Failed to fetch weather:', error);
@@ -113,7 +145,8 @@ const UserDashboard = () => {
         () => {
           // Fallback
           fetchWeatherForCoords(6.9271, 79.8612, 'Colombo (Default)');
-        }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
       );
     } else {
       fetchWeatherForCoords(6.9271, 79.8612, 'Colombo (Default)');
@@ -194,10 +227,24 @@ const UserDashboard = () => {
   const handleUpdateTree = async (updatedTree) => {
     try {
       const token = localStorage.getItem('token');
+      
+      let finalPlantingDate = updatedTree.plantingDate;
+      const getLocalDateString = (d) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+      if (finalPlantingDate === getLocalDateString(new Date())) {
+        finalPlantingDate = new Date().toISOString();
+      }
+
       const res = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/tree/${updatedTree._id || updatedTree.TID}`, {
         treeName: updatedTree.treeName,
         species: updatedTree.species,
-        location: updatedTree.location
+        location: updatedTree.location,
+        description: updatedTree.description,
+        plantingDate: finalPlantingDate
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
