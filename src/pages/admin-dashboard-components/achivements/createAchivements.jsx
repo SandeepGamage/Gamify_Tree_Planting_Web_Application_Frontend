@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { Camera } from "lucide-react";
 
 export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 	const CODE_PATTERN = /^[A-Z0-9_]{3,40}$/;
+	const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+	const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 	const NAME_MAX_LENGTH = 80;
 	const DESCRIPTION_MAX_LENGTH = 500;
 
@@ -12,9 +15,10 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		code: "",
 		name: "",
 		description: "",
-		iconUrl: "",
+		iconFile: null,
 		isActive: true,
 	});
+	const [iconPreviewUrl, setIconPreviewUrl] = useState("");
 
 	const subTextClass = isDarkMode ? "text-gray-400" : "text-gray-500";
 	const panelClass = isDarkMode
@@ -36,21 +40,40 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		setForm((prev) => ({ ...prev, [key]: value }));
 	};
 
-	const isValidHttpUrl = (value) => {
-		if (!value) return true;
-		try {
-			const parsed = new URL(value);
-			return parsed.protocol === "http:" || parsed.protocol === "https:";
-		} catch {
-			return false;
+	useEffect(() => {
+		return () => {
+			if (iconPreviewUrl) URL.revokeObjectURL(iconPreviewUrl);
+		};
+	}, [iconPreviewUrl]);
+
+	const validateImageFile = (file) => {
+		if (!file) return null;
+		if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+			return "Only JPG, PNG, WEBP, or GIF images are allowed";
 		}
+		if (file.size > MAX_IMAGE_SIZE_BYTES) {
+			return "Image size must be less than 5MB";
+		}
+		return null;
+	};
+
+	const handleFileChange = (file) => {
+		const selected = file || null;
+		const imageValidation = validateImageFile(selected);
+		if (imageValidation) {
+			toast.warning(imageValidation);
+			return;
+		}
+
+		if (iconPreviewUrl) URL.revokeObjectURL(iconPreviewUrl);
+		setForm((prev) => ({ ...prev, iconFile: selected }));
+		setIconPreviewUrl(selected ? URL.createObjectURL(selected) : "");
 	};
 
 	const validateForm = () => {
 		const code = form.code.trim();
 		const name = form.name.trim();
 		const description = form.description.trim();
-		const iconUrl = form.iconUrl.trim();
 
 		if (!code || !name) return "Code and name are required";
 		if (!CODE_PATTERN.test(code)) {
@@ -63,8 +86,9 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		if (description.length > DESCRIPTION_MAX_LENGTH) {
 			return `Description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`;
 		}
-		if (!isValidHttpUrl(iconUrl)) {
-			return "Icon URL must be a valid http/https link";
+		const imageError = validateImageFile(form.iconFile);
+		if (imageError) {
+			return imageError;
 		}
 
 		return null;
@@ -82,19 +106,22 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		try {
 			setIsCreating(true);
 			const token = localStorage.getItem("token");
+			const payload = new FormData();
+			payload.append("code", form.code.trim());
+			payload.append("name", form.name.trim());
+			payload.append("description", form.description.trim());
+			payload.append("isActive", String(form.isActive));
+			if (form.iconFile) {
+				payload.append("image", form.iconFile);
+			}
 
 			await axios.post(
 				`${import.meta.env.VITE_BACKEND_URL}/api/achivements`,
-				{
-					code: form.code.trim(),
-					name: form.name.trim(),
-					description: form.description.trim(),
-					iconUrl: form.iconUrl.trim(),
-					isActive: form.isActive,
-				},
+				payload,
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
+						"Content-Type": "multipart/form-data",
 					},
 				}
 			);
@@ -117,62 +144,107 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 			>
 				<h3 className="text-xl font-extrabold tracking-tight">Enter the Details...</h3>
 
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<div>
-						<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Code</label>
-						<input
-							type="text"
-							value={form.code}
-							onChange={(e) => handleChange("code", e.target.value)}
-							placeholder="TREE_MASTER"
-							maxLength={40}
-							pattern="[A-Z0-9_]{3,40}"
-							title="Use 3-40 characters: uppercase letters, numbers, and underscores"
-							className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
-							required
-						/>
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+					<div className="space-y-4">
+						<div>
+							<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Code</label>
+							<input
+								type="text"
+								value={form.code}
+								onChange={(e) => handleChange("code", e.target.value)}
+								placeholder="TREE_MASTER"
+								maxLength={40}
+								pattern="[A-Z0-9_]{3,40}"
+								title="Use 3-40 characters: uppercase letters, numbers, and underscores"
+								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
+								required
+							/>
+						</div>
+
+						<div>
+							<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Name</label>
+							<input
+								type="text"
+								value={form.name}
+								onChange={(e) => handleChange("name", e.target.value)}
+								placeholder="Tree Master"
+								minLength={3}
+								maxLength={80}
+								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
+								required
+							/>
+						</div>
+
+						<div>
+							<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Description</label>
+							<textarea
+								value={form.description}
+								onChange={(e) => handleChange("description", e.target.value)}
+								placeholder="Describe this achivement..."
+								rows={7}
+								maxLength={500}
+								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none resize-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
+							/>
+						</div>
 					</div>
 
-					<div>
-						<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Name</label>
+					<div className="space-y-4">
+						<div>
+						<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>
+							Achievement Image
+						</label>
 						<input
-							type="text"
-							value={form.name}
-							onChange={(e) => handleChange("name", e.target.value)}
-							placeholder="Tree Master"
-							minLength={3}
-							maxLength={80}
-							className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
-							required
+							id="create-achivement-image"
+							type="file"
+							accept="image/jpeg,image/png,image/webp,image/gif"
+							onChange={(e) => handleFileChange(e.target.files?.[0])}
+							className="hidden"
 						/>
-					</div>
-				</div>
 
-				<div>
-					<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Description</label>
-					<textarea
-						value={form.description}
-						onChange={(e) => handleChange("description", e.target.value)}
-						placeholder="Describe this achivement..."
-						rows={3}
-							maxLength={500}
-						className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none resize-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
-					/>
-				</div>
+						<label
+							htmlFor="create-achivement-image"
+							className={`w-full min-h-[210px] rounded-3xl border-2 border-dashed flex flex-col items-center justify-center text-center px-5 py-6 cursor-pointer transition-colors ${
+								isDarkMode
+									? "border-gray-600 bg-gray-900/40 hover:border-green-500 hover:bg-gray-900"
+									: "border-gray-300 bg-gray-50 hover:border-green-500 hover:bg-white"
+							}`}
+						>
+							{iconPreviewUrl ? (
+								<>
+									<img
+										src={iconPreviewUrl}
+										alt="Selected achievement preview"
+										className="h-28 w-28 rounded-2xl object-cover border border-gray-300"
+									/>
+									<p className={`font-extrabold text-xl mt-4 ${isDarkMode ? "text-gray-200" : "text-gray-700"}`}>
+										Change Photo
+									</p>
+									<p className={`text-sm mt-1 ${subTextClass}`}>
+										Click to select a different image.
+									</p>
+								</>
+							) : (
+								<>
+									<div className={`h-20 w-20 rounded-2xl border flex items-center justify-center ${isDarkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+										<Camera className="text-green-500" size={34} />
+									</div>
+									<p className={`font-extrabold text-xl mt-5 ${isDarkMode ? "text-gray-200" : "text-gray-700"}`}>
+										Upload Photo
+									</p>
+									<p className={`text-sm mt-1 ${subTextClass}`}>
+										Clear image helps users recognize the badge quickly.
+									</p>
+								</>
+							)}
+						</label>
 
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<div>
-						<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Icon URL</label>
-						<input
-							type="url"
-							value={form.iconUrl}
-							onChange={(e) => handleChange("iconUrl", e.target.value)}
-							placeholder="https://example.com/icon.png"
-							className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
-						/>
-					</div>
+						<p className={`text-xs mt-2 ${subTextClass}`}>
+							{form.iconFile ? `Selected: ${form.iconFile.name}` : "JPG, PNG, WEBP, GIF up to 5MB"}
+						</p>
+						</div>
 
-					<div className="flex items-end">
+						<div>
+							<label className={`block text-xs font-bold uppercase mb-2 ${subTextClass}`}>Status</label>
 						<label className="inline-flex items-center gap-3 cursor-pointer select-none">
 							<input
 								type="checkbox"
@@ -199,6 +271,7 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 								Status: {form.isActive ? "Active" : "Inactive"}
 							</span>
 						</label>
+						</div>
 					</div>
 				</div>
 
@@ -224,9 +297,9 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 				<p className={`text-xs font-bold uppercase tracking-wide mb-3 ${subTextClass}`}>Live Badge Preview</p>
 				<div className={`rounded-2xl border p-4 ${isDarkMode ? "border-gray-600 bg-gray-800" : "border-gray-200 bg-white"}`}>
 					<div className="flex flex-col items-center text-center">
-						{form.iconUrl.trim() ? (
+						{iconPreviewUrl ? (
 							<img
-								src={form.iconUrl.trim()}
+								src={iconPreviewUrl}
 								alt="Achievement icon preview"
 								className="h-14 w-14 rounded-xl object-cover border border-gray-300"
 							/>

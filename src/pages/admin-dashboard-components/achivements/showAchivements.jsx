@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Trophy, BadgeCheck, BadgeX, Search, Sparkles, ArrowUpDown, Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -19,6 +19,8 @@ export default function ShowAchivements({ isDarkMode }) {
   const [isDeletingId, setIsDeletingId] = useState(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [achivementToDelete, setAchivementToDelete] = useState(null);
+  const [imagePreviewById, setImagePreviewById] = useState({});
+  const imagePreviewRef = useRef({});
 
   const fetchAchivements = async () => {
     try {
@@ -35,6 +37,10 @@ export default function ShowAchivements({ isDarkMode }) {
 
       const data = response?.data?.achivements;
       setAchivements(Array.isArray(data) ? data : []);
+
+      if (import.meta.env.DEV && Array.isArray(data) && data.length > 0) {
+        console.log("[Achivements] Sample object:", data[0]);
+      }
     } catch (error) {
       console.error("Error fetching achivements:", error);
       toast.error(error?.response?.data?.message || "Failed to load achivements");
@@ -110,6 +116,74 @@ export default function ShowAchivements({ isDarkMode }) {
   const isUpdatePage = searchParams.get("view") === "update-achivement";
   const updateId = searchParams.get("id") || "";
 
+  const getAchivementImageUrl = (a) => {
+    const directCandidate =
+      a?.iconUrl ||
+      a?.imageUrl ||
+      a?.image ||
+      a?.icon ||
+      a?.imagePath ||
+      a?.iconPath ||
+      a?.icon_image ||
+      a?.achievementIcon ||
+      a?.achievementImage ||
+      a?.photoUrl ||
+      a?.photo ||
+      a?.pictureUrl ||
+      a?.picture ||
+      a?.avatarUrl ||
+      a?.avatar ||
+      "";
+
+    if (typeof directCandidate === "string") return directCandidate;
+    if (directCandidate && typeof directCandidate === "object") {
+      return (
+        directCandidate.publicUrl ||
+        directCandidate.url ||
+        directCandidate.secure_url ||
+        directCandidate.path ||
+        directCandidate.key ||
+        directCandidate.location ||
+        directCandidate.fileUrl ||
+        directCandidate.filePath ||
+        ""
+      );
+    }
+
+    return "";
+  };
+
+  const getResolvedAchivementImageUrl = (a) => {
+    const image = getAchivementImageUrl(a);
+    if (!image) return "";
+    if (/^https?:\/\//i.test(image) || image.startsWith("blob:") || image.startsWith("data:")) {
+      return image;
+    }
+    const base = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
+    const normalizedImagePath = String(image).replace(/\\/g, "/");
+    const path = normalizedImagePath.startsWith("/")
+      ? normalizedImagePath
+      : `/${normalizedImagePath}`;
+    return base ? `${base}${path}` : image;
+  };
+
+  const revokeBlobUrls = (map) => {
+    Object.values(map || {}).forEach((value) => {
+      if (typeof value === "string" && value.startsWith("blob:")) {
+        URL.revokeObjectURL(value);
+      }
+    });
+  };
+
+  const getAchivementInitials = (a) =>
+    (a?.name?.trim() || a?.code?.trim() || "AC")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase();
+
   const formatDate = (value) => {
     if (!value) return "-";
     const date = new Date(value);
@@ -135,7 +209,7 @@ export default function ShowAchivements({ isDarkMode }) {
       "Code",
       "Name",
       "Description",
-      "Icon URL",
+      "Image",
       "Is Active",
       "Created At",
       "Updated At",
@@ -146,7 +220,7 @@ export default function ShowAchivements({ isDarkMode }) {
       a.code || "-",
       a.name || "-",
       a.description || "-",
-      a.iconUrl || "-",
+      getAchivementImageUrl(a) || "-",
       a.isActive ? "Active" : "Inactive",
       formatDate(a.createdAt),
       formatDate(a.updatedAt),
@@ -176,6 +250,66 @@ export default function ShowAchivements({ isDarkMode }) {
   };
 
   const getAchivementIdentifier = (a) => a?.achivementId || a?._id || a?.code;
+
+  useEffect(() => {
+    let isDisposed = false;
+
+    const buildImagePreviewMap = async () => {
+      const token = localStorage.getItem("token");
+      const entries = await Promise.all(
+        achivements.map(async (a) => {
+          const identifier = getAchivementIdentifier(a);
+          const resolvedUrl = getResolvedAchivementImageUrl(a);
+
+          if (!identifier || !resolvedUrl) {
+            return null;
+          }
+
+          if (resolvedUrl.startsWith("blob:") || resolvedUrl.startsWith("data:")) {
+            return [identifier, resolvedUrl];
+          }
+
+          try {
+            const response = await axios.get(resolvedUrl, {
+              responseType: "blob",
+              headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            });
+
+            if (response?.data instanceof Blob) {
+              return [identifier, URL.createObjectURL(response.data)];
+            }
+          } catch {
+            return [identifier, resolvedUrl];
+          }
+
+          return [identifier, resolvedUrl];
+        })
+      );
+
+      if (isDisposed) {
+        const toDispose = Object.fromEntries(entries.filter(Boolean));
+        revokeBlobUrls(toDispose);
+        return;
+      }
+
+      const nextMap = Object.fromEntries(entries.filter(Boolean));
+      revokeBlobUrls(imagePreviewRef.current);
+      imagePreviewRef.current = nextMap;
+      setImagePreviewById(nextMap);
+    };
+
+    buildImagePreviewMap();
+
+    return () => {
+      isDisposed = true;
+    };
+  }, [achivements]);
+
+  useEffect(() => {
+    return () => {
+      revokeBlobUrls(imagePreviewRef.current);
+    };
+  }, []);
 
   const openCreatePage = () => {
     const nextParams = new URLSearchParams(searchParams);
@@ -322,7 +456,7 @@ export default function ShowAchivements({ isDarkMode }) {
     <div className={`w-full space-y-6 ${isDarkMode ? "text-white" : "text-gray-800"}`}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight">Achivements</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight">Achivement Center</h2>
           <p className={`text-sm mt-1 font-medium ${subTextClass}`}>
             View all available achivements and their current status.
           </p>
@@ -441,7 +575,7 @@ export default function ShowAchivements({ isDarkMode }) {
                   <th className="px-5 py-3 font-bold">Code</th>
                   <th className="px-5 py-3 font-bold">Name</th>
                   <th className="px-5 py-3 font-bold">Description</th>
-                  <th className="px-5 py-3 font-bold">Icon URL</th>
+                  <th className="px-5 py-3 font-bold">Image</th>
                   <th className="px-5 py-3 font-bold">Is Active</th>
                   <th className="px-5 py-3 font-bold">Created At</th>
                   <th className="px-5 py-3 font-bold">Updated At</th>
@@ -450,6 +584,11 @@ export default function ShowAchivements({ isDarkMode }) {
               </thead>
               <tbody>
                 {sortedAchivements.map((a) => (
+                  (() => {
+                    const identifier = getAchivementIdentifier(a);
+                    const fallbackUrl = getResolvedAchivementImageUrl(a);
+                    const previewUrl = imagePreviewById[identifier] || fallbackUrl;
+                    return (
                   <tr
                     key={a._id || a.achivementId || a.code}
                     className={`border-t ${isDarkMode ? "border-gray-700 hover:bg-gray-700/40" : "border-gray-100 hover:bg-gray-50"}`}
@@ -458,7 +597,37 @@ export default function ShowAchivements({ isDarkMode }) {
                     <td className="px-5 py-3 text-sm font-semibold">{a.code || "-"}</td>
                     <td className="px-5 py-3 text-sm font-semibold">{a.name || "-"}</td>
                     <td className={`px-5 py-3 text-sm ${subTextClass}`}>{a.description || "-"}</td>
-                    <td className={`px-5 py-3 text-sm ${subTextClass}`}>{a.iconUrl || "-"}</td>
+                    <td className="px-5 py-3">
+                      {previewUrl ? (
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={previewUrl}
+                            alt={`${a.name || "Achievement"} icon`}
+                            className="h-12 w-12 rounded-xl object-cover border border-gray-300"
+                            onError={() => {
+                              if (!identifier) return;
+                              setImagePreviewById((prev) => ({ ...prev, [identifier]: "" }));
+                            }}
+                          />
+                          {isLoading ? null : null}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-1">
+                          <div
+                            className={`h-12 w-12 rounded-xl flex items-center justify-center text-xs font-extrabold border ${
+                              isDarkMode
+                                ? "border-gray-600 bg-gray-700 text-green-300"
+                                : "border-green-200 bg-green-50 text-green-700"
+                            }`}
+                          >
+                            {getAchivementInitials(a)}
+                          </div>
+                          <span className={`text-[11px] font-medium ${subTextClass}`}>
+                            No image returned by backend
+                          </span>
+                        </div>
+                      )}
+                    </td>
                     <td className="px-5 py-3">
                       <span
                         className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
@@ -499,6 +668,8 @@ export default function ShowAchivements({ isDarkMode }) {
                       </div>
                     </td>
                   </tr>
+                    );
+                  })()
                 ))}
               </tbody>
             </table>
