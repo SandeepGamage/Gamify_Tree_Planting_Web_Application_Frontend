@@ -5,7 +5,7 @@ import {
   Sprout, Plus, MapPin, Award, Moon, Trash2, Edit2, Activity, TreePine, Map,
   Clock, CheckCircle, TrendingUp, AlertCircle, ShieldCheck, X, ChevronDown
 } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import EditTreeModal from '../tree-management/EditTreeModal';
@@ -13,9 +13,11 @@ import ConfirmationDialog from '../../components/confirmationDialog';
 import Navbar from '../../components/Navbar';
 import LogoImage from '../../assets/logo.png';
 import UserSettings from './user-settings/user-settings';
+import UserProfile from './user-profile/userProfile';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState({ treesPlanted: 0, points: 0, level: 'Seedling', offset: '0kg' });
   const [loading, setLoading] = useState(true);
@@ -38,6 +40,22 @@ const UserDashboard = () => {
   useEffect(() => {
     fetchTrees();
   }, []);
+
+  useEffect(() => {
+    if (location.pathname === '/dashboard/user/profile') {
+      setActiveTab('profile');
+      return;
+    }
+
+    if (location.pathname === '/dashboard/user/settings') {
+      setActiveTab('settings');
+      return;
+    }
+
+    if (location.pathname === '/dashboard/user') {
+      setActiveTab('overview');
+    }
+  }, [location.pathname]);
 
   const fetchTrees = async () => {
     try {
@@ -132,6 +150,7 @@ const UserDashboard = () => {
 
   const menuItems = [
     { id: 'overview', label: 'Dashboard Overview', icon: Activity, path: '/dashboard/user' },
+    { id: 'profile', label: 'My Profile', icon: User, path: '/dashboard/user/profile' },
     { id: 'forest', label: 'My Forest', icon: TreePine, path: '/tree-management/tracking' },
     { id: 'plant', label: 'Plant New Tree', icon: Plus, path: '/tree-management/action' },
     { id: 'missions', label: 'Planting Missions', icon: Map, path: '/missions' },
@@ -173,9 +192,9 @@ const UserDashboard = () => {
           <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
             {menuItems.map((item) => {
               const Icon = item.icon;
-              // 'overview' tab is internal; others navigate to external routes
-              const isInternal = item.id === 'overview';
-              const isActive = isInternal ? activeTab === 'overview' : window.location.pathname === item.path;
+              // Internal tabs are rendered inside UserDashboard; others navigate by route.
+              const isInternal = item.id === 'overview' || item.id === 'profile';
+              const isActive = isInternal ? activeTab === item.id : window.location.pathname === item.path;
 
               let btnClass = isDarkMode
                 ? (isActive ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'text-gray-400 hover:text-white hover:bg-gray-700/50')
@@ -189,7 +208,7 @@ const UserDashboard = () => {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => { setActiveTab('overview'); setIsMobileMenuOpen(false); }}
+                    onClick={() => { setActiveTab(item.id); setIsMobileMenuOpen(false); }}
                     className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-200 font-bold group ${btnClass}`}
                   >
                     <Icon size={20} className={iconClass} />
@@ -273,7 +292,10 @@ const UserDashboard = () => {
               </button>
 
               {/* User Profile Info */}
-              <div className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}>
+              <div
+                onClick={() => setActiveTab('profile')}
+                className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}
+              >
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-extrabold leading-none">{userName}</p>
                   <p className={`text-[10px] font-bold mt-1 ${isDarkMode ? 'text-green-400 opacity-80' : 'text-emerald-600'}`}>{currentUser?.Email || currentUser?.email || 'user@example.com'}</p>
@@ -291,6 +313,15 @@ const UserDashboard = () => {
 
               {activeTab === 'settings' ? (
                 <UserSettings isDarkMode={isDarkMode} />
+              ) : activeTab === 'profile' ? (
+                <UserProfile
+                  isDarkMode={isDarkMode}
+                  currentUser={currentUser}
+                  userName={userName}
+                  userInitials={userInitials}
+                  stats={stats}
+                  onOpenSettings={() => setActiveTab('settings')}
+                />
               ) : (
               <div className="space-y-8">
 
