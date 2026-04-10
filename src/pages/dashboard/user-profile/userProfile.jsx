@@ -31,6 +31,7 @@ export default function UserProfile({ isDarkMode, currentUser, userName, userIni
   const currentUserId = currentUser?._id || currentUser?.id || currentUser?.UID || null;
   const currentUserEmail = (currentUser?.Email || currentUser?.email || '').toLowerCase();
 
+  
   useEffect(() => {
     const fetchUserStats = async () => {
       const userRefs = [currentUser?._id, currentUser?.UID, currentUser?.id]
