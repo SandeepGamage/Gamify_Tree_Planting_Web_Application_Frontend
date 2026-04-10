@@ -59,7 +59,7 @@ const AdminDashboard = () => {
     return (
         <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-gray-900' : 'bg-[#EBF2EB]'}`}>
             {/* <Navbar /> */}
-            
+
             {/* Spacer for fixed Navbar */}
             {/* <div className="h-20 lg:h-24 shrink-0" /> */}
 
@@ -184,24 +184,24 @@ const AdminDashboard = () => {
                         </div>
                     </header>
 
-                {/* Scrollable Content Area */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-8">
-                    <div className="max-w-7xl mx-auto">
-                        {renderContent()}
+                    {/* Scrollable Content Area */}
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+                        <div className="max-w-7xl mx-auto">
+                            {renderContent()}
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
 
-        </div>
+            </div>
 
-        <ConfirmationDialog
+            <ConfirmationDialog
                 isOpen={logoutConfirm}
                 onClose={() => setLogoutConfirm(false)}
                 onConfirm={() => {
                     localStorage.removeItem('token');
                     localStorage.removeItem('user');
                     window.dispatchEvent(new CustomEvent('authChange', { detail: { isLoggedIn: false } }));
-                    window.location.href = '/admin-login';
+                    window.location.href = '/';
                 }}
                 title="Sign Out of Portal"
                 message="Are you sure you want to end your administrative session?"
