@@ -39,8 +39,8 @@ To ensure the frontend can communicate with the backend, the following variable 
 - **Status**: Live and Operational
 
 ### ✅ Deployment Success
-![Deployment Success Screenshot](./deployment-success.png)
-*(Replace the image above with a screenshot of your successful Vercel deployment)*
+<img width="2873" height="1436" alt="image" src="https://github.com/user-attachments/assets/cefa43eb-91e2-4fc3-914b-239b690bd6f5" />
+<img width="2866" height="1538" alt="image" src="https://github.com/user-attachments/assets/511988cb-8096-4593-ac05-fb0288ce6470" />
 
 ## 📦 Tech Stack Used
 - **Core**: React 19 (Vite)
