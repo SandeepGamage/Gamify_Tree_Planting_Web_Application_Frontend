@@ -17,21 +17,22 @@ const App = () => {
     totalPoints: 124000
   });
 
-  const [featuredProjects, setFeaturedProjects] = useState([
-    { _id: 1, title: 'Amazon Revival', location: 'Brazil', points: 500, trees: 10000, img: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" },
-    { _id: 2, title: 'Urban Greening', location: 'New York', points: 300, trees: 5000, img: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=300&q=80", color: "#CBE1CA" },
-    { _id: 3, title: 'Coastal Mangroves', location: 'Indonesia', points: 800, trees: 20000, img: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=300&q=80", color: "#F8CA8D" }
-  ]);
+  const [featuredProjects, setFeaturedProjects] = useState([]);
 
   const [latestTree, setLatestTree] = useState(null);
   const [treeLoading, setTreeLoading] = useState(true);
+
+  const displayedFeaturedProjects =
+    featuredProjects.length === 3
+      ? [featuredProjects[1], featuredProjects[0], featuredProjects[2]]
+      : featuredProjects;
 
   // No automatic redirect to dashboard, allowing logged-in users to see home page content.
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const projectsRes = await axios.get(`${API_BASE_URL}/projects`);
+        const projectsRes = await axios.get(`${API_BASE_URL}/api/projects`);
         let projects = [];
         if (projectsRes.data) {
           if (Array.isArray(projectsRes.data)) projects = projectsRes.data;
@@ -39,25 +40,29 @@ const App = () => {
         }
 
         if (projects.length > 0) {
-          const mappedProjects = projects.slice(0, 3).map((p, i) => ({
-            ...p,
-            img: featuredProjects[i]?.img || featuredProjects[0].img,
-            color: featuredProjects[i]?.color || '#CBE1CA'
-          }));
+          const mappedProjects = [...projects]
+            .sort((a, b) => (b.goalTrees || 0) - (a.goalTrees || 0))
+            .slice(0, 3)
+            .map((p, index) => ({
+              ...p,
+              title: p.projectName || 'Untitled Project',
+              rank: index + 1,
+            }));
+
           setFeaturedProjects(mappedProjects);
 
           setStats({
             totalTrees: projects.reduce((sum, p) => sum + (p.treesPlanted || p.trees || 0), 0) + 5000,
             totalUsers: 1542, // Default mock user count
-            totalPoints: projects.reduce((sum, p) => sum + (p.points || 0), 0) * 10
+            totalPoints: projects.reduce((sum, p) => sum + (p.participants || 0), 0) * 10
           });
         }
       } catch (err) {
-        console.log("Could not fetch actual data from backend, using mocks for display.");
+        console.log("Could not fetch project data from backend.");
       }
     };
     fetchData();
-  }, [featuredProjects]);
+  }, []);
 
   useEffect(() => {
     const fetchLatestTree = async () => {
@@ -94,7 +99,7 @@ const App = () => {
             With <span className="text-[#C56B2E]">EverGreen</span>
           </h1>
           <p className="text-gray-600 mb-8 max-w-md mx-auto lg:mx-0 leading-relaxed text-base sm:text-lg">
-            Join the global movement to protect ecosystems. Complete planting missions real and virtual, earn XP points, climb the leaderboard, and support UN SDG 15: Life on Land.
+            Join the global movement to protect ecosystems. Complete planting missions real and virtual, earn XP points, climb the leaderboard, and support EverGreen.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
             <a href="/login" className="w-full sm:w-auto bg-green-800 text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
@@ -162,30 +167,75 @@ const App = () => {
             FEATURED <span className="hidden sm:inline"><br /></span> Planting Missions <span className="inline-block w-8 h-8 rounded-full bg-white/20 mt-2 sm:mt-0"></span>
           </h2>
           <p className="text-green-100 max-w-lg mx-auto text-sm sm:text-base">
-            Join global initiatives to restore ecosystems. Plant trees, earn badges, and make a real difference for SDG 15! Let's grow it together.
+            Join global initiatives to restore ecosystems. Plant trees, earn badges, and make a real difference for EverGreen! Let's grow it together.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {featuredProjects.map((project, idx) => (
-            <div key={idx} className={`bg-white text-center rounded-t-full rounded-b-3xl overflow-hidden relative group ${idx === 1 ? 'lg:translate-y-8' : ''}`}>
-              <div className={`bg-[${project.color}] h-64 flex items-end justify-center pb-6`} style={{ backgroundColor: project.color }}>
-                <img src={project.img} alt={project.title} className="w-48 h-48 rounded-full border-4 border-white object-cover drop-shadow-xl transition-transform group-hover:scale-105" />
-              </div>
-              <div className="p-8 pb-10 bg-gradient-to-b from-gray-50 to-white">
-                <div className="flex items-center justify-center gap-1 text-sm text-green-600 font-bold mb-2">
-                  <MapPin size={14} /> {project.location || "Global"}
+        {featuredProjects.length === 0 ? (
+          <div className="max-w-3xl mx-auto text-center bg-white/10 rounded-2xl p-6 border border-white/20">
+            <p className="text-green-100">No active projects available right now.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {displayedFeaturedProjects.map((project, idx) => (
+              <div
+                key={project.projectId || idx}
+                onClick={() => navigate('/missions', { state: { projectId: project.projectId } })}
+                className={`bg-white text-black rounded-3xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
+                  idx === 1
+                    ? 'relative lg:-translate-y-6 lg:scale-110 ring-4 ring-amber-300/70 shadow-[0_30px_70px_rgba(0,0,0,0.22)] z-20'
+                    : 'shadow-xl'
+                }`}
+              >
+                {idx === 1 && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-500 text-white text-[10px] uppercase tracking-widest font-black shadow-lg">
+                    Top Mission
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-xs font-black tracking-widest uppercase text-green-700">Rank #{project.rank || idx + 1}</span>
+                  <TreePine size={20} className="text-green-700" />
                 </div>
-                <h3 className="text-black font-bold text-xl mb-2">{project.title}</h3>
-                <p className="text-gray-500 text-sm mb-4">Goal: {project.trees || project.treesPlanted || 5000} Trees</p>
-                <p className="text-[#C56B2E] font-bold text-2xl mb-6 flex items-center justify-center gap-2">
-                  <Star size={20} fill="currentColor" /> +{project.points || 500} XP
+
+                <h3 className="font-bold text-xl leading-tight mb-2">{project.title}</h3>
+                <p className="text-sm text-gray-500 mb-5 flex items-center gap-1">
+                  <MapPin size={14} /> {project.location || "Global"}
                 </p>
-                <button className="bg-green-800 text-white w-full py-3 rounded-full hover:bg-green-900 font-medium transition-colors">Join Mission</button>
+
+                <div className="rounded-2xl bg-green-50 border border-green-100 p-4 mb-4">
+                  <p className="text-xs uppercase tracking-wider text-green-700 font-bold">Goal Trees</p>
+                  <p className="text-3xl font-black text-green-800 mt-1">{(project.goalTrees || 0).toLocaleString()}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                    <p className="text-gray-500 text-xs uppercase font-bold tracking-wide">Planted</p>
+                    <p className="font-extrabold text-gray-800 mt-1">{(project.treesPlanted || 0).toLocaleString()}</p>
+                  </div>
+                  <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                    <p className="text-gray-500 text-xs uppercase font-bold tracking-wide">Participants</p>
+                    <p className="font-extrabold text-gray-800 mt-1">{(project.participants || 0).toLocaleString()}</p>
+                  </div>
+                </div>
+
+                <button
+                  className={`mt-4 w-full py-2.5 rounded-xl font-medium transition-colors ${
+                    idx === 1
+                      ? 'bg-amber-500 text-white hover:bg-amber-600'
+                      : 'bg-green-800 text-white hover:bg-green-900'
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate('/missions', { state: { projectId: project.projectId } });
+                  }}
+                >
+                  Open Mission
+                </button>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 4. WHAT'S BEST SECTION -> IMPACT MODEL */}
