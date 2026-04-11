@@ -20,6 +20,7 @@ import LeaderboardPage from './pages/leaderboard'
 import UserProtectedRoute from './components/UserProtectedRoute'
 import UserProjects from './pages/UserProjects'
 import ContactPage from './pages/contact'
+import AboutUsPage from './pages/aboutUs'
 
 // Global Axios Interceptor Component to handle token expiration
 const AxiosInterceptor = () => {
@@ -120,6 +121,7 @@ function App() {
             } />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/about-us" element={<AboutUsPage />} />
             
             {/* Protected Admin Routes */}
             <Route path="/admin" element={
