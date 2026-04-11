@@ -1,8 +1,10 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import signupImage from '../assets/signupImage.jpg';
 import heroForest from '../assets/hero-forest.jpg';
+
+const historyImage =
+	'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80';
 
 const AboutUsPage = () => {
 	return (
@@ -12,9 +14,9 @@ const AboutUsPage = () => {
 			<main className="w-full px-4 pb-12 pt-28 sm:px-6 lg:px-8">
 				<section className="overflow-hidden bg-white shadow-sm">
 					<div className="grid grid-cols-1 md:grid-cols-5">
-						<div className="md:col-span-2">
+						<div className="p-4 md:col-span-2 md:p-6">
 							<img
-								src={signupImage}
+								src={historyImage}
 								alt="EverGreen team and community"
 								className="h-full min-h-[260px] w-full object-cover"
 							/>

@@ -353,7 +353,10 @@ const App = () => {
               <p className="mt-4 text-gray-600 leading-relaxed text-sm sm:text-base">
                 EverGreen is a gamified sustainability platform inspired by UN SDG 15, created to transform small everyday actions into meaningful, measurable environmental impact. Through engaging missions, tree-planting campaigns, and progress tracking, we help individuals, schools, and communities take part in restoring ecosystems in a fun and motivating way. Our goal is to bridge digital engagement with real-world outcomes by connecting people with verified projects, transparent impact data, and collaborative challenges. Whether you are planting your first tree or leading a team initiative, EverGreen gives you a space to learn, contribute, and grow while building a healthier planet for future generations.
               </p>
-              <button className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#2F7D32] text-white px-6 py-3 text-sm font-bold hover:bg-[#256429] transition-colors">
+              <button
+                onClick={() => navigate('/about-us')}
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#2F7D32] text-white px-6 py-3 text-sm font-bold hover:bg-[#256429] transition-colors"
+              >
                 See More
                 <ArrowRight size={16} />
               </button>
