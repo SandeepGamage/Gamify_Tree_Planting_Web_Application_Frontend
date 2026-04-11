@@ -11,6 +11,7 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 	const DESCRIPTION_MAX_LENGTH = 500;
 
 	const [isCreating, setIsCreating] = useState(false);
+	const [fieldErrors, setFieldErrors] = useState({});
 	const [form, setForm] = useState({
 		code: "",
 		name: "",
@@ -38,6 +39,7 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 
 	const handleChange = (key, value) => {
 		setForm((prev) => ({ ...prev, [key]: value }));
+		setFieldErrors((prev) => ({ ...prev, [key]: "" }));
 	};
 
 	useEffect(() => {
@@ -61,12 +63,14 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		const selected = file || null;
 		const imageValidation = validateImageFile(selected);
 		if (imageValidation) {
+			setFieldErrors((prev) => ({ ...prev, iconFile: imageValidation }));
 			toast.warning(imageValidation);
 			return;
 		}
 
 		if (iconPreviewUrl) URL.revokeObjectURL(iconPreviewUrl);
 		setForm((prev) => ({ ...prev, iconFile: selected }));
+		setFieldErrors((prev) => ({ ...prev, iconFile: "" }));
 		setIconPreviewUrl(selected ? URL.createObjectURL(selected) : "");
 	};
 
@@ -74,35 +78,49 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		const code = form.code.trim();
 		const name = form.name.trim();
 		const description = form.description.trim();
+		const errors = {};
 
-		if (!code || !name) return "Code and name are required";
-		if (!form.iconFile) return "Achievement image is required";
-		if (!CODE_PATTERN.test(code)) {
-			return "Code must be 3-40 chars and use only uppercase letters, numbers, and underscores";
+		if (!code) {
+			errors.code = "Achievement code is required";
+		} else if (!CODE_PATTERN.test(code)) {
+			errors.code = "Code must be 3-40 chars and use only uppercase letters, numbers, and underscores";
 		}
-		if (name.length < 3) return "Name must be at least 3 characters";
-		if (name.length > NAME_MAX_LENGTH) {
-			return `Name cannot exceed ${NAME_MAX_LENGTH} characters`;
+
+		if (!name) {
+			errors.name = "Achievement name is required";
+		} else if (name.length < 3) {
+			errors.name = "Name must be at least 3 characters";
+		} else if (name.length > NAME_MAX_LENGTH) {
+			errors.name = `Name cannot exceed ${NAME_MAX_LENGTH} characters`;
 		}
+
+		if (!form.iconFile) {
+			errors.iconFile = "Achievement image is required";
+		}
+
 		if (description.length > DESCRIPTION_MAX_LENGTH) {
-			return `Description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`;
+			errors.description = `Description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`;
 		}
+
 		const imageError = validateImageFile(form.iconFile);
 		if (imageError) {
-			return imageError;
+			errors.iconFile = imageError;
 		}
 
-		return null;
+		return errors;
 	};
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 
-		const validationError = validateForm();
-		if (validationError) {
-			toast.warning(validationError);
+		const validationErrors = validateForm();
+		if (Object.keys(validationErrors).length > 0) {
+			setFieldErrors(validationErrors);
+			toast.warning(Object.values(validationErrors)[0]);
 			return;
 		}
+
+		setFieldErrors({});
 
 		try {
 			setIsCreating(true);
@@ -140,6 +158,7 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 		<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 			<form
 				onSubmit={handleSubmit}
+				noValidate
 				className={`lg:col-span-2 rounded-2xl border p-5 space-y-4 ${panelClass}`}
 			>
 				<h3 className="text-xl font-extrabold tracking-tight">Enter the Details...</h3>
@@ -154,11 +173,12 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 								onChange={(e) => handleChange("code", e.target.value)}
 								placeholder="TREE_MASTER"
 								maxLength={40}
-								pattern="[A-Z0-9_]{3,40}"
-								title="Use 3-40 characters: uppercase letters, numbers, and underscores"
+								aria-invalid={Boolean(fieldErrors.code)}
 								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
-								required
 							/>
+							{fieldErrors.code && (
+								<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.code}</p>
+							)}
 						</div>
 
 						<div>
@@ -168,11 +188,13 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 								value={form.name}
 								onChange={(e) => handleChange("name", e.target.value)}
 								placeholder="Tree Master"
-								minLength={3}
 								maxLength={80}
+								aria-invalid={Boolean(fieldErrors.name)}
 								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
-								required
 							/>
+							{fieldErrors.name && (
+								<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.name}</p>
+							)}
 						</div>
 
 						<div>
@@ -183,8 +205,12 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 								placeholder="Describe this achivement..."
 								rows={7}
 								maxLength={500}
+								aria-invalid={Boolean(fieldErrors.description)}
 								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none resize-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white placeholder-gray-500" : "bg-white border-gray-300 text-gray-700 placeholder-gray-400"}`}
 							/>
+							{fieldErrors.description && (
+								<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.description}</p>
+							)}
 						</div>
 					</div>
 
@@ -241,6 +267,9 @@ export default function CreateAchivements({ isDarkMode, onBack, onSuccess }) {
 						<p className={`text-xs mt-2 ${subTextClass}`}>
 							{form.iconFile ? `Selected: ${form.iconFile.name}` : "JPG, PNG, WEBP, GIF up to 5MB"}
 						</p>
+						{fieldErrors.iconFile && (
+							<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.iconFile}</p>
+						)}
 						</div>
 
 						<div>

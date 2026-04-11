@@ -198,55 +198,88 @@ export default function ShowAchivements({ isDarkMode }) {
 
     const doc = new jsPDF();
 
-    doc.setFontSize(20);
-    doc.text("Achivements Report", 14, 20);
+    // Header aligned with notification report style.
+    doc.setFontSize(22);
+    doc.setTextColor(20, 20, 20);
+    doc.text("Achivement Center Report", 14, 22);
+
     doc.setFontSize(10);
-    doc.setTextColor(90, 90, 90);
-    doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 27);
+    doc.setTextColor(100, 100, 100);
+    const reportDate = new Date().toLocaleString();
+    doc.text(`Generated on: ${reportDate}`, 14, 30);
 
-    const head = [[
-      "Achivement ID",
-      "Code",
-      "Name",
-      "Description",
-      "Image",
-      "Is Active",
-      "Created At",
-      "Updated At",
-    ]];
+    // Executive summary based on currently filtered/sorted records.
+    const totalListed = sortedAchivements.length;
+    const totalActive = sortedAchivements.filter((a) => a.isActive).length;
+    const totalInactive = totalListed - totalActive;
+    const withImageCount = sortedAchivements.filter((a) => Boolean(getAchivementImageUrl(a))).length;
+    const withoutImageCount = totalListed - withImageCount;
+    const getPercent = (count) => (totalListed > 0 ? ((count / totalListed) * 100).toFixed(1) : 0);
 
-    const body = sortedAchivements.map((a) => [
-      a.achivementId || "-",
-      a.code || "-",
-      a.name || "-",
-      a.description || "-",
-      getAchivementImageUrl(a) || "-",
-      a.isActive ? "Active" : "Inactive",
-      formatDate(a.createdAt),
-      formatDate(a.updatedAt),
-    ]);
+    doc.setFontSize(14);
+    doc.setTextColor(40, 40, 40);
+    doc.text("Executive Summary (Filtered Results)", 14, 45);
+
+    doc.setFontSize(10);
+    doc.setTextColor(60, 60, 60);
+    doc.text(`Total Listed Achivements: ${totalListed}`, 14, 55);
+    doc.text(`Active: ${getPercent(totalActive)}%  (${totalActive})`, 14, 62);
+    doc.text(`Inactive: ${getPercent(totalInactive)}%  (${totalInactive})`, 14, 69);
+    doc.text(`With Image: ${getPercent(withImageCount)}%  (${withImageCount})`, 95, 62);
+    doc.text(`Without Image: ${getPercent(withoutImageCount)}%  (${withoutImageCount})`, 95, 69);
+
+    doc.setDrawColor(200, 200, 200);
+    doc.line(14, 76, 196, 76);
+
+    const tableColumn = ["Created", "Status", "Code", "Name", "Achivement ID", "Description"];
+    const tableRows = sortedAchivements.map((a) => {
+      const createdAt = new Date(a.createdAt || Date.now()).toLocaleDateString([], {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+
+      return [
+        createdAt,
+        a.isActive ? "ACTIVE" : "INACTIVE",
+        a.code || "-",
+        a.name || "-",
+        a.achivementId || "-",
+        a.description || "-",
+      ];
+    });
 
     autoTable(doc, {
-      head,
-      body,
-      startY: 34,
+      head: [tableColumn],
+      body: tableRows,
+      startY: 85,
       theme: "grid",
-      headStyles: { fillColor: [34, 197, 94], textColor: [255, 255, 255] },
-      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [34, 197, 94], textColor: [255, 255, 255], fontStyle: "bold" },
+      alternateRowStyles: { fillColor: [249, 250, 251] },
+      styles: { fontSize: 9, cellPadding: 4, textColor: [40, 40, 40] },
       columnStyles: {
-        0: { cellWidth: 24 },
-        1: { cellWidth: 22 },
-        2: { cellWidth: 26 },
-        3: { cellWidth: 38 },
-        4: { cellWidth: 34 },
-        5: { cellWidth: 16 },
-        6: { cellWidth: 24 },
-        7: { cellWidth: 24 },
+        0: { cellWidth: 26 },
+        1: { cellWidth: 20 },
+        2: { cellWidth: 24 },
+        3: { cellWidth: 32 },
+        4: { cellWidth: 28 },
       },
     });
 
-    doc.save(`Achivements_Report_${Date.now()}.pdf`);
-    toast.success("Report downloaded successfully");
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(
+        `LifeOnLand-SDG15 Web Application | Page ${i} of ${pageCount}`,
+        14,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    doc.save(`Achivements_Report_${new Date().getTime()}.pdf`);
+    toast.info("Report downloaded successfully to your device!");
   };
 
   const getAchivementIdentifier = (a) => a?.achivementId || a?._id || a?.code;
