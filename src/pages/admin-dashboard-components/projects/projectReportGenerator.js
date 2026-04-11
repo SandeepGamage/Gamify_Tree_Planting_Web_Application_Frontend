@@ -8,7 +8,7 @@ function addCommonFooter(doc) {
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
     doc.text(
-      `LifeOnLand-SDG15 Web Application | Page ${i} of ${pageCount}`,
+      `Evergreen | Page ${i} of ${pageCount}`,
       14,
       doc.internal.pageSize.height - 10
     );
