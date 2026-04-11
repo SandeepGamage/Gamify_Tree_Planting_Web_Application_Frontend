@@ -13,11 +13,8 @@ Follow these steps to get the project running locally.
 - **NPM** or **Yarn**
 - **MongoDB** (Local instance or Atlas URI)
 
-### 2. Frontend Installation (Current Directory)
+### 2. Frontend Installation
 ```powershell
-# Navigate to the frontend folder
-cd frontend
-
 # Install dependencies
 npm install
 ```
@@ -125,6 +122,13 @@ The frontend communicates with a RESTful API. All requests/responses use JSON fo
 
 For detailed information on how to run **Unit**, **Integration**, and **Performance** tests, please refer to the:
 👉 [TEST_DOCUMENTATION.md](./TEST_DOCUMENTATION.md)
+
+---
+
+## 🌐 IV. Deployment
+
+For detailed information on how to deploy this application to **Vercel** and configure environment variables, refer to:
+👉 [DEPLOYMENT_FRONTEND.md](./DEPLOYMENT_FRONTEND.md)
 
 ---
 
