@@ -216,11 +216,13 @@ const UserDashboard = () => {
   };
 
   const updateStats = (treeList) => {
+    const approvedTrees = treeList.filter(t => t.status === 'Approved');
+    const activeTrees = treeList.filter(t => t.status !== 'Rejected'); // approved + pending
     setStats({
-      treesPlanted: treeList.length,
-      points: treeList.length * 50,
-      level: treeList.length > 5 ? 2 : 1,
-      offset: `${treeList.length * 10}kg`
+      treesPlanted: activeTrees.length,
+      points: activeTrees.length * 50,
+      level: activeTrees.length > 5 ? 2 : 1,
+      offset: `${approvedTrees.length * 10}kg`
     });
   };
 

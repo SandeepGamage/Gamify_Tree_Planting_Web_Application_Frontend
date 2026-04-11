@@ -202,10 +202,26 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       toast.success('Excel report downloaded successfully!');
     } else {
       const doc = new jsPDF();
-      doc.text('Tree Planting Report', 14, 15);
-      doc.setFontSize(10);
-      doc.text(`Export Period: ${exportType === 'daily' ? 'Today' : exportType === 'monthly' ? 'This Month' : 'All Time'}`, 14, 22);
-      
+
+      // --- Green branded header bar ---
+      doc.setFillColor(5, 150, 105); // Emerald-600
+      doc.rect(0, 0, 210, 38, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text('EverGreen', 14, 16);
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('My Forest — Tree Planting Report', 14, 25);
+
+      doc.setFontSize(9);
+      doc.text(`Export Period: ${exportType === 'daily' ? 'Today' : exportType === 'monthly' ? 'This Month' : 'All Time'}   |   Generated: ${new Date().toLocaleString()}`, 14, 33);
+
+      // --- Reset text color for body ---
+      doc.setTextColor(0, 0, 0);
+
       const tableColumn = ["Tree Name", "Species", "Status", "Planting Date", "Location", "Coordinates"];
       const tableRows = [];
       
@@ -224,10 +240,24 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       autoTable(doc, {
         head: [tableColumn],
         body: tableRows,
-        startY: 30,
+        startY: 45,
+        theme: 'grid',
+        headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 253, 244] },
+        styles: { fontSize: 9, cellPadding: 3 },
       });
+
+      // --- Footer ---
+      const pageCount = doc.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text(`EverGreen — Gamify Tree Planting Platform`, 14, doc.internal.pageSize.height - 8);
+        doc.text(`Page ${i} of ${pageCount}`, 196, doc.internal.pageSize.height - 8, { align: 'right' });
+      }
       
-      doc.save(`Tree_Planting_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`EverGreen_Tree_Report_${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success('PDF report downloaded successfully!');
     }
   };
@@ -258,22 +288,26 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-8">
         {/* ANALYTICS SUMMARY */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {[
-            { label: 'Total Planted', value: trees.length, icon: <BarChart3 className="w-5 h-5" /> },
-            { label: 'CO2 Offset', value: `${trees.length * 10}kg`, icon: <Filter className="w-5 h-5" /> },
-            { label: 'Active Zones', value: 'Global', icon: <MapPin className="w-5 h-5" /> },
-            { label: 'Growth Rating', value: 'Excellent', icon: <Plus className="w-5 h-5" /> },
-          ].map((stat, idx) => (
-            <div key={idx} className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-emerald-50'} p-6 rounded-2xl shadow-sm border flex items-center justify-between transition-colors`}>
-              <div>
-                <p className={`${isDarkMode ? 'text-gray-500' : 'text-gray-500'} text-xs font-bold uppercase tracking-wider mb-1`}>{stat.label}</p>
-                <p className={`text-2xl font-bold ${isDarkMode ? 'text-emerald-400' : 'text-[#064e3b]'}`}>{stat.value}</p>
+          {(() => {
+            const approvedTrees = trees.filter(t => t.status === 'Approved');
+            const activeTrees = trees.filter(t => t.status !== 'Rejected');
+            return [
+              { label: 'Total Planted', value: activeTrees.length, icon: <BarChart3 className="w-5 h-5" /> },
+              { label: 'CO2 Offset', value: `${approvedTrees.length * 10}kg`, icon: <Filter className="w-5 h-5" /> },
+              { label: 'Active Zones', value: 'Global', icon: <MapPin className="w-5 h-5" /> },
+              { label: 'Growth Rating', value: 'Excellent', icon: <Plus className="w-5 h-5" /> },
+            ].map((stat, idx) => (
+              <div key={idx} className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-emerald-50'} p-6 rounded-2xl shadow-sm border flex items-center justify-between transition-colors`}>
+                <div>
+                  <p className={`${isDarkMode ? 'text-gray-500' : 'text-gray-500'} text-xs font-bold uppercase tracking-wider mb-1`}>{stat.label}</p>
+                  <p className={`text-2xl font-bold ${isDarkMode ? 'text-emerald-400' : 'text-[#064e3b]'}`}>{stat.value}</p>
+                </div>
+                <div className={`w-10 h-10 ${isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border-emerald-100'} rounded-lg flex items-center justify-center border`}>
+                  {stat.icon}
+                </div>
               </div>
-              <div className={`w-10 h-10 ${isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border-emerald-100'} rounded-lg flex items-center justify-center border`}>
-                {stat.icon}
-              </div>
-            </div>
-          ))}
+            ));
+          })()}
         </div>
 
         {/* CONTROLS */}
@@ -346,9 +380,15 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
                         <div className={`w-10 h-10 ${isDarkMode ? 'bg-emerald-500/10 text-emerald-400' : 'bg-emerald-100 text-emerald-600'} rounded-xl flex items-center justify-center font-bold overflow-hidden`}>
                           {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
                         </div>
-                        <div className="flex flex-col">
+                        <div className="flex flex-col gap-1">
                           <span className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{tree.treeName}</span>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full w-fit ${tree.status === 'Approved' ? (isDarkMode ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700') : tree.status === 'Rejected' ? (isDarkMode ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-700') : (isDarkMode ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-700')}`}>{tree.status || 'Pending'}</span>
+                          {tree.status === 'Rejected' && tree.rejectionReason && (
+                            <div className={`flex items-start gap-1.5 mt-0.5 max-w-[220px] px-2 py-1.5 rounded-lg border ${isDarkMode ? 'bg-red-900/20 border-red-800/40 text-red-300' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                              <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                              <span className="text-[10px] font-semibold leading-tight">{tree.rejectionReason}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
