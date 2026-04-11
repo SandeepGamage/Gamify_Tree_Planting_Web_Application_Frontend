@@ -113,11 +113,15 @@ const NotificationBell = () => {
         <div className="relative" ref={dropdownRef}>
             <div
                 onClick={toggleDropdown}
+                data-testid="notification-bell"
                 className={`w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer shadow-md transition-all duration-300 relative group border ${isOpen ? 'bg-green-700 border-green-800 scale-105' : 'bg-[#7B9E63] border-transparent hover:bg-green-600'}`}
             >
                 <Bell size={20} className={unreadCount > 0 ? 'animate-[wiggle_2s_ease-in-out_infinite]' : ''} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-yellow-500 border-2 border-white text-black text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black shadow-sm">
+                    <span 
+                        data-testid="unread-badge"
+                        className="absolute -top-1.5 -right-1.5 bg-yellow-500 border-2 border-white text-black text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black shadow-sm"
+                    >
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                 )}
