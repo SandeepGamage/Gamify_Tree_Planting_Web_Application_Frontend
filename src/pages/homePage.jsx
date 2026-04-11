@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { Trophy, ArrowRight, Star, MapPin, TreePine, Users, CheckCircle, Calendar } from 'lucide-react';
+import { ArrowRight, Star, MapPin, TreePine, Users, CheckCircle, Calendar } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import largePottedPlant from '../assets/pottedPlant.png';
-import sustainabilityPlant from '../assets/sustainabilityPlant.png';
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -188,32 +187,6 @@ const App = () => {
         </div>
       </section>
 
-      {/* 4. WHAT'S BEST SECTION -> IMPACT MODEL */}
-      <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-16 flex flex-col md:flex-row items-center gap-10 md:gap-16 max-w-7xl mx-auto">
-        <div className="w-full md:w-1/2">
-          {/* Arch Image Frame */}
-          <div className="bg-[#EEDBBA] rounded-t-full pt-16 px-6 sm:px-10 relative overflow-hidden h-[350px] sm:h-[450px] lg:h-[600px] flex items-end justify-center">
-            <img src={sustainabilityPlant} alt="Sustainability plant" className="w-full object-contain h-full object-bottom" />
-          </div>
-        </div>
-        <div className="w-full md:w-1/2 text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-            Gamify Your <br className="hidden sm:block" /> <span className="text-[#426B3E]">Green Impact</span>
-          </h2>
-          <p className="text-gray-600 mb-8 leading-relaxed text-sm sm:text-base">
-            By combining gamification with real-world conservation, we're accelerating progress towards SDG 15: Life on Land. Protect biodiversity, halt deforestation, and restore degraded lands by completing challenges, supporting reforestation projects, and leveling up your Eco-Profile.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
-            <button className="w-full sm:w-auto bg-green-800 text-white px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors">
-              View Initiatives <ArrowRight size={20} />
-            </button>
-            <button className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-8 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors">
-              Learn More <span className="w-4 h-[1px] bg-green-800 inline-block"></span>
-            </button>
-          </div>
-        </div>
-      </section>
-
       {/* 5. CALL TO ACTION BANNER */}
       <section className="bg-[#1C361D] text-white py-16 md:py-20 px-6 sm:px-8 lg:px-16 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-10 text-center md:text-left">
         <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center"></div>
@@ -355,6 +328,37 @@ const App = () => {
               <img src="https://images.unsplash.com/photo-1416879598555-274fcbd7b0a7?auto=format&fit=crop&w=600&q=80" alt="Hands planting tree" className="w-full h-full object-cover rounded-t-full" />
             </div>
           )}
+        </div>
+      </section>
+
+      {/* ABOUT US */}
+      <section id="about-us" className="py-12 md:py-14 px-6 sm:px-8 lg:px-16 w-full">
+        <div className="rounded-3xl border border-[#DDEAD9] bg-gradient-to-r from-[#F4F8F2] to-[#FFFFFF] p-7 md:p-9 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
+            <div className="h-[260px] sm:h-[310px] md:h-[350px] rounded-3xl overflow-hidden border border-[#D6E6D2] shadow-md">
+              <img
+                src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80"
+                alt="Team planting trees"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="text-center md:text-left">
+              <span className="inline-flex items-center rounded-full bg-[#EAF3E7] px-4 py-1 text-[11px] font-black uppercase tracking-widest text-[#426B3E]">
+                About Us
+              </span>
+              <h2 className="mt-4 text-3xl md:text-4xl font-extrabold text-[#1C361D] leading-tight">
+                Growing Real Impact Through Community Action
+              </h2>
+              <p className="mt-4 text-gray-600 leading-relaxed text-sm sm:text-base">
+                EverGreen is a gamified sustainability platform inspired by UN SDG 15, created to transform small everyday actions into meaningful, measurable environmental impact. Through engaging missions, tree-planting campaigns, and progress tracking, we help individuals, schools, and communities take part in restoring ecosystems in a fun and motivating way. Our goal is to bridge digital engagement with real-world outcomes by connecting people with verified projects, transparent impact data, and collaborative challenges. Whether you are planting your first tree or leading a team initiative, EverGreen gives you a space to learn, contribute, and grow while building a healthier planet for future generations.
+              </p>
+              <button className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#2F7D32] text-white px-6 py-3 text-sm font-bold hover:bg-[#256429] transition-colors">
+                See More
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
