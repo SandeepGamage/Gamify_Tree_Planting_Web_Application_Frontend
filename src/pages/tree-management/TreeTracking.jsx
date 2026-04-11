@@ -202,10 +202,26 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       toast.success('Excel report downloaded successfully!');
     } else {
       const doc = new jsPDF();
-      doc.text('Tree Planting Report', 14, 15);
-      doc.setFontSize(10);
-      doc.text(`Export Period: ${exportType === 'daily' ? 'Today' : exportType === 'monthly' ? 'This Month' : 'All Time'}`, 14, 22);
-      
+
+      // --- Green branded header bar ---
+      doc.setFillColor(5, 150, 105); // Emerald-600
+      doc.rect(0, 0, 210, 38, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text('EverGreen', 14, 16);
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('My Forest — Tree Planting Report', 14, 25);
+
+      doc.setFontSize(9);
+      doc.text(`Export Period: ${exportType === 'daily' ? 'Today' : exportType === 'monthly' ? 'This Month' : 'All Time'}   |   Generated: ${new Date().toLocaleString()}`, 14, 33);
+
+      // --- Reset text color for body ---
+      doc.setTextColor(0, 0, 0);
+
       const tableColumn = ["Tree Name", "Species", "Status", "Planting Date", "Location", "Coordinates"];
       const tableRows = [];
       
@@ -224,10 +240,24 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       autoTable(doc, {
         head: [tableColumn],
         body: tableRows,
-        startY: 30,
+        startY: 45,
+        theme: 'grid',
+        headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 253, 244] },
+        styles: { fontSize: 9, cellPadding: 3 },
       });
+
+      // --- Footer ---
+      const pageCount = doc.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text(`EverGreen — Gamify Tree Planting Platform`, 14, doc.internal.pageSize.height - 8);
+        doc.text(`Page ${i} of ${pageCount}`, 196, doc.internal.pageSize.height - 8, { align: 'right' });
+      }
       
-      doc.save(`Tree_Planting_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`EverGreen_Tree_Report_${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success('PDF report downloaded successfully!');
     }
   };
