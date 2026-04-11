@@ -42,6 +42,8 @@ Unit tests focus on the isolated logic of individual components, such as form va
   npx vitest tests/unit/signUp.test.jsx
   npx vitest tests/unit/notificationBell.test.jsx
   npx vitest tests/unit/ProjectManagement.test.jsx
+  npx vitest tests/unit/TreeAction.test.jsx
+  npx vitest tests/unit/TreeTracking.test.jsx
   ```
 
 ---
@@ -95,17 +97,24 @@ frontend/
     │   ├── login.test.jsx
     │   ├── ProjectManagement.test.jsx
     │   ├── signUp.test.jsx
-    │   └── notificationBell.test.jsx
+    │   ├── notificationBell.test.jsx
+    │   ├── TreeAction.test.jsx
+    │   ├── TreeTracking.test.jsx
+    │   └── EditTreeModal.test.jsx
     ├── integration/            # API-coupled tests
     │   ├── login.int.test.jsx
     │   ├── ProjectManagement.int.test.jsx
     │   ├── signUp.int.test.jsx
-    │   └── notificationBell.int.test.jsx
+    │   ├── notificationBell.int.test.jsx
+    │   ├── TreeAction.int.test.jsx
+    │   └── TreeTracking.int.test.jsx
     ├── performance/            # Speed & rendering benchmarks
     │   ├── login.perf.test.jsx
     │   ├── ProjectManagement.perf.test.jsx
     │   ├── signUp.perf.test.jsx
-    │   └── notificationBell.perf.test.jsx    
+    │   ├── notificationBell.perf.test.jsx
+    │   ├── TreeAction.perf.test.jsx
+    │   └── TreeTracking.perf.test.jsx    
     └── mocks/                  # MSW API definitions
         ├── handlers.js         # Mock API endpoints
         └── server.js           # MSW Node.js server
