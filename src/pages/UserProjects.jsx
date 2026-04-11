@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { userProjectService } from "../services/userProjectService";
 import { toast } from "react-toastify";
 import Navbar from "../components/Navbar";
+import leaderboardBg from "../assets/leaderboard1.jpg";
 import {
   Search,
   RefreshCw,
@@ -129,10 +130,16 @@ export default function UserProjects({ isDarkMode = false }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFDFB] text-gray-800">
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6">
-      <div className="animate-fade-in space-y-8">
+    <div className="relative min-h-screen text-gray-800">
+      <div
+        className="pointer-events-none absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${leaderboardBg})` }}
+      />
+
+      <div className="relative z-10">
+        <Navbar />
+        <main className="mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6">
+        <div className="animate-fade-in space-y-8">
         <div className={`rounded-3xl border shadow-sm p-6 md:p-8 ${cardBg}`}>
           <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -340,8 +347,9 @@ export default function UserProjects({ isDarkMode = false }) {
             )}
           </div>
         </div>
+        </div>
+        </main>
       </div>
-      </main>
     </div>
   );
 }

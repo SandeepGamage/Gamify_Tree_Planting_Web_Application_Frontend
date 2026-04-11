@@ -63,12 +63,12 @@ const Navbar = () => {
         <a href="/" className="hover:text-green-600">Home</a>
         <a href="/missions" className="hover:text-green-600">Missions</a>
         <a href="/leaderboard" className="hover:text-green-600">Leaderboard</a>
-        <a href="/blog" className="hover:text-green-600">Blog</a>
+        {/* <a href="/blog" className="hover:text-green-600">Blog</a> */}
         <a href="/contact" className="hover:text-green-600">Contact</a>
       </div>
 
       <div className="flex items-center gap-4 sm:gap-6">
-        <div className="relative hidden xl:block">
+        {/* <div className="relative hidden xl:block">
           <input
             type="text"
             placeholder="Search missions..."
@@ -77,7 +77,7 @@ const Navbar = () => {
           <div className="absolute right-1 top-1 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white hover:bg-green-600">
             <Search size={16} />
           </div>
-        </div>
+        </div> */}
 
         {/* Dynamic Notification Bell Component */}
         <NotificationBell />
@@ -116,7 +116,7 @@ const Navbar = () => {
           <a href="/" className="text-gray-800 hover:text-green-600">Home</a>
           <a href="/missions" className="text-gray-800 hover:text-green-600">Missions</a>
           <a href="/leaderboard" className="text-gray-800 hover:text-green-600">Leaderboard</a>
-          <a href="/blog" className="text-gray-800 hover:text-green-600">Blog</a>
+          {/* <a href="/blog" className="text-gray-800 hover:text-green-600">Blog</a> */}
           <a href="/contact" className="text-gray-800 hover:text-green-600">Contact</a>
           {isLoggedIn ? (
             <div className="flex flex-col gap-3 md:hidden">

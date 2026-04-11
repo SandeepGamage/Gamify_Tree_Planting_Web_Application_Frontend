@@ -11,6 +11,7 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 	const DESCRIPTION_MAX_LENGTH = 500;
 
 	const [isUpdating, setIsUpdating] = useState(false);
+	const [fieldErrors, setFieldErrors] = useState({});
 	const [form, setForm] = useState({
 		code: "",
 		name: "",
@@ -32,6 +33,7 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 			iconFile: null,
 			isActive: !!initialData?.isActive,
 		});
+		setFieldErrors({});
 		setExistingIconUrl(getAchivementImageUrl(initialData));
 		setIconPreviewUrl("");
 	}, [initialData]);
@@ -60,6 +62,7 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 
 	const handleChange = (key, value) => {
 		setForm((prev) => ({ ...prev, [key]: value }));
+		setFieldErrors((prev) => ({ ...prev, [key]: "" }));
 	};
 
 	const validateImageFile = (file) => {
@@ -77,12 +80,14 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 		const selected = file || null;
 		const imageValidation = validateImageFile(selected);
 		if (imageValidation) {
+			setFieldErrors((prev) => ({ ...prev, iconFile: imageValidation }));
 			toast.warning(imageValidation);
 			return;
 		}
 
 		if (iconPreviewUrl) URL.revokeObjectURL(iconPreviewUrl);
 		setForm((prev) => ({ ...prev, iconFile: selected }));
+		setFieldErrors((prev) => ({ ...prev, iconFile: "" }));
 		setIconPreviewUrl(selected ? URL.createObjectURL(selected) : "");
 	};
 
@@ -90,24 +95,32 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 		const code = form.code.trim();
 		const name = form.name.trim();
 		const description = form.description.trim();
+		const errors = {};
 
-		if (!code || !name) return "Code and name are required";
-		if (!CODE_PATTERN.test(code)) {
-			return "Code must be 3-40 chars and use only uppercase letters, numbers, and underscores";
+		if (!code) {
+			errors.code = "Achievement code is required";
+		} else if (!CODE_PATTERN.test(code)) {
+			errors.code = "Code must be 3-40 chars and use only uppercase letters, numbers, and underscores";
 		}
-		if (name.length < 3) return "Name must be at least 3 characters";
-		if (name.length > NAME_MAX_LENGTH) {
-			return `Name cannot exceed ${NAME_MAX_LENGTH} characters`;
+
+		if (!name) {
+			errors.name = "Achievement name is required";
+		} else if (name.length < 3) {
+			errors.name = "Name must be at least 3 characters";
+		} else if (name.length > NAME_MAX_LENGTH) {
+			errors.name = `Name cannot exceed ${NAME_MAX_LENGTH} characters`;
 		}
+
 		if (description.length > DESCRIPTION_MAX_LENGTH) {
-			return `Description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`;
+			errors.description = `Description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`;
 		}
+
 		const imageError = validateImageFile(form.iconFile);
 		if (imageError) {
-			return imageError;
+			errors.iconFile = imageError;
 		}
 
-		return null;
+		return errors;
 	};
 
 	const getAchivementIdentifier = (a) => a?.achivementId || a?._id || a?.code;
@@ -121,11 +134,14 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 			return;
 		}
 
-		const validationError = validateForm();
-		if (validationError) {
-			toast.warning(validationError);
+		const validationErrors = validateForm();
+		if (Object.keys(validationErrors).length > 0) {
+			setFieldErrors(validationErrors);
+			toast.warning(Object.values(validationErrors)[0]);
 			return;
 		}
+
+		setFieldErrors({});
 
 		try {
 			setIsUpdating(true);
@@ -163,6 +179,7 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 		<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 			<form
 				onSubmit={handleSubmit}
+				noValidate
 				className={`lg:col-span-2 rounded-2xl border p-5 space-y-4 ${panelClass}`}
 			>
 				<h3 className="text-xl font-extrabold tracking-tight">Update Details...</h3>
@@ -176,11 +193,12 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 								value={form.code}
 								onChange={(e) => handleChange("code", e.target.value)}
 								maxLength={40}
-								pattern="[A-Z0-9_]{3,40}"
-								title="Use 3-40 characters: uppercase letters, numbers, and underscores"
+								aria-invalid={Boolean(fieldErrors.code)}
 								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white" : "bg-white border-gray-300 text-gray-700"}`}
-								required
 							/>
+							{fieldErrors.code && (
+								<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.code}</p>
+							)}
 						</div>
 
 						<div>
@@ -189,11 +207,13 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 								type="text"
 								value={form.name}
 								onChange={(e) => handleChange("name", e.target.value)}
-								minLength={3}
 								maxLength={80}
+								aria-invalid={Boolean(fieldErrors.name)}
 								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white" : "bg-white border-gray-300 text-gray-700"}`}
-								required
 							/>
+							{fieldErrors.name && (
+								<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.name}</p>
+							)}
 						</div>
 
 						<div>
@@ -203,8 +223,12 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 								onChange={(e) => handleChange("description", e.target.value)}
 								rows={7}
 								maxLength={500}
+								aria-invalid={Boolean(fieldErrors.description)}
 								className={`w-full px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none resize-none ${isDarkMode ? "bg-gray-900 border-gray-600 text-white" : "bg-white border-gray-300 text-gray-700"}`}
 							/>
+							{fieldErrors.description && (
+								<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.description}</p>
+							)}
 						</div>
 					</div>
 
@@ -265,6 +289,9 @@ export default function UpdateAchivement({ isDarkMode, onBack, onSuccess, initia
 								? "Leave as-is to keep current image, or upload a new one"
 								: "JPG, PNG, WEBP, GIF up to 5MB"}
 						</p>
+						{fieldErrors.iconFile && (
+							<p className="mt-1 text-xs font-semibold text-red-500">{fieldErrors.iconFile}</p>
+						)}
 						</div>
 
 						<div>
