@@ -3,6 +3,7 @@ import {
   Plus,
   Search,
   RefreshCw,
+  FileDown,
   MapPin,
   Trees,
   DollarSign,
@@ -22,6 +23,10 @@ import { projectService } from "../../../services/projectService";
 import CreateProjectModal from "./CreateProjectModal";
 import UpdateProjectModal from "./UpdateProjectModal";
 import ConfirmationDialog from "../../../components/confirmationDialog";
+import {
+  generateProjectsListReport,
+  generateSelectedProjectDetailsReportFile,
+} from "./projectReportGenerator";
 
 const PROJECT_TYPES = [
   "Reforestation",
@@ -49,6 +54,8 @@ export default function ProjectManagement({ isDarkMode }) {
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
   const [weatherLoading, setWeatherLoading] = useState(false);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [isGeneratingDetailsReport, setIsGeneratingDetailsReport] = useState(false);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -281,6 +288,40 @@ export default function ProjectManagement({ isDarkMode }) {
     return `${base} ${isDarkMode ? "bg-gray-700 text-gray-300" : "bg-gray-200 text-gray-700"}`;
   };
 
+  const generateProjectReport = () => {
+    if (projects.length === 0) {
+      toast.warning("No projects to generate report for.");
+      return;
+    }
+
+    try {
+      setIsGeneratingReport(true);
+      generateProjectsListReport(projects);
+      toast.info("Report downloaded successfully to your device!");
+    } catch {
+      toast.error("Failed to generate project report");
+    } finally {
+      setIsGeneratingReport(false);
+    }
+  };
+
+  const generateSelectedProjectDetailsReport = () => {
+    if (!selectedProject) {
+      toast.warning("Please select a project first.");
+      return;
+    }
+
+    try {
+      setIsGeneratingDetailsReport(true);
+      generateSelectedProjectDetailsReportFile(selectedProject);
+      toast.info("Selected project report downloaded successfully!");
+    } catch {
+      toast.error("Failed to generate selected project report");
+    } finally {
+      setIsGeneratingDetailsReport(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -319,13 +360,23 @@ export default function ProjectManagement({ isDarkMode }) {
             </p>
           </div>
 
-          <button
-            onClick={openCreateModal}
-            className="px-5 py-3 rounded-xl font-bold text-white bg-linear-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-lg transition-all flex items-center gap-2"
-          >
-            <Plus size={18} />
-            New Project
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={generateProjectReport}
+              disabled={isGeneratingReport || loading}
+              className="px-5 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-lg transition-all flex items-center gap-2 disabled:opacity-70"
+            >
+              {isGeneratingReport ? <RefreshCw size={18} className="animate-spin" /> : <FileDown size={18} />}
+              Get Report
+            </button>
+            <button
+              onClick={openCreateModal}
+              className="px-5 py-3 rounded-xl font-bold text-white bg-linear-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-lg transition-all flex items-center gap-2"
+            >
+              <Plus size={18} />
+              New Project
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
@@ -536,7 +587,17 @@ export default function ProjectManagement({ isDarkMode }) {
         </div>
 
         <div className={`xl:col-span-4 rounded-3xl border shadow-sm p-6 ${cardBg}`}>
-          <h3 className="text-xl font-black mb-5">Project Details</h3>
+          <div className="flex items-center justify-between mb-5 gap-3">
+            <h3 className="text-xl font-black">Project Details</h3>
+            <button
+              onClick={generateSelectedProjectDetailsReport}
+              disabled={isGeneratingDetailsReport || !selectedProject}
+              className="px-4 py-2 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-500 transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isGeneratingDetailsReport ? <RefreshCw size={16} className="animate-spin" /> : <FileDown size={16} />}
+              Details Report
+            </button>
+          </div>
 
           {!selectedProject ? (
             <div className="text-center py-12">
