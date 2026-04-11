@@ -289,6 +289,24 @@ export default function UserProfile({ isDarkMode, currentUser, userName, userIni
     return a?.code || a?.achivementId || '';
   };
 
+  const isAchivementActive = (item) => {
+    const a = item?.achivement || item || {};
+
+    if (typeof a?.isActive === 'boolean') return a.isActive;
+
+    const statusValue = String(a?.status || a?.state || '').toLowerCase();
+    if (statusValue) {
+      if (statusValue === 'active' || statusValue === 'enabled') return true;
+      if (statusValue === 'inactive' || statusValue === 'deactivated' || statusValue === 'disabled') return false;
+    }
+
+    const isActiveValue = String(a?.isActive || '').toLowerCase();
+    if (isActiveValue === 'true' || isActiveValue === '1') return true;
+    if (isActiveValue === 'false' || isActiveValue === '0') return false;
+
+    return true;
+  };
+
   const getAchivementInitials = (item) => {
     const label = getAchivementBadgeName(item);
     return label
@@ -319,7 +337,9 @@ export default function UserProfile({ isDarkMode, currentUser, userName, userIni
       return [];
     }
 
-    return systemAchivements.map((item) => {
+    return systemAchivements
+      .filter((item) => isAchivementActive(item))
+      .map((item) => {
       const keys = [item?._id, item?.achivementId, item?.achievementId, item?.code]
         .filter(Boolean)
         .map((key) => String(key));
