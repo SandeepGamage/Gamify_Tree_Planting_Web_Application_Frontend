@@ -346,9 +346,15 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
                         <div className={`w-10 h-10 ${isDarkMode ? 'bg-emerald-500/10 text-emerald-400' : 'bg-emerald-100 text-emerald-600'} rounded-xl flex items-center justify-center font-bold overflow-hidden`}>
                           {tree.image ? <img src={tree.image} alt={tree.treeName} className="w-full h-full object-cover" /> : tree.treeName.charAt(0)}
                         </div>
-                        <div className="flex flex-col">
+                        <div className="flex flex-col gap-1">
                           <span className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{tree.treeName}</span>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full w-fit ${tree.status === 'Approved' ? (isDarkMode ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700') : tree.status === 'Rejected' ? (isDarkMode ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-700') : (isDarkMode ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-700')}`}>{tree.status || 'Pending'}</span>
+                          {tree.status === 'Rejected' && tree.rejectionReason && (
+                            <div className={`flex items-start gap-1.5 mt-0.5 max-w-[220px] px-2 py-1.5 rounded-lg border ${isDarkMode ? 'bg-red-900/20 border-red-800/40 text-red-300' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                              <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                              <span className="text-[10px] font-semibold leading-tight">{tree.rejectionReason}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
