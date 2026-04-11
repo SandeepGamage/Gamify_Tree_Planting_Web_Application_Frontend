@@ -41,6 +41,7 @@ Unit tests focus on the isolated logic of individual components, such as form va
   npx vitest tests/unit/login.test.jsx
   npx vitest tests/unit/signUp.test.jsx
   npx vitest tests/unit/notificationBell.test.jsx
+  npx vitest tests/unit/ProjectManagement.test.jsx
   ```
 
 ---
@@ -55,6 +56,7 @@ Instead of mocking the `axios` library directly, we allow the app to make "real"
 - **SignUp Flow**: Simulates a successful `201` registration and a `400` error for existing users.
 - **Login Flow**: Simulates JWT token generation and role-based redirection (Admin vs User).
 - **Notifications**: Simulates live fetching of notification counts and real-time updates when marking as read.
+- **Project Management**: Simulates loading project data and validating search/filter interactions in the admin project dashboard.
 
 ### 🚀 Execution Commands
 - **Run Integration Suite**: 
@@ -91,16 +93,19 @@ frontend/
     ├── setup.js                # Global test initializer
     ├── unit/                   # Component-level tests
     │   ├── login.test.jsx
+    │   ├── ProjectManagement.test.jsx
     │   ├── signUp.test.jsx
     │   └── notificationBell.test.jsx
     ├── integration/            # API-coupled tests
     │   ├── login.int.test.jsx
+    │   ├── ProjectManagement.int.test.jsx
     │   ├── signUp.int.test.jsx
     │   └── notificationBell.int.test.jsx
     ├── performance/            # Speed & rendering benchmarks
     │   ├── login.perf.test.jsx
+    │   ├── ProjectManagement.perf.test.jsx
     │   ├── signUp.perf.test.jsx
-    │   └── notificationBell.perf.test.jsx
+    │   └── notificationBell.perf.test.jsx    
     └── mocks/                  # MSW API definitions
         ├── handlers.js         # Mock API endpoints
         └── server.js           # MSW Node.js server
@@ -109,7 +114,7 @@ frontend/
 ---
 
 > [!TIP]
-> **Continuous Integration**: You can add `npm test -- --run` to your CI/CD pipeline to ensure that no code change breaks these 27+ core scenarios.
+> **Continuous Integration**: You can add `npm test -- --run` to your CI/CD pipeline to ensure that no code change breaks these 30+ core scenarios.
 
 > [!IMPORTANT]
 > **Database Safety**: Integration tests are configured to never touch your real MongoDB instance, ensuring your development data remains clean.
