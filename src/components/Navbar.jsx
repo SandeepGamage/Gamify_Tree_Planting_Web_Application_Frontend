@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { LogOut, Menu, X } from 'lucide-react';
 import NotificationBell from './notificationBell';
 import ConfirmationDialog from './confirmationDialog';
@@ -91,21 +92,21 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`fixed left-1/2 top-4 z-50 w-[min(90vw,1220px)] -translate-x-1/2 transition-all duration-500 ease-out ${
-        navHidden && !mobileMenuOpen ? '-translate-y-[140%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
-      }`}
+      className={`fixed left-1/2 top-4 z-50 w-[min(90vw,1220px)] -translate-x-1/2 transition-all duration-500 ease-out ${navHidden && !mobileMenuOpen ? '-translate-y-[140%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
     >
       <div className="flex items-center gap-4 rounded-full border border-[#d8e9d1] bg-gradient-to-r from-white via-[#f3faef] to-[#e2f2da] px-3 py-2 shadow-[0_18px_48px_rgba(122,176,109,0.16)] sm:px-4 md:px-5">
-        <a href="/" className="flex shrink-0 items-center justify-center transition-transform duration-300 hover:scale-105">
+        <Link to="/" className="flex shrink-0 items-center justify-center transition-transform duration-300 hover:scale-105">
           <img src={LogoImage} alt="EverGreen logo" className="h-10 w-auto object-contain" />
-        </a>
+        </Link>
 
         <div className="hidden lg:flex flex-1 items-center justify-start gap-6 px-2 text-[17px] font-medium text-[#244f2b]">
-          <a href="/" className={navLinkClass}><span className={navLinkTextClass}>Home</span></a>
-          <a href="/missions" className={navLinkClass}><span className={navLinkTextClass}>Missions</span></a>
-          <a href="/leaderboard" className={navLinkClass}><span className={navLinkTextClass}>Leaderboard</span></a>
-          <a href="/contact" className={navLinkClass}><span className={navLinkTextClass}>Contact</span></a>
-          <a href="/about-us" className={navLinkClass}><span className={navLinkTextClass}>About Us</span></a>
+          <Link to="/" className={navLinkClass}><span className={navLinkTextClass}>Home</span></Link>
+          <Link to="/missions" className={navLinkClass}><span className={navLinkTextClass}>Missions</span></Link>
+          <Link to="/public-trees" className={navLinkClass}><span className={navLinkTextClass}>Gallery</span></Link>
+          <Link to="/leaderboard" className={navLinkClass}><span className={navLinkTextClass}>Leaderboard</span></Link>
+          <Link to="/contact" className={navLinkClass}><span className={navLinkTextClass}>Contact Us</span></Link>
+          <Link to="/about-us" className={navLinkClass}><span className={navLinkTextClass}>About Us</span></Link>
         </div>
 
         <div className="ml-auto flex items-center gap-3 sm:gap-4">
@@ -115,12 +116,12 @@ const Navbar = () => {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-2">
-              <a
-                href={dashboardPath}
+              <Link
+                to={dashboardPath}
                 className="hidden sm:inline-flex max-w-[230px] items-center rounded-full bg-white/90 px-5 py-2 text-sm font-semibold text-[#1f4f2a] shadow-sm transition-all duration-300 hover:bg-white"
               >
                 <span className="truncate">{userEmail || 'My Account'}</span>
-              </a>
+              </Link>
               <button
                 onClick={() => setLogoutConfirm(true)}
                 className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#d94b4b] text-white shadow-md transition-colors duration-300 hover:bg-[#c93e3e]"
@@ -130,12 +131,12 @@ const Navbar = () => {
               </button>
             </div>
           ) : (
-            <a
-              href="/login"
+            <Link
+              to="/login"
               className="inline-flex items-center rounded-full bg-white/90 px-5 py-2 text-sm font-semibold text-[#1f4f2a] shadow-sm transition-colors duration-300 hover:bg-white"
             >
               Get Started
-            </a>
+            </Link>
           )}
 
           <button
@@ -152,6 +153,7 @@ const Navbar = () => {
         <div className="flex flex-col gap-3 px-4 py-4 text-base font-medium text-[#244f2b]">
           <a href="/" className="rounded-2xl px-4 py-3 transition-colors hover:bg-white/60">Home</a>
           <a href="/missions" className="rounded-2xl px-4 py-3 transition-colors hover:bg-white/60">Missions</a>
+          <a href="/public-trees" className="rounded-2xl px-4 py-3 transition-colors hover:bg-white/60">Public Trees</a>
           <a href="/leaderboard" className="rounded-2xl px-4 py-3 transition-colors hover:bg-white/60">Leaderboard</a>
           <a href="/contact" className="rounded-2xl px-4 py-3 transition-colors hover:bg-white/60">Contact</a>
           <a href="/about-us" className="rounded-2xl px-4 py-3 transition-colors hover:bg-white/60">About Us</a>

@@ -275,7 +275,7 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
               <h1 className={`text-xl font-bold ${isDarkMode ? 'text-white' : 'text-[#064e3b]'}`}>My Trees &amp; Tracking</h1>
             </div>
             <button
-              onClick={() => onSwitchTab ? onSwitchTab('plant') : navigate('/tree-management/action')}
+              onClick={() => onSwitchTab ? onSwitchTab('plant') : navigate('/dashboard/user/plant')}
               className="bg-[#059669] hover:bg-[#064e3b] text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95"
             >
               <Plus className="w-5 h-5" />

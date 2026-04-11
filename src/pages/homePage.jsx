@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, Star, MapPin, TreePine, Users, CheckCircle, Calendar } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -101,15 +101,13 @@ const App = () => {
             Join the global movement to protect ecosystems. Complete planting missions real and virtual, earn XP points, climb the leaderboard, and support EverGreen.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-            <a href="/login" className="w-full sm:w-auto bg-green-800 text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
+            <Link to="/dashboard/user/plant" className="w-full sm:w-auto bg-green-800 text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-green-900 transition-colors shadow-lg">
               Plant a Tree <ArrowRight size={18} />
-            </a>
-            <a href="/global-gallery" className="w-full sm:w-auto bg-[#C56B2E] text-white px-6 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-[#a65725] transition-colors shadow-lg">
-              Global Gallery <TreePine size={18} />
-            </a>
-            <a href="/leaderboard" className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-6 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors font-medium">
+            </Link>
+
+            <Link to="/leaderboard" className="w-full sm:w-auto border-2 border-green-800 text-green-800 px-6 py-3.5 rounded-full flex items-center justify-center gap-2 hover:bg-green-50 transition-colors font-medium">
               Leaderboard
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -253,14 +251,17 @@ const App = () => {
 
         <div className="z-10 max-w-sm flex flex-col items-center md:items-start w-full md:w-auto">
           <p className="text-base sm:text-lg mb-8 font-medium">Join our global community to gamify environmental action today.</p>
-          <button className="w-full md:w-auto bg-white text-black px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-gray-100 font-medium transition-colors">
+          <button 
+            onClick={() => navigate('/signup')}
+            className="w-full md:w-auto bg-white text-black px-8 py-4 rounded-full flex items-center justify-center gap-2 hover:bg-gray-100 font-medium transition-colors"
+          >
             Join Now <span className="hidden sm:inline-block w-4 h-[1px] bg-black"></span>
           </button>
         </div>
       </section>
 
       {/* 6. KNOW MORE SECTION -> SDG 15 CONTEXT */}
-      <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-16 flex flex-col-reverse md:flex-row items-center gap-10 md:gap-16 max-w-7xl mx-auto">
+      <section id="evergreen-section" className="py-16 md:py-24 px-6 sm:px-8 lg:px-16 flex flex-col-reverse md:flex-row items-center gap-10 md:gap-16 max-w-7xl mx-auto">
         <div className="w-full md:w-1/2 text-center md:text-left relative">
           {/* Section Label for Visibility */}
           <div className="flex items-center justify-center md:justify-start gap-3 mb-6">
@@ -274,7 +275,7 @@ const App = () => {
           </div>
 
           <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-            More About <br className="hidden sm:block" /> SDG 15: Life on Land
+            More About <br className="hidden sm:block" /> EverGreen
           </h2>
           <p className="text-gray-600 mb-6 leading-relaxed max-w-md mx-auto md:mx-0 text-sm sm:text-base">
             The United Nations Sustainable Development Goal 15 aims to protect, restore and promote sustainable use of terrestrial ecosystems, sustainably manage forests, combat desertification, halt land degradation, and halt biodiversity loss.

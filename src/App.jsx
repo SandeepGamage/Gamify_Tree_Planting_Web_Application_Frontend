@@ -104,6 +104,26 @@ function App() {
                 <UserDashboard />
               </UserProtectedRoute>
             } />
+            <Route path="/dashboard/user/profile" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
+            <Route path="/dashboard/user/settings" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
+            <Route path="/dashboard/user/plant" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
+            <Route path="/dashboard/user/forest" element={
+              <UserProtectedRoute>
+                <UserDashboard />
+              </UserProtectedRoute>
+            } />
             <Route path="/missions" element={
               <UserProtectedRoute>
                 <UserProjects />
@@ -135,11 +155,7 @@ function App() {
               </AdminProtectedRoute>
             } />
 
-            {/* Tree Management Routes - Protected */}
-            <Route path="/tree-management" element={<UserProtectedRoute />}>
-              <Route path="action" element={<TreeAction />} />
-              <Route path="tracking" element={<TreeTracking />} />
-            </Route>
+
 
             {/* Public Gallery */}
             <Route path="/public-trees" element={<PublicTrees />} />
