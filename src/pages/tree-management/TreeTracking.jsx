@@ -258,22 +258,26 @@ const TreeTracking = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-8">
         {/* ANALYTICS SUMMARY */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {[
-            { label: 'Total Planted', value: trees.length, icon: <BarChart3 className="w-5 h-5" /> },
-            { label: 'CO2 Offset', value: `${trees.length * 10}kg`, icon: <Filter className="w-5 h-5" /> },
-            { label: 'Active Zones', value: 'Global', icon: <MapPin className="w-5 h-5" /> },
-            { label: 'Growth Rating', value: 'Excellent', icon: <Plus className="w-5 h-5" /> },
-          ].map((stat, idx) => (
-            <div key={idx} className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-emerald-50'} p-6 rounded-2xl shadow-sm border flex items-center justify-between transition-colors`}>
-              <div>
-                <p className={`${isDarkMode ? 'text-gray-500' : 'text-gray-500'} text-xs font-bold uppercase tracking-wider mb-1`}>{stat.label}</p>
-                <p className={`text-2xl font-bold ${isDarkMode ? 'text-emerald-400' : 'text-[#064e3b]'}`}>{stat.value}</p>
+          {(() => {
+            const approvedTrees = trees.filter(t => t.status === 'Approved');
+            const activeTrees = trees.filter(t => t.status !== 'Rejected');
+            return [
+              { label: 'Total Planted', value: activeTrees.length, icon: <BarChart3 className="w-5 h-5" /> },
+              { label: 'CO2 Offset', value: `${approvedTrees.length * 10}kg`, icon: <Filter className="w-5 h-5" /> },
+              { label: 'Active Zones', value: 'Global', icon: <MapPin className="w-5 h-5" /> },
+              { label: 'Growth Rating', value: 'Excellent', icon: <Plus className="w-5 h-5" /> },
+            ].map((stat, idx) => (
+              <div key={idx} className={`${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-emerald-50'} p-6 rounded-2xl shadow-sm border flex items-center justify-between transition-colors`}>
+                <div>
+                  <p className={`${isDarkMode ? 'text-gray-500' : 'text-gray-500'} text-xs font-bold uppercase tracking-wider mb-1`}>{stat.label}</p>
+                  <p className={`text-2xl font-bold ${isDarkMode ? 'text-emerald-400' : 'text-[#064e3b]'}`}>{stat.value}</p>
+                </div>
+                <div className={`w-10 h-10 ${isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border-emerald-100'} rounded-lg flex items-center justify-center border`}>
+                  {stat.icon}
+                </div>
               </div>
-              <div className={`w-10 h-10 ${isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border-emerald-100'} rounded-lg flex items-center justify-center border`}>
-                {stat.icon}
-              </div>
-            </div>
-          ))}
+            ));
+          })()}
         </div>
 
         {/* CONTROLS */}
