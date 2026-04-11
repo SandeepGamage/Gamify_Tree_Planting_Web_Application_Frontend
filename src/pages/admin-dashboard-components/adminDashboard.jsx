@@ -149,9 +149,9 @@ const AdminDashboard = () => {
                                 <Link to="/" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
                                     <Home size={18} /> <span>Home</span>
                                 </Link>
-                                <Link to="/missions" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
+                                {/* <Link to="/missions" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
                                     <MapPin size={18} /> <span>Missions</span>
-                                </Link>
+                                </Link> */}
                                 <Link to="/leaderboard" className={`flex items-center gap-2 transition-colors ${isDarkMode ? 'text-gray-300 hover:text-green-400' : 'text-gray-700 hover:text-green-600'}`}>
                                     <Award size={18} /> <span>Leaderboard</span>
                                 </Link>
