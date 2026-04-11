@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { userProjectService } from "../services/userProjectService";
 import { toast } from "react-toastify";
 import Navbar from "../components/Navbar";
@@ -15,12 +16,14 @@ import {
 } from "lucide-react";
 
 export default function UserProjects({ isDarkMode = false }) {
+  const location = useLocation();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ name: "", location: "" });
   const [actionLoading, setActionLoading] = useState("");
   const [searching, setSearching] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [prefilledProjectId, setPrefilledProjectId] = useState(location.state?.projectId || null);
 
   const cardBg = isDarkMode
     ? "bg-gray-800 border-gray-700 text-white"
@@ -42,7 +45,11 @@ export default function UserProjects({ isDarkMode = false }) {
       const data = await userProjectService.getActiveProjects();
       const nextProjects = data.projects || [];
       setProjects(nextProjects);
-      if (selectedProject) {
+      if (prefilledProjectId) {
+        const prefilledMatch = nextProjects.find((p) => p.projectId === prefilledProjectId);
+        setSelectedProject(prefilledMatch || null);
+        setPrefilledProjectId(null);
+      } else if (selectedProject) {
         const match = nextProjects.find((p) => p.projectId === selectedProject.projectId);
         setSelectedProject(match || null);
       }
@@ -67,7 +74,11 @@ export default function UserProjects({ isDarkMode = false }) {
         : await userProjectService.getActiveProjects();
       const nextProjects = data.projects || [];
       setProjects(nextProjects);
-      if (selectedProject) {
+      if (prefilledProjectId) {
+        const prefilledMatch = nextProjects.find((p) => p.projectId === prefilledProjectId);
+        setSelectedProject(prefilledMatch || null);
+        setPrefilledProjectId(null);
+      } else if (selectedProject) {
         const match = nextProjects.find((p) => p.projectId === selectedProject.projectId);
         setSelectedProject(match || null);
       }
