@@ -359,8 +359,8 @@ export default function UserProfile({ isDarkMode, currentUser, userName, userIni
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-4">
         <section className="space-y-4">
           <div className={`rounded-2xl border p-4 md:p-5 ${profileCardBg}`}>
-            <div className="overflow-hidden rounded-2xl bg-[#E9F5E4]">
-              <img src={avatarUrl} alt={userName} className="h-48 w-full object-cover" />
+            <div className="overflow-hidden rounded-2xl bg-[#E9F5E4] aspect-square">
+              <img src={avatarUrl} alt={userName} className="h-full w-full object-cover" />
             </div>
 
             <div className="mt-4 flex items-center justify-between">
