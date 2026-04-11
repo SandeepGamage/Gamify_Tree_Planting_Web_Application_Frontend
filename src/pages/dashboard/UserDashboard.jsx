@@ -152,6 +152,18 @@ const UserDashboard = () => {
       fetchWeatherForCoords(6.9271, 79.8612, 'Colombo (Default)');
     }
   };
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    const item = menuItems.find(i => i.id === tabId);
+    if (item && item.path) {
+      navigate(item.path);
+    } else if (tabId === 'settings') {
+      navigate('/dashboard/user/settings');
+    } else if (tabId === 'profile') {
+      navigate('/dashboard/user/profile');
+    }
+    setIsMobileMenuOpen(false);
+  };
 
   useEffect(() => {
     if (location.pathname === '/dashboard/user/profile') {
@@ -161,6 +173,16 @@ const UserDashboard = () => {
 
     if (location.pathname === '/dashboard/user/settings') {
       setActiveTab('settings');
+      return;
+    }
+
+    if (location.pathname === '/dashboard/user/plant') {
+      setActiveTab('plant');
+      return;
+    }
+
+    if (location.pathname === '/dashboard/user/forest') {
+      setActiveTab('forest');
       return;
     }
 
@@ -290,8 +312,8 @@ const UserDashboard = () => {
   const menuItems = [
     { id: 'overview', label: 'Dashboard Overview', icon: Activity, path: '/dashboard/user' },
     { id: 'profile', label: 'My Profile', icon: User, path: '/dashboard/user/profile' },
-    { id: 'forest', label: 'My Forest', icon: TreePine, path: '/tree-management/tracking' },
-    { id: 'plant', label: 'Plant New Tree', icon: Plus, path: '/tree-management/action' },
+    { id: 'forest', label: 'My Forest', icon: TreePine, path: '/dashboard/user/forest' },
+    { id: 'plant', label: 'Plant New Tree', icon: Plus, path: '/dashboard/user/plant' },
     { id: 'my-missions', label: 'My missions', icon: Map, path: '/dashboard/user' },
   ];
 
@@ -348,7 +370,7 @@ const UserDashboard = () => {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => { setActiveTab(item.id); setIsMobileMenuOpen(false); }}
+                    onClick={() => handleTabChange(item.id)}
                     className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-200 font-bold group ${btnClass}`}
                   >
                     <Icon size={20} className={iconClass} />
@@ -373,7 +395,7 @@ const UserDashboard = () => {
 
           <div className={`p-4 border-t ${isDarkMode ? 'border-gray-700' : 'border-green-100'}`}>
             <button
-              onClick={() => { setActiveTab('settings'); setIsMobileMenuOpen(false); }}
+              onClick={() => handleTabChange('settings')}
               className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-colors font-bold ${activeTab === 'settings'
                   ? (isDarkMode ? 'bg-gray-700 text-green-400 shadow-md border border-gray-600' : 'bg-green-100 text-green-800 shadow-sm border border-green-200')
                   : (isDarkMode ? 'text-gray-400 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-green-800 hover:bg-green-50')
@@ -438,7 +460,7 @@ const UserDashboard = () => {
 
               {/* User Profile Info */}
               <div
-                onClick={() => setActiveTab('profile')}
+                onClick={() => handleTabChange('profile')}
                 className={`flex items-center gap-3 pl-4 border-l cursor-pointer ${isDarkMode ? 'border-gray-600' : 'border-gray-200'}`}
               >
                 <div className="text-right hidden sm:block">
@@ -466,13 +488,13 @@ const UserDashboard = () => {
                 <TreeTracking
                   hideHeader={true}
                   isDarkMode={isDarkMode}
-                  onSwitchTab={(tab) => setActiveTab(tab)}
+                  onSwitchTab={(tab) => handleTabChange(tab)}
                 />
               ) : activeTab === 'plant' ? (
                 <TreeAction
                   hideHeader={true}
                   isDarkMode={isDarkMode}
-                  onSwitchTab={(tab) => setActiveTab(tab)}
+                  onSwitchTab={(tab) => handleTabChange(tab)}
                 />
               ) : activeTab === 'profile' ? (
                 <UserProfile
@@ -481,7 +503,7 @@ const UserDashboard = () => {
                   userName={userName}
                   userInitials={userInitials}
                   stats={stats}
-                  onOpenSettings={() => setActiveTab('settings')}
+                  onOpenSettings={() => handleTabChange('settings')}
                 />
               ) : activeTab === 'my-missions' ? (
                 <MyMissions isDarkMode={isDarkMode} />
@@ -543,7 +565,7 @@ const UserDashboard = () => {
                       <h3 className="relative z-10 text-2xl font-black mb-2">Ready to grow?</h3>
                       <p className={`relative z-10 ${subText} text-sm font-medium mb-8 max-w-[200px]`}>Your next tree will offset another 10kg of CO2.</p>
                       <button
-                        onClick={() => setActiveTab('plant')}
+                        onClick={() => handleTabChange('plant')}
                         className="relative z-10 w-full bg-[#059669] hover:bg-[#064e3b] text-white py-4 rounded-2xl font-black shadow-lg shadow-green-900/20 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
                       >
                         <Plus size={20} /> Plant New Tree
@@ -713,7 +735,7 @@ const UserDashboard = () => {
                           <h3 className="text-2xl font-black text-green-900 mb-3">Your forest is empty</h3>
                           <p className={`${subText} max-w-xs mx-auto text-sm font-medium mb-8`}>Every tree counts. Start your contribution to a greener planet today.</p>
                           <button
-                            onClick={() => setActiveTab('plant')}
+                            onClick={() => handleTabChange('plant')}
                             className="bg-[#059669] text-white px-8 py-4 rounded-2xl font-black hover:bg-[#064e3b] transition-all shadow-xl shadow-green-900/20 active:scale-95"
                           >
                             Plant Your First Tree
