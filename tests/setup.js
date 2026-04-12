@@ -28,4 +28,4 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock environment variable
-import.meta.env.VITE_BACKEND_URL = 'http://localhost:5000';
+vi.stubEnv('VITE_BACKEND_URL', 'http://localhost:5000');
