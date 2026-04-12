@@ -127,3 +127,7 @@ frontend/
 
 > [!IMPORTANT]
 > **Database Safety**: Integration tests are configured to never touch your real MongoDB instance, ensuring your development data remains clean.
+
+## ✅ Test Results
+<img width="1988" height="771" alt="image" src="https://github.com/user-attachments/assets/0fba2af1-7cc7-47e0-ba68-43a1198cebfb" />
+
