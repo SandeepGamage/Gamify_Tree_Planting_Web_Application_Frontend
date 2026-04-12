@@ -205,44 +205,78 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
 
   const identifySpecies = async (base64Image) => {
     const apiKey = import.meta.env.VITE_PLANT_ID_API_KEY;
-    if (!apiKey || apiKey === 'your_plant_id_api_key_here') return;
+    
+    if (!apiKey || apiKey === 'your_plant_id_api_key_here') {
+      console.warn("AI API Key missing in .env");
+      return;
+    }
 
     setAiLoading(true);
     setAiPrediction(null);
+    const id = toast.loading("AI is identifying the species...");
 
     try {
-      // Remove data:image/jpeg;base64, prefix for the API
       const base64Content = base64Image.split(',')[1];
 
-      const response = await axios.post('https://api.plant.id/v2/identify', {
-        images: [base64Content],
-        modifiers: ["similar_images"],
-        plant_details: ["common_names", "taxonomy"]
-      }, {
+      // Using fetch instead of axios to avoid global auth interceptors
+      const response = await fetch('https://api.plant.id/v2/identify', {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Api-Key': apiKey
-        }
+        },
+        body: JSON.stringify({
+          images: [base64Content],
+          modifiers: ["similar_images"],
+          plant_details: ["common_names", "taxonomy"]
+        })
       });
 
-      if (response.data.suggestions && response.data.suggestions.length > 0) {
-        const topSuggestion = response.data.suggestions[0];
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || `API Error: ${response.status}`);
+      }
+
+      if (data.suggestions && data.suggestions.length > 0) {
+        const topSuggestion = data.suggestions[0];
         setAiPrediction({
           name: topSuggestion.plant_name,
           confidence: topSuggestion.probability,
         });
         
-        // Auto-fill species if confidence is reasonably high
         if (topSuggestion.probability > 0.4) {
           setSpecies(topSuggestion.plant_name);
-          toast.success(`AI detected: ${topSuggestion.plant_name}`, {
-            position: "top-center",
-            autoClose: 3000
+          toast.update(id, { 
+            render: `AI detected: ${topSuggestion.plant_name}`, 
+            type: "success", 
+            isLoading: false,
+            autoClose: 3000 
+          });
+        } else {
+          toast.update(id, { 
+            render: "AI is unsure, but found a possible match.", 
+            type: "info", 
+            isLoading: false,
+            autoClose: 3000 
           });
         }
+      } else {
+        toast.update(id, { 
+          render: "AI could not identify this image.", 
+          type: "warning", 
+          isLoading: false,
+          autoClose: 3000 
+        });
       }
     } catch (error) {
       console.error("AI Identification failed:", error);
+      toast.update(id, { 
+        render: `AI error: ${error.message}`, 
+        type: "error", 
+        isLoading: false,
+        autoClose: 5000 
+      });
     } finally {
       setAiLoading(false);
     }
