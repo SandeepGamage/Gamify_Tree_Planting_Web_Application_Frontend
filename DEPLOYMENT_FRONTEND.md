@@ -29,7 +29,23 @@ To ensure the frontend can communicate with the backend, the following variable 
 > [!NOTE]
 > Ensure that the URL does **not** end with a trailing slash to avoid routing issues.
 
-### 5. Deployment
+### 5. SPA Routing Configuration (`vercel.json`)
+Since this is a Single Page Application (SPA) using Vite and React Router, Vercel needs to be configured to rewrite all unknown paths to `index.html`. This prevents `404 Not Found` errors when users navigate directly to deep links (like `/admin` or `/dashboard/user/settings`) or refresh the page.
+
+Ensure a `vercel.json` file is present in the root of the project with the following contents:
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+### 6. Deployment
 - Push changes to the `main` or `master` branch to trigger an automatic deployment.
 - Alternatively, use the **Deploy** button in the Vercel UI for manual triggers.
 
