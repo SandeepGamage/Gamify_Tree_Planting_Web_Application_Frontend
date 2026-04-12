@@ -72,7 +72,7 @@ describe('SignUp Integration Tests (with Mocked API)', () => {
         await user.click(screen.getByRole('button', { name: /Sign Up/i }));
 
         await waitFor(() => {
-            expect(toast.error).toHaveBeenCalledWith("User already exists with this email.");
+            expect(toast.error).toHaveBeenCalledWith("User with this Email already exists.");
         });
     });
 });
