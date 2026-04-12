@@ -36,8 +36,8 @@ export const handlers = [
 
     if (Email === 'existing@example.com') {
       return HttpResponse.json({
-        message: "User already exists with this email."
-      }, { status: 400 });
+        message: "User with this Email already exists."
+      }, { status: 409 });
     }
 
     return HttpResponse.json({
