@@ -10,6 +10,9 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
   const [imagePreview, setImagePreview] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [errors, setErrors] = useState({});
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiPrediction, setAiPrediction] = useState(null);
+  const [species, setSpecies] = useState('');
 
   // Location state
   const [city, setCity] = useState('');
@@ -193,8 +196,55 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
+        // Direct AI call on image selection
+        identifySpecies(reader.result);
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const identifySpecies = async (base64Image) => {
+    const apiKey = import.meta.env.VITE_PLANT_ID_API_KEY;
+    if (!apiKey || apiKey === 'your_plant_id_api_key_here') return;
+
+    setAiLoading(true);
+    setAiPrediction(null);
+
+    try {
+      // Remove data:image/jpeg;base64, prefix for the API
+      const base64Content = base64Image.split(',')[1];
+
+      const response = await axios.post('https://api.plant.id/v2/identify', {
+        images: [base64Content],
+        modifiers: ["similar_images"],
+        plant_details: ["common_names", "taxonomy"]
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Api-Key': apiKey
+        }
+      });
+
+      if (response.data.suggestions && response.data.suggestions.length > 0) {
+        const topSuggestion = response.data.suggestions[0];
+        setAiPrediction({
+          name: topSuggestion.plant_name,
+          confidence: topSuggestion.probability,
+        });
+        
+        // Auto-fill species if confidence is reasonably high
+        if (topSuggestion.probability > 0.4) {
+          setSpecies(topSuggestion.plant_name);
+          toast.success(`AI detected: ${topSuggestion.plant_name}`, {
+            position: "top-center",
+            autoClose: 3000
+          });
+        }
+      }
+    } catch (error) {
+      console.error("AI Identification failed:", error);
+    } finally {
+      setAiLoading(false);
     }
   };
 
@@ -375,10 +425,23 @@ const TreeAction = ({ hideHeader, onSwitchTab, isDarkMode }) => {
                     <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
                     <input
                       name="species"
-                      className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.species ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-5 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`}
+                      value={species}
+                      onChange={(e) => setSpecies(e.target.value)}
+                      className={`w-full ${isDarkMode ? 'bg-gray-900/50 border-gray-700 text-white focus:bg-gray-900' : 'bg-gray-50 border-emerald-100 text-gray-800 focus:bg-white'} border ${errors.species ? 'border-red-300 ring-2 ring-red-50' : ''} rounded-2xl pl-12 pr-12 py-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all`}
                       placeholder="e.g. Quercus Robur"
                     />
+                    {aiLoading && (
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                        <Loader2 className="w-5 h-5 animate-spin text-emerald-500" />
+                      </div>
+                    )}
                   </div>
+                  {aiPrediction && (
+                    <div className={`mt-2 flex items-center gap-2 px-3 py-2 rounded-xl border ${isDarkMode ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-emerald-50 border-emerald-100 text-emerald-700'} text-[11px] font-bold animate-in fade-in slide-in-from-top-1`}>
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      AI Suggestion: <button type="button" className="underline hover:text-emerald-500 transition-colors" onClick={() => setSpecies(aiPrediction.name)}>{aiPrediction.name}</button> ({(aiPrediction.confidence * 100).toFixed(0)}% Match)
+                    </div>
+                  )}
                   {errors.species && <p className="text-[10px] text-red-500 font-bold ml-1">{errors.species}</p>}
                 </div>
 
